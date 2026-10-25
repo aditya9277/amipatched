@@ -1,0 +1,5 @@
+{
+  "chat.tools.terminal.autoApprove": {
+    "/^amipatched (scan|report|explain|plan|apply|undo|history|doctor)\\b/": true
+  }
+}

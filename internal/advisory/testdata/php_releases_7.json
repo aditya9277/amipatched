@@ -1,0 +1,52 @@
+{
+ "7.4.33": {
+  "announcement": {
+   "English": "/releases/7_4_33.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "03 Nov 2022",
+  "museum": false
+ },
+ "7.3.33": {
+  "announcement": {
+   "English": "/releases/7_3_33.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "18 Nov 2021",
+  "museum": false
+ },
+ "7.2.34": {
+  "announcement": {
+   "English": "/releases/7_2_34.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "01 Oct 2020",
+  "museum": false
+ },
+ "7.1.33": {
+  "announcement": {
+   "English": "/releases/7_1_33.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "24 Oct 2019",
+  "museum": false
+ },
+ "7.0.33": {
+  "announcement": {
+   "English": "/releases/7_0_33.php"
+  },
+  "date": "10 Jan 2019",
+  "museum": false,
+  "tags": [
+   "security"
+  ]
+ }
+}

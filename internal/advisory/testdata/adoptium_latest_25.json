@@ -1,0 +1,22 @@
+[
+ {
+  "binary": {
+   "updated_at": "2026-10-22T12:28:52Z",
+   "os": "linux",
+   "architecture": "x64",
+   "image_type": "jdk"
+  },
+  "release_link": "https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5%2B8",
+  "release_name": "jdk-25.0.5+8",
+  "vendor": "eclipse",
+  "version": {
+   "build": 8,
+   "major": 25,
+   "minor": 0,
+   "openjdk_version": "25.0.5+8-LTS",
+   "optional": "LTS",
+   "security": 5,
+   "semver": "25.0.5+8.0.LTS"
+  }
+ }
+]

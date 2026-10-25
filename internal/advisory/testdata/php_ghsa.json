@@ -1,0 +1,891 @@
+[
+ {
+  "ghsa_id": "GHSA-w8hw-w9fx-j79w",
+  "cve_id": "CVE-2026-109618",
+  "url": "https://api.github.com/repos/php/php-src/security-advisories/GHSA-w8hw-w9fx-j79w",
+  "html_url": "https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w",
+  "summary": "RCE via OOM corruption",
+  "description": "## Summary\r\n\r\nPHP uses `longjmp()` for out-of-memory (OOM) errors to exit the current context and abort handling of the request. In some contexts, request memory is temporarily reachable before it is fully initialized. If any allocation fails at that point, PHP does not properly account for the early exit and leaves the request memory in an invalid state. The failed allocation does not need to be related to the invalid memory. The request shutdown procedure may then read or branch on it. Multiple OOM strategies can consistently trigger this condition and lead to remote code execution (RCE).\r\n\r\n## Vulnerability\r\n\r\n### OOM strategies\r\n\r\nSeveral multipart parsing problems can let a request reach OOM while remaining within its apparent PHP limits:\r\n\r\n- A multipart request without a usable declared content length may pass the initial `post_max_size` check and continue supplying decoded body data.\r\n- A multipart part can contain an unrestricted number of headers. Representing these headers inside PHP can use substantially more memory than their wire representation, allowing a request within `post_max_size` to exhaust the normal `memory_limit`.\r\n- Empty file controls do not count towards `max_file_uploads` but still create the normal file metadata arrays. Nested field names multiply the generated array work.\r\n\r\nOOM can also be reached in application-specific ways when attacker-controlled input causes a sufficiently large allocation or repeated memory use.\r\n\r\n### Susceptibility\r\n\r\nApache mod_php unconditionally invokes the request shutdown procedure, even when request startup has failed. During request startup, automatic body parsing can exhaust the configured memory limit and exit the request in a context where state is temporarily invalid. Shutdown then processes this invalid state. This happens entirely before any application-specific code begins execution.\r\n\r\nFPM exits the child when request startup fails. This prevents consumption of the invalid state and removes the child from the pool. After normal startup, OOM may still be reached in a context failing to account for an early exit, with the invalid state being processed during request shutdown. Source analysis therefore supports FPM as a susceptible, though no complete FPM exploit has been demonstrated for this SAPI.\r\n\r\nSource analysis indicates that FrankenPHP, analogous to Apache mod_php, calls the request shutdown procedure unconditionally, making it likely susceptible to application-independent attacks. LSAPI models FPM, with application-specific exploits being likely but unvalidated.\r\n\r\n## Mitigation\r\n\r\nThe patch removes `longjmp()` for OOM, avoiding an early exit out of contexts that do not properly account for it. It is replaced with a delayed, graceful soft OOM triggered at the next VM safe point, and an immediate hard OOM using `_exit()` if memory consumption reaches a second, higher threshold. The shutdown procedure will no longer see invalid state, and PHP's normal ability to limit memory consumption is retained.\r\n\r\n> [!WARNING]\r\n> Updating to a PHP release containing the patch to this vulnerability is the _only_ complete mitigation.\r\n\r\nFor installations that cannot update, setting and enforcing `memory_limit=-1` administratively is the primary configuration mitigation. It removes the predictable per-request limit that enables the confirmed exploit with a controllable OOM. This is not a complete mitigation. If `mmap()` or another underlying allocation fails, PHP can still use `longjmp()` while incomplete request memory is reachable. Restart every PHP worker and confirm that no pool, directory or application setting restores a finite PHP memory limit.\r\n\r\nKeep `post_max_size` conservative and independently enforce the decoded request size at the frontend. Reduce `max_input_nesting_level`, and bound the number of input variables, multipart parts, headers within each part and uploads. These controls reduce hard OOM and denial of service risk even after applying the patch, but do not replace updating. If the application does not use multipart form data, block such requests at the frontend before they reach PHP.\r\n\r\nA container or cgroup memory limit (`memory.max`) may provide an alternative to PHP's own `memory_limit` with some limitations. It is not guaranteed to prevent allocation failure and is not a complete mitigation. For example, killing a container or cgroup can also kill the master and every worker, unless each worker has its own group. Killing one FPM child fails only its current requests and FPM's master replaces it quickly. Do _not_ use `RLIMIT_AS` or `RLIMIT_DATA`, as these will cause `mmap()` to fail once the memory limit is reached, triggering the vulnerable `longjmp()` path.\r\n\r\n**Important**: Make sure to also follow the remediation advice from the related report.\r\nhttps://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp\r\n\r\n## Impact and reliability\r\n\r\nThe confirmed impact is unauthenticated remote code execution as the web worker account. Complete remote code execution was validated over HTTP against mod_php with default PHP input and memory limits and normal prefork configurations with multiple workers. Additional workers and unrelated traffic can increase the required number of attempts but do not remove the condition. Exploit portability and reliability depend on the PHP build, extensions, frontend behavior and allocator layout.\r\n",
+  "severity": "critical",
+  "author": null,
+  "publisher": {
+   "login": "bukka",
+   "id": 137594,
+   "node_id": "MDQ6VXNlcjEzNzU5NA==",
+   "avatar_url": "https://avatars.githubusercontent.com/u/137594?v=4",
+   "gravatar_id": "",
+   "url": "https://api.github.com/users/bukka",
+   "html_url": "https://github.com/bukka",
+   "followers_url": "https://api.github.com/users/bukka/followers",
+   "following_url": "https://api.github.com/users/bukka/following{/other_user}",
+   "gists_url": "https://api.github.com/users/bukka/gists{/gist_id}",
+   "starred_url": "https://api.github.com/users/bukka/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/bukka/subscriptions",
+   "organizations_url": "https://api.github.com/users/bukka/orgs",
+   "repos_url": "https://api.github.com/users/bukka/repos",
+   "events_url": "https://api.github.com/users/bukka/events{/privacy}",
+   "received_events_url": "https://api.github.com/users/bukka/received_events",
+   "type": "User",
+   "user_view_type": "public",
+   "site_admin": false
+  },
+  "identifiers": [
+   {
+    "value": "GHSA-w8hw-w9fx-j79w",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2026-109618",
+    "type": "CVE"
+   }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2026-10-21T13:34:25Z",
+  "published_at": "2026-10-21T13:34:25Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "php-src"
+    },
+    "vulnerable_version_range": "< 8.2.35",
+    "patched_versions": "8.2.35",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "php-src"
+    },
+    "vulnerable_version_range": "< 8.3.36",
+    "patched_versions": "8.3.36",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "php-src"
+    },
+    "vulnerable_version_range": "< 8.4.27",
+    "patched_versions": "8.4.27",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "php-src"
+    },
+    "vulnerable_version_range": "< 8.5.12",
+    "patched_versions": "8.5.12",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": null
+   },
+   "cvss_v4": {
+    "vector_string": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+    "score": 9.2
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-416",
+    "name": "Use After Free"
+   },
+   {
+    "cwe_id": "CWE-755",
+    "name": "Improper Handling of Exceptional Conditions"
+   },
+   {
+    "cwe_id": "CWE-824",
+    "name": "Access of Uninitialized Pointer"
+   },
+   {
+    "cwe_id": "CWE-1325",
+    "name": "Improperly Controlled Sequential Memory Allocation"
+   },
+   {
+    "cwe_id": "CWE-1419",
+    "name": "Incorrect Initialization of Resource"
+   }
+  ],
+  "cwe_ids": [
+   "CWE-416",
+   "CWE-755",
+   "CWE-824",
+   "CWE-1325",
+   "CWE-1419"
+  ],
+  "credits": [
+   {
+    "login": "lcfr-hax",
+    "type": "reporter"
+   },
+   {
+    "login": "sagitzadik-wiz",
+    "type": "reporter"
+   },
+   {
+    "login": "tomash-areion",
+    "type": "reporter"
+   },
+   {
+    "login": "amyb-oai",
+    "type": "reporter"
+   },
+   {
+    "login": "arnaud-lb",
+    "type": "remediation_developer"
+   },
+   {
+    "login": "iluuu1994",
+    "type": "remediation_developer"
+   },
+   {
+    "login": "bukka",
+    "type": "remediation_developer"
+   },
+   {
+    "login": "ndossche",
+    "type": "remediation_developer"
+   }
+  ],
+  "credits_detailed": [
+   {
+    "user": {
+     "login": "lcfr-hax",
+     "id": 62533238,
+     "node_id": "MDQ6VXNlcjYyNTMzMjM4",
+     "avatar_url": "https://avatars.githubusercontent.com/u/62533238?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/lcfr-hax",
+     "html_url": "https://github.com/lcfr-hax",
+     "followers_url": "https://api.github.com/users/lcfr-hax/followers",
+     "following_url": "https://api.github.com/users/lcfr-hax/following{/other_user}",
+     "gists_url": "https://api.github.com/users/lcfr-hax/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/lcfr-hax/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/lcfr-hax/subscriptions",
+     "organizations_url": "https://api.github.com/users/lcfr-hax/orgs",
+     "repos_url": "https://api.github.com/users/lcfr-hax/repos",
+     "events_url": "https://api.github.com/users/lcfr-hax/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/lcfr-hax/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "sagitzadik-wiz",
+     "id": 87936429,
+     "node_id": "MDQ6VXNlcjg3OTM2NDI5",
+     "avatar_url": "https://avatars.githubusercontent.com/u/87936429?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/sagitzadik-wiz",
+     "html_url": "https://github.com/sagitzadik-wiz",
+     "followers_url": "https://api.github.com/users/sagitzadik-wiz/followers",
+     "following_url": "https://api.github.com/users/sagitzadik-wiz/following{/other_user}",
+     "gists_url": "https://api.github.com/users/sagitzadik-wiz/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/sagitzadik-wiz/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/sagitzadik-wiz/subscriptions",
+     "organizations_url": "https://api.github.com/users/sagitzadik-wiz/orgs",
+     "repos_url": "https://api.github.com/users/sagitzadik-wiz/repos",
+     "events_url": "https://api.github.com/users/sagitzadik-wiz/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/sagitzadik-wiz/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "tomash-areion",
+     "id": 77932180,
+     "node_id": "MDQ6VXNlcjc3OTMyMTgw",
+     "avatar_url": "https://avatars.githubusercontent.com/u/77932180?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/tomash-areion",
+     "html_url": "https://github.com/tomash-areion",
+     "followers_url": "https://api.github.com/users/tomash-areion/followers",
+     "following_url": "https://api.github.com/users/tomash-areion/following{/other_user}",
+     "gists_url": "https://api.github.com/users/tomash-areion/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/tomash-areion/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/tomash-areion/subscriptions",
+     "organizations_url": "https://api.github.com/users/tomash-areion/orgs",
+     "repos_url": "https://api.github.com/users/tomash-areion/repos",
+     "events_url": "https://api.github.com/users/tomash-areion/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/tomash-areion/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "amyb-oai",
+     "id": 256202057,
+     "node_id": "U_kgDOD0VVSQ",
+     "avatar_url": "https://avatars.githubusercontent.com/u/256202057?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/amyb-oai",
+     "html_url": "https://github.com/amyb-oai",
+     "followers_url": "https://api.github.com/users/amyb-oai/followers",
+     "following_url": "https://api.github.com/users/amyb-oai/following{/other_user}",
+     "gists_url": "https://api.github.com/users/amyb-oai/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/amyb-oai/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/amyb-oai/subscriptions",
+     "organizations_url": "https://api.github.com/users/amyb-oai/orgs",
+     "repos_url": "https://api.github.com/users/amyb-oai/repos",
+     "events_url": "https://api.github.com/users/amyb-oai/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/amyb-oai/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "arnaud-lb",
+     "id": 365207,
+     "node_id": "MDQ6VXNlcjM2NTIwNw==",
+     "avatar_url": "https://avatars.githubusercontent.com/u/365207?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/arnaud-lb",
+     "html_url": "https://github.com/arnaud-lb",
+     "followers_url": "https://api.github.com/users/arnaud-lb/followers",
+     "following_url": "https://api.github.com/users/arnaud-lb/following{/other_user}",
+     "gists_url": "https://api.github.com/users/arnaud-lb/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/arnaud-lb/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/arnaud-lb/subscriptions",
+     "organizations_url": "https://api.github.com/users/arnaud-lb/orgs",
+     "repos_url": "https://api.github.com/users/arnaud-lb/repos",
+     "events_url": "https://api.github.com/users/arnaud-lb/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/arnaud-lb/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "remediation_developer",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "iluuu1994",
+     "id": 1752683,
+     "node_id": "MDQ6VXNlcjE3NTI2ODM=",
+     "avatar_url": "https://avatars.githubusercontent.com/u/1752683?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/iluuu1994",
+     "html_url": "https://github.com/iluuu1994",
+     "followers_url": "https://api.github.com/users/iluuu1994/followers",
+     "following_url": "https://api.github.com/users/iluuu1994/following{/other_user}",
+     "gists_url": "https://api.github.com/users/iluuu1994/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/iluuu1994/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/iluuu1994/subscriptions",
+     "organizations_url": "https://api.github.com/users/iluuu1994/orgs",
+     "repos_url": "https://api.github.com/users/iluuu1994/repos",
+     "events_url": "https://api.github.com/users/iluuu1994/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/iluuu1994/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "remediation_developer",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "bukka",
+     "id": 137594,
+     "node_id": "MDQ6VXNlcjEzNzU5NA==",
+     "avatar_url": "https://avatars.githubusercontent.com/u/137594?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/bukka",
+     "html_url": "https://github.com/bukka",
+     "followers_url": "https://api.github.com/users/bukka/followers",
+     "following_url": "https://api.github.com/users/bukka/following{/other_user}",
+     "gists_url": "https://api.github.com/users/bukka/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/bukka/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/bukka/subscriptions",
+     "organizations_url": "https://api.github.com/users/bukka/orgs",
+     "repos_url": "https://api.github.com/users/bukka/repos",
+     "events_url": "https://api.github.com/users/bukka/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/bukka/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "remediation_developer",
+    "state": "accepted"
+   },
+   {
+    "user": {
+     "login": "ndossche",
+     "id": 7771979,
+     "node_id": "MDQ6VXNlcjc3NzE5Nzk=",
+     "avatar_url": "https://avatars.githubusercontent.com/u/7771979?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/ndossche",
+     "html_url": "https://github.com/ndossche",
+     "followers_url": "https://api.github.com/users/ndossche/followers",
+     "following_url": "https://api.github.com/users/ndossche/following{/other_user}",
+     "gists_url": "https://api.github.com/users/ndossche/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/ndossche/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/ndossche/subscriptions",
+     "organizations_url": "https://api.github.com/users/ndossche/orgs",
+     "repos_url": "https://api.github.com/users/ndossche/repos",
+     "events_url": "https://api.github.com/users/ndossche/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/ndossche/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "remediation_developer",
+    "state": "accepted"
+   }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 6,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  }
+ },
+ {
+  "ghsa_id": "GHSA-w8qr-v226-r27w",
+  "cve_id": "CVE-2024-5458",
+  "url": "https://api.github.com/repos/php/php-src/security-advisories/GHSA-w8qr-v226-r27w",
+  "html_url": "https://github.com/php/php-src/security/advisories/GHSA-w8qr-v226-r27w",
+  "summary": "Filter bypass in filter_var (FILTER_VALIDATE_URL)",
+  "description": "### Summary\r\nAn early-return in filter_var (FILTER_VALIDATE_URL) will result in invalid user information (username + password part of URLs) being treated as valid user information.\r\n\r\nThis causes the same problems as CVE-2020-7071, but with IPv6 host parts.\r\n\r\n### Details\r\nThe function `php_filter_validate_url` in [php-src/ext/filter/logical_filters.c](https://github.com/php/php-src/blob/master/ext/filter/logical_filters.c) contains the logic for validating URLs.\r\n\r\nFor HTTP-IPv6 addresses the implementation contains an early return statement that results in further checks on the user_info being skipped.\r\nThe offending return statement is at: https://github.com/php/php-src/blob/master/ext/filter/logical_filters.c#L618\r\n\r\nThis results in invalid user information being passed as valid for URLs with IPv6 Hosts.\r\n\r\nFix: Restructuring the code to include the user_info checks if the IPv6-host part is correct.\r\nThis could be done by only return \"SUCCESS\" if the end of the function is reached.\r\n\r\n### PoC\r\n\r\nTo prove the user info check was skipped I looked for a character that is not allowed in usernames. (Based on the validation code in `is_userinfo_valid`) \r\nI chose `[`.\r\nThe following statements show that the handling of the URLs is different if the \"host\" part of the URL is changed.\r\n\r\n```php\r\nvar_dump(filter_var(\"http://t[est@127.0.0.1\", FILTER_VALIDATE_URL));\r\nvar_dump(filter_var(\"http://t[est@[::1]\", FILTER_VALIDATE_URL));\r\n```\r\nOutput for 7.3.27 - 7.3.33, 7.4.15 - 7.4.33, 8.0.2 - 8.0.30, 8.1.0 - 8.1.28, 8.2.0 - 8.2.19, 8.3.0 - 8.3.7\r\n```\r\nbool(false)\r\nstring(18) \"http://t[est@[::1]\"\r\n```\r\nOutput for 7.3.26, 7.4.14, 8.0.1 (CVE-2020-7071 was patched here!)\r\n```\r\nbool(false)\r\nbool(false)\r\n```\r\nOutput for 5.2.0 - 5.2.12, 5.3.0 - 5.3.1, 7.0.0 - 7.0.33, 7.1.0 - 7.1.33, 7.2.0 - 7.2.34, 7.3.0 - 7.3.25, 7.4.0 - 7.4.13, 8.0.0\r\n```\r\nstring(22) \"http://t[est@127.0.0.1\"\r\nstring(18) \"http://t[est@[::1]\"\r\n```\r\nOutput for 5.2.13 - 5.2.17, 5.3.2 - 5.3.29, 5.4.0 - 5.4.45, 5.5.0 - 5.5.38, 5.6.0 - 5.6.40\r\n```\r\nstring(22) \"http://t[est@127.0.0.1\"\r\nbool(false)\r\n```\r\n\r\n### Impact\r\n\r\nThis bug impacts users that expect only completely valid URLs to be returned by `filter_var` (FILTER_VALIDATE_URL).\r\nAs this function is meant to validate user supplied strings this will be exposed to raw user input often.\r\n\r\nAs this is almost the same vulnerability as CVE-2020-7071 this should also have a MEDIUM impact.\r\n\r\nRelated info:\r\nBugfix for invalid usernames: https://bugs.php.net/bug.php?id=77423 (contains another example POC)\r\n",
+  "severity": "medium",
+  "author": null,
+  "publisher": {
+   "login": "smalyshev",
+   "id": 155000,
+   "node_id": "MDQ6VXNlcjE1NTAwMA==",
+   "avatar_url": "https://avatars.githubusercontent.com/u/155000?v=4",
+   "gravatar_id": "",
+   "url": "https://api.github.com/users/smalyshev",
+   "html_url": "https://github.com/smalyshev",
+   "followers_url": "https://api.github.com/users/smalyshev/followers",
+   "following_url": "https://api.github.com/users/smalyshev/following{/other_user}",
+   "gists_url": "https://api.github.com/users/smalyshev/gists{/gist_id}",
+   "starred_url": "https://api.github.com/users/smalyshev/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/smalyshev/subscriptions",
+   "organizations_url": "https://api.github.com/users/smalyshev/orgs",
+   "repos_url": "https://api.github.com/users/smalyshev/repos",
+   "events_url": "https://api.github.com/users/smalyshev/events{/privacy}",
+   "received_events_url": "https://api.github.com/users/smalyshev/received_events",
+   "type": "User",
+   "user_view_type": "public",
+   "site_admin": false
+  },
+  "identifiers": [
+   {
+    "value": "GHSA-w8qr-v226-r27w",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2024-5458",
+    "type": "CVE"
+   }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2024-06-09T18:13:48Z",
+  "published_at": "2024-06-09T18:13:48Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "",
+     "name": ""
+    },
+    "vulnerable_version_range": "7.3.27 - 7.3.33, 7.4.15 - 7.4.33, 8.0.2 - 8.0.30, 8.1.0 - 8.1.28, 8.2.0 - 8.2.19, 8.3.0 - 8.3.7",
+    "patched_versions": "8.1.29, 8.2.20, 8.3.8.",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+    "score": 5.3
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": null
+   }
+  },
+  "cwes": [],
+  "cwe_ids": [],
+  "credits": [
+   {
+    "login": "c01l",
+    "type": "reporter"
+   }
+  ],
+  "credits_detailed": [
+   {
+    "user": {
+     "login": "c01l",
+     "id": 17108962,
+     "node_id": "MDQ6VXNlcjE3MTA4OTYy",
+     "avatar_url": "https://avatars.githubusercontent.com/u/17108962?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/c01l",
+     "html_url": "https://github.com/c01l",
+     "followers_url": "https://api.github.com/users/c01l/followers",
+     "following_url": "https://api.github.com/users/c01l/following{/other_user}",
+     "gists_url": "https://api.github.com/users/c01l/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/c01l/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/c01l/subscriptions",
+     "organizations_url": "https://api.github.com/users/c01l/orgs",
+     "repos_url": "https://api.github.com/users/c01l/repos",
+     "events_url": "https://api.github.com/users/c01l/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/c01l/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 3,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+   "score": 5.3
+  }
+ },
+ {
+  "ghsa_id": "GHSA-wpj3-hf5j-x4v4",
+  "cve_id": "CVE-2024-2756",
+  "url": "https://api.github.com/repos/php/php-src/security-advisories/GHSA-wpj3-hf5j-x4v4",
+  "html_url": "https://github.com/php/php-src/security/advisories/GHSA-wpj3-hf5j-x4v4",
+  "summary": "__Host-/__Secure- cookie bypass due to partial CVE-2022-31629 fix",
+  "description": "### Summary\r\nDue to an incomplete fix to CVE-2022-31629, network and same-site attackers can set a standard insecure cookie in the victim's browser which is treated as a `__Host-` or `__Secure-` cookie by PHP applications.\r\n\r\n### Details\r\nThe vulnerability is identical to one previously described in https://bugs.php.net/bug.php?id=81727. Unfortunatly, since CVE-2022-31629 got only partially fixed in PHP >8.1.11, cookies starting with `_[Host-` are parsed by PHP applications as `__Host-`. Notice that I reported this vulnerability multiple times via email after the fix for CVE-2022-31629 landed (I am the original reporter of that CVE), but I guess that the message got lost.\r\n\r\n### PoC\r\n```sh\r\n$ echo '<?php echo(json_encode($_COOKIE)); ?>' > x\r\n\r\n$ docker run -p 8080:8080 --rm -v $(pwd):$(pwd) php:latest php -S 0.0.0.0:8080 $(pwd)/x\r\n\r\n$ curl -b '_[Host-x=y' localhost:8080/x\r\n{\"__Host-x\":\"y\"}\r\n```",
+  "severity": "medium",
+  "author": null,
+  "publisher": {
+   "login": "bukka",
+   "id": 137594,
+   "node_id": "MDQ6VXNlcjEzNzU5NA==",
+   "avatar_url": "https://avatars.githubusercontent.com/u/137594?v=4",
+   "gravatar_id": "",
+   "url": "https://api.github.com/users/bukka",
+   "html_url": "https://github.com/bukka",
+   "followers_url": "https://api.github.com/users/bukka/followers",
+   "following_url": "https://api.github.com/users/bukka/following{/other_user}",
+   "gists_url": "https://api.github.com/users/bukka/gists{/gist_id}",
+   "starred_url": "https://api.github.com/users/bukka/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/bukka/subscriptions",
+   "organizations_url": "https://api.github.com/users/bukka/orgs",
+   "repos_url": "https://api.github.com/users/bukka/repos",
+   "events_url": "https://api.github.com/users/bukka/events{/privacy}",
+   "received_events_url": "https://api.github.com/users/bukka/received_events",
+   "type": "User",
+   "user_view_type": "public",
+   "site_admin": false
+  },
+  "identifiers": [
+   {
+    "value": "GHSA-wpj3-hf5j-x4v4",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2024-2756",
+    "type": "CVE"
+   }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2024-04-11T17:12:53Z",
+  "published_at": "2024-04-11T17:12:53Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "",
+     "name": ""
+    },
+    "vulnerable_version_range": "> 8.1.11, < 8.1.28",
+    "patched_versions": "8.1.28",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "",
+     "name": ""
+    },
+    "vulnerable_version_range": "< 8.2.18",
+    "patched_versions": "8.2.18",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "",
+     "name": ""
+    },
+    "vulnerable_version_range": "< 8.3.5",
+    "patched_versions": "8.3.6",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": null
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": null
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-20",
+    "name": "Improper Input Validation"
+   }
+  ],
+  "cwe_ids": [
+   "CWE-20"
+  ],
+  "credits": [
+   {
+    "login": "lavish",
+    "type": "reporter"
+   }
+  ],
+  "credits_detailed": [
+   {
+    "user": {
+     "login": "lavish",
+     "id": 446674,
+     "node_id": "MDQ6VXNlcjQ0NjY3NA==",
+     "avatar_url": "https://avatars.githubusercontent.com/u/446674?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/lavish",
+     "html_url": "https://github.com/lavish",
+     "followers_url": "https://api.github.com/users/lavish/followers",
+     "following_url": "https://api.github.com/users/lavish/following{/other_user}",
+     "gists_url": "https://api.github.com/users/lavish/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/lavish/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/lavish/subscriptions",
+     "organizations_url": "https://api.github.com/users/lavish/orgs",
+     "repos_url": "https://api.github.com/users/lavish/repos",
+     "events_url": "https://api.github.com/users/lavish/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/lavish/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 13,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  }
+ },
+ {
+  "ghsa_id": "GHSA-hh26-4ppw-5864",
+  "cve_id": "CVE-2024-2408",
+  "url": "https://api.github.com/repos/php/php-src/security-advisories/GHSA-hh26-4ppw-5864",
+  "html_url": "https://github.com/php/php-src/security/advisories/GHSA-hh26-4ppw-5864",
+  "summary": "PHP is vulnerable to the Marvin Attack",
+  "description": "### Summary\r\n\r\nThe implementation of RSA decryption with PKCS#1 v1.5 padding is vulnerable to a timing variant of the Bleichenabcher attack called the [Marvin Attack](https://people.redhat.com/~hkario/marvin/).\r\n\r\n\r\n### Details\r\n\r\nThe timing of the [`openssl_private_decrypt()`](https://www.php.net/manual/en/function.openssl-private-decrypt.php) function depends on there being a message returned or not, that can be used as an oracle in a Bleichenbacher style attack. That in turn will allow decryption of captured ciphertexts or forging signatures using the key used in the decryption API.\r\n\r\nRunning PHP 8.2.12 with OpenSSL 3.1.4 on Archlinux.\r\n\r\nBy executing a test with 100k measurement per probe on an AMD Ryzen 5 5600X, with no special configuration, I've got the following statistically significant result:\r\n```\r\nSign test mean p-value: 0.3491, median p-value: 0.266, min p-value: 2.097e-14\r\nFriedman test (chisquare approximation) for all samples\r\np-value: 4.725229447597475e-40\r\nWorst pair: 3(no_structure), 7(valid_192)\r\nMean of differences: 2.50389e-07s, 95% CI: -1.19522e-07s, 5.698823e-07s (\u00b13.447e-07s)\r\nMedian of differences: 6.00000e-08s, 95% CI: 4.00000e-08s, 7.000000e-08s (\u00b11.500e-08s)\r\nTrimmed mean (5%) of differences: 8.20218e-08s, 95% CI: 4.41569e-08s, 1.135944e-07s (\u00b13.472e-08s)\r\nTrimmed mean (25%) of differences: 6.99484e-08s, 95% CI: 3.93115e-08s, 9.622458e-08s (\u00b12.846e-08s)\r\nTrimmed mean (45%) of differences: 5.62543e-08s, 95% CI: 3.89805e-08s, 7.136500e-08s (\u00b11.619e-08s)\r\nTrimean of differences: 7.22500e-08s, 95% CI: 4.50000e-08s, 9.200000e-08s (\u00b12.350e-08s)\r\nLayperson explanation: Definite side-channel detected, implementation is VULNERABLE\r\n```\r\nconfidence intervals for the differences between samples:\r\n![conf_interval_plot_trim_mean_45](https://user-images.githubusercontent.com/618246/287866510-e2c01394-a89f-4d15-94bf-0a2ae3ca35c6.png)\r\n\r\nlegend to the graph:\r\n```\r\nID,Name\r\n0,header_only\r\n1,no_header_with_payload_48\r\n2,no_padding_48\r\n3,no_structure\r\n4,signature_padding_8\r\n5,valid_0\r\n6,valid_48\r\n7,valid_192\r\n8,valid_246\r\n9,valid_repeated_byte_payload_246_1\r\n10,valid_repeated_byte_payload_246_255\r\n11,zero_byte_in_padding_48_4\r\n```\r\nprobes are explained in the [`step2.py`](https://github.com/tomato42/marvin-toolkit/blob/master/step2.py) script in the marvin-toolkit repo\r\n\r\n### PoC\r\n\r\nTo reproduce the result, use the [marvin-toolkit](https://github.com/tomato42/marvin-toolkit).\r\n\r\nExecute the step0.sh, step1.sh and step2-alt.sh (you may want to comment out generation of ciphertexts for 1024 and 4096 bit keys in the step2-alt.sh file).\r\n\r\nAfter that, execute the reproducer capturing the timing of the ciphertexts:\r\n```php\r\n<?php\r\n\r\n$privateKeyPath = 'rsa2048/pkcs8.pem';\r\n$ciphertextPath = 'rsa2048_repeat/ciphers.bin';\r\n$ciphertextSize = 256;\r\n$timesPath = 'rsa2048_repeat/raw_times.csv';\r\n\r\n$privateKey = openssl_pkey_get_private(file_get_contents($privateKeyPath), '');\r\n\r\nif ($privateKey === false) {\r\n    die('Failed to load private key');\r\n}\r\n\r\n$ciphertextHandle = fopen($ciphertextPath, 'rb');\r\n\r\nif ($ciphertextHandle === false) {\r\n    die('Failed to open ciphertext file');\r\n}\r\n\r\n$timesPath = fopen($timesPath, 'wt');\r\n\r\nif ($timesPath === false) {\r\n    die(\"Can't open output file\");\r\n}\r\n\r\nif (!fwrite($timesPath, \"raw_times\\n\")) {\r\n    die(\"Can't write to output file\");\r\n}\r\n\r\nwhile (!feof($ciphertextHandle)) {\r\n\r\n    $encryptedData = fread($ciphertextHandle, $ciphertextSize);\r\n    $decryptedData = null;\r\n\r\n    $timeBefore = hrtime(true);\r\n\r\n    $result = openssl_private_decrypt($encryptedData, $decryptedData, $privateKey);\r\n\r\n    $timeAfter = hrtime(true);\r\n    $timeDiff = $timeAfter - $timeBefore;\r\n    if (!fwrite($timesPath, \"{$timeDiff}\\n\")) {\r\n        die(\"can't write to file\");\r\n    }\r\n\r\n}\r\n\r\nopenssl_pkey_free($privateKey);\r\n?>\r\n```\r\n\r\nThen extract the results based on order they've been executed:\r\n```\r\nPYTHONPATH=tlsfuzzer marvin-venv/bin/python3 tlsfuzzer/tlsfuzzer/extract.py -l rsa2048_repeat/log.csv -o rsa2048_repeat --raw-times rsa2048_repeat/raw_times.csv --clock-frequency 1000\r\n```\r\n(we specify clock frequency as 1000MHz as the script above is using ns resolution clock)\r\n\r\nand run analysis:\r\n```\r\nPYTHONPATH=tlsfuzzer marvin-venv/bin/python3 tlsfuzzer/tlsfuzzer/analysis.py --verbose -o rsa2048_repeat\r\n```\r\n\r\nDetailed information about generated files is present in the [tlsfuzzer documentation](https://tlsfuzzer.readthedocs.io/en/latest/timing-analysis.html#interpreting-the-results). Therein are also instructions to improve quality of gathered data (useful for proving absence of a side-channel, as that requires collection of much larger sample sizes)\r\n\r\n### Impact\r\nAll users of the RSA decryption API using it with the PKCS#1 v1.5 padding will be vulnerable to timing attacks.",
+  "severity": "medium",
+  "author": null,
+  "publisher": {
+   "login": "bukka",
+   "id": 137594,
+   "node_id": "MDQ6VXNlcjEzNzU5NA==",
+   "avatar_url": "https://avatars.githubusercontent.com/u/137594?v=4",
+   "gravatar_id": "",
+   "url": "https://api.github.com/users/bukka",
+   "html_url": "https://github.com/bukka",
+   "followers_url": "https://api.github.com/users/bukka/followers",
+   "following_url": "https://api.github.com/users/bukka/following{/other_user}",
+   "gists_url": "https://api.github.com/users/bukka/gists{/gist_id}",
+   "starred_url": "https://api.github.com/users/bukka/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/bukka/subscriptions",
+   "organizations_url": "https://api.github.com/users/bukka/orgs",
+   "repos_url": "https://api.github.com/users/bukka/repos",
+   "events_url": "https://api.github.com/users/bukka/events{/privacy}",
+   "received_events_url": "https://api.github.com/users/bukka/received_events",
+   "type": "User",
+   "user_view_type": "public",
+   "site_admin": false
+  },
+  "identifiers": [
+   {
+    "value": "GHSA-hh26-4ppw-5864",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2024-2408",
+    "type": "CVE"
+   }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2024-06-06T21:17:06Z",
+  "published_at": "2024-06-06T21:17:06Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "php"
+    },
+    "vulnerable_version_range": "8.2.12",
+    "patched_versions": "",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 5.9
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": null
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-208",
+    "name": "Observable Timing Discrepancy"
+   },
+   {
+    "cwe_id": "CWE-327",
+    "name": "Use of a Broken or Risky Cryptographic Algorithm"
+   },
+   {
+    "cwe_id": "CWE-385",
+    "name": "Covert Timing Channel"
+   }
+  ],
+  "cwe_ids": [
+   "CWE-208",
+   "CWE-327",
+   "CWE-385"
+  ],
+  "credits": [
+   {
+    "login": "tomato42",
+    "type": "reporter"
+   }
+  ],
+  "credits_detailed": [
+   {
+    "user": {
+     "login": "tomato42",
+     "id": 618246,
+     "node_id": "MDQ6VXNlcjYxODI0Ng==",
+     "avatar_url": "https://avatars.githubusercontent.com/u/618246?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/tomato42",
+     "html_url": "https://github.com/tomato42",
+     "followers_url": "https://api.github.com/users/tomato42/followers",
+     "following_url": "https://api.github.com/users/tomato42/following{/other_user}",
+     "gists_url": "https://api.github.com/users/tomato42/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/tomato42/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/tomato42/subscriptions",
+     "organizations_url": "https://api.github.com/users/tomato42/orgs",
+     "repos_url": "https://api.github.com/users/tomato42/repos",
+     "events_url": "https://api.github.com/users/tomato42/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/tomato42/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 36,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+   "score": 5.9
+  }
+ },
+ {
+  "ghsa_id": "GHSA-54hq-v5wp-fqgv",
+  "cve_id": "CVE-2023-0662",
+  "url": "https://api.github.com/repos/php/php-src/security-advisories/GHSA-54hq-v5wp-fqgv",
+  "html_url": "https://github.com/php/php-src/security/advisories/GHSA-54hq-v5wp-fqgv",
+  "summary": "DoS vulnerability when parsing multipart request body",
+  "description": "### Summary\r\n\r\nThe request body parsing in PHP allows any unauthenticated attacker to consume\r\n a large amount of CPU time and trigger excessive logging.\r\n\r\n### Details\r\n\r\nThe multipart body parser processes an unlimited number of file parts.\r\nThe multipart body parser processes an unlimited number of field parts.\r\nThe multipart body parser emits an unbound number of warning messages.\r\n\r\n### Impact\r\n\r\nThis is a remote unauthenticated Denial of Service vulnerability.\r\n\r\nThe default/production configuration is affected by this vulnerability.\r\n\r\nThe large amount of CPU time required for processing requests can block all\r\n available worker processes and significantly delay or slow down the processing\r\n of legitimate user requests.\r\nThe large volume of warning messages can wear down the disk and fill it up.\r\nComplete DoS is achievable by sending many concurrent multipart requests in a\r\n loop.\r\n\r\nPHP parses the request body before invoking any application scripts.\r\nThis vulnerability affects all PHP websites that accept POST request bodies\r\n (`post_max_size` set to a value greater than zero, the default value is 8MB).\r\n\r\nAs a mitigation, users can decrease `post_max_size` close to zero. This will\r\n render most websites non-interactive and/or break file uploads.\r\n",
+  "severity": "high",
+  "author": null,
+  "publisher": {
+   "login": "smalyshev",
+   "id": 155000,
+   "node_id": "MDQ6VXNlcjE1NTAwMA==",
+   "avatar_url": "https://avatars.githubusercontent.com/u/155000?v=4",
+   "gravatar_id": "",
+   "url": "https://api.github.com/users/smalyshev",
+   "html_url": "https://github.com/smalyshev",
+   "followers_url": "https://api.github.com/users/smalyshev/followers",
+   "following_url": "https://api.github.com/users/smalyshev/following{/other_user}",
+   "gists_url": "https://api.github.com/users/smalyshev/gists{/gist_id}",
+   "starred_url": "https://api.github.com/users/smalyshev/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/smalyshev/subscriptions",
+   "organizations_url": "https://api.github.com/users/smalyshev/orgs",
+   "repos_url": "https://api.github.com/users/smalyshev/repos",
+   "events_url": "https://api.github.com/users/smalyshev/events{/privacy}",
+   "received_events_url": "https://api.github.com/users/smalyshev/received_events",
+   "type": "User",
+   "user_view_type": "public",
+   "site_admin": false
+  },
+  "identifiers": [
+   {
+    "value": "GHSA-54hq-v5wp-fqgv",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2023-0662",
+    "type": "CVE"
+   }
+  ],
+  "state": "published",
+  "created_at": null,
+  "updated_at": "2023-02-15T20:32:24Z",
+  "published_at": "2023-02-15T20:32:24Z",
+  "closed_at": null,
+  "withdrawn_at": null,
+  "submission": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "PHP"
+    },
+    "vulnerable_version_range": "<=8.0.27",
+    "patched_versions": "8.0.28",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "PHP"
+    },
+    "vulnerable_version_range": ">=8.1.0, <=8.1.15",
+    "patched_versions": "8.1.16",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "php",
+     "name": "PHP"
+    },
+    "vulnerable_version_range": ">=8.2.0, <=8.2.2",
+    "patched_versions": "8.2.3",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "score": 7.5
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": null
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-400",
+    "name": "Uncontrolled Resource Consumption"
+   },
+   {
+    "cwe_id": "CWE-779",
+    "name": "Logging of Excessive Data"
+   }
+  ],
+  "cwe_ids": [
+   "CWE-400",
+   "CWE-779"
+  ],
+  "credits": [
+   {
+    "login": "das7pad",
+    "type": "reporter"
+   }
+  ],
+  "credits_detailed": [
+   {
+    "user": {
+     "login": "das7pad",
+     "id": 17931887,
+     "node_id": "MDQ6VXNlcjE3OTMxODg3",
+     "avatar_url": "https://avatars.githubusercontent.com/u/17931887?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/das7pad",
+     "html_url": "https://github.com/das7pad",
+     "followers_url": "https://api.github.com/users/das7pad/followers",
+     "following_url": "https://api.github.com/users/das7pad/following{/other_user}",
+     "gists_url": "https://api.github.com/users/das7pad/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/das7pad/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/das7pad/subscriptions",
+     "organizations_url": "https://api.github.com/users/das7pad/orgs",
+     "repos_url": "https://api.github.com/users/das7pad/repos",
+     "events_url": "https://api.github.com/users/das7pad/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/das7pad/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter",
+    "state": "accepted"
+   }
+  ],
+  "collaborating_users": null,
+  "collaborating_teams": null,
+  "private_fork": null,
+  "comments": 33,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "score": 7.5
+  }
+ }
+]

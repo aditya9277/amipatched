@@ -1,0 +1,53 @@
+{
+  "updated": "2026-10-26",
+  "floors": [
+    {
+      "code": "trust-go-emudhra",
+      "component": "go-toolchain",
+      "ecosystem": "runtime",
+      "package": "go",
+      "floors": {"1.26": "1.26.10", "1.27": "1.27.3"},
+      "incident": "eMudhra intermediate CA compromise (Oct 2026)",
+      "title": "Go programs built with this toolchain still trust compromised eMudhra certificates",
+      "detail": "Go 1.26.10 and 1.27.3 added the compromised eMudhra intermediates to crypto/x509's denylist (CVE-2026-111943). Anything built with an older Go toolchain keeps trusting certificates an attacker could have issued. Update Go, then rebuild your Go programs.",
+      "refs": [
+        {"type": "ADVISORY", "url": "https://pkg.go.dev/vuln/GO-2026-6809"},
+        {"type": "WEB", "url": "https://blog.mozilla.org/security/2026/10/20/protecting-firefox-users-following-the-compromise-of-emudhra-intermediate-certificates/"}
+      ]
+    },
+    {
+      "code": "trust-certifi-emudhra",
+      "component": "certifi",
+      "ecosystem": "PyPI",
+      "package": "certifi",
+      "floors": {"*": "2026.10.19"},
+      "incident": "eMudhra intermediate CA compromise (Oct 2026)",
+      "title": "Python's certifi CA bundle predates the eMudhra distrust",
+      "detail": "Python libraries like requests use certifi's copy of trusted CAs. Versions before 2026.10.19 still include the eMudhra root that Mozilla removed after its intermediates were compromised.",
+      "refs": [{"type": "WEB", "url": "https://blog.mozilla.org/security/2026/10/20/protecting-firefox-users-following-the-compromise-of-emudhra-intermediate-certificates/"}]
+    },
+    {
+      "code": "trust-node-emudhra",
+      "component": "node",
+      "ecosystem": "runtime",
+      "package": "node",
+      "floors": {"22": "22.23.4", "24": "24.22.1", "26": "26.12.1"},
+      "incident": "eMudhra intermediate CA compromise (Oct 2026)",
+      "title": "This Node.js version's built-in CA list predates the eMudhra distrust",
+      "detail": "Node.js ships its own copy of trusted CAs. The October 2026 security release updated it after eMudhra's intermediates were compromised.",
+      "refs": [{"type": "ADVISORY", "url": "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases"}]
+    },
+    {
+      "code": "trust-uv-emudhra",
+      "component": "uv",
+      "ecosystem": "PyPI",
+      "package": "uv",
+      "floors": {"*": "0.13.4"},
+      "incident": "eMudhra intermediate CA compromise (Oct 2026)",
+      "title": "uv's built-in CA list predates the eMudhra distrust",
+      "detail": "uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMudhra compromise.",
+      "refs": [{"type": "WEB", "url": "https://github.com/astral-sh/uv/blob/main/CHANGELOG.md"}]
+    }
+  ],
+  "distrusted": []
+}

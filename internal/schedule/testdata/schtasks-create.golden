@@ -1,0 +1,12 @@
+/Create
+/TN
+amipatched-watch
+/SC
+HOURLY
+/MO
+1
+/TR
+"C:\Users\Sam Lee\AppData\Local\amipatched\amipatched.exe" watch --tick
+/RL
+LIMITED
+/F

@@ -1,0 +1,365 @@
+# Release: runs when a maintainer pushes a signed tag v*.
+#
+# The pipeline, in order (docs/THREAT_MODEL.md B6, SPEC §5 "Release integrity"):
+#
+#   build     GoReleaser builds every binary (no secrets, read-only token).
+#   rebuild   A different runner OS rebuilds every binary with plain `go build`
+#             and compares checksums. Any difference stops the release.
+#   release   (protected environment) GoReleaser builds again, checks the
+#             binaries match the gate, signs checksums.txt with Sigstore
+#             (keyless), writes SBOMs, uploads everything to a DRAFT release,
+#             and creates GitHub artifact attestations.
+#   provenance  SLSA Build L3 provenance from the official generator, attached
+#             to the draft release.
+#   publish   (protected environment) publishes the draft (immutable from then
+#             on) and updates the Homebrew tap and Scoop bucket.
+#
+# Setup a maintainer must do once (see CONTRIBUTING.md, "Releases"):
+#   - environment "release" with required reviewers (a second maintainer) and
+#     "Allow administrators to bypass" turned off; deployment tags: v*;
+#   - immutable releases enabled in the repository settings;
+#   - a GitHub App installed only on amipatched/homebrew-tap and
+#     amipatched/scoop-bucket with contents:write; its client id in the
+#     environment variable TAP_APP_CLIENT_ID and its key in the environment
+#     secret TAP_APP_PRIVATE_KEY (environment-scoped, never repository-wide).
+#
+# Network: harden-runner blocks every host not listed. If a job fails with a
+# blocked connection, run it once with `egress-policy: audit`, review the hosts
+# it reports, and add only the ones that make sense.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build (reference, GoReleaser on Linux)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            go.dev:443
+            dl.google.com:443
+            proxy.golang.org:443
+            sum.golang.org:443
+            storage.googleapis.com:443
+            goreleaser.com:443
+
+      - name: Require a signed, annotated tag
+        # Releases come only from tags a maintainer signed (GPG or SSH key
+        # registered on GitHub). Lightweight or unsigned tags stop here.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ref="$(gh api "repos/${REPO}/git/ref/tags/${TAG}" --jq '.object.type + " " + .object.sha')"
+          if [ "${ref%% *}" != "tag" ]; then
+            echo "::error::${TAG} is a lightweight tag. Create a signed annotated tag: git tag -s ${TAG}"
+            exit 1
+          fi
+          verified="$(gh api "repos/${REPO}/git/tags/${ref##* }" --jq '.verification.verified')"
+          if [ "$verified" != "true" ]; then
+            echo "::error::GitHub could not verify the signature on ${TAG}."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false # no cache in release jobs: a poisoned cache would poison the release
+
+      - name: Build with GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.19.0
+          args: build --clean
+
+      - name: Record binary checksums
+        run: |
+          set -euo pipefail
+          jq -r '.[] | select(.type == "Binary") | "\(.goos)_\(.goarch) \(.path)"' dist/artifacts.json |
+            while read -r target path; do
+              printf '%s  %s\n' "$(sha256sum "$path" | cut -d' ' -f1)" "$target"
+            done | sort -k2 > binaries.sha256
+          cat binaries.sha256
+          test "$(wc -l < binaries.sha256)" -eq 6
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reference-checksums
+          path: binaries.sha256
+          if-no-files-found: error
+
+  rebuild:
+    # The reproducibility gate. A different OS, a different build driver
+    # (plain `go build`, no GoReleaser), the same source and flags. If the
+    # bytes differ, something in the build is not what the source says.
+    name: Independent rebuild (macOS, plain go build)
+    runs-on: macos-latest
+    needs: build
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Rebuild every target
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}" # GoReleaser's {{ .Version }} is the tag without the leading v
+          for target in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64 windows_amd64 windows_arm64; do
+            goos="${target%_*}"
+            goarch="${target#*_}"
+            out="rebuild/${target}/amipatched"
+            if [ "$goos" = windows ]; then out="${out}.exe"; fi
+            # Keep these flags identical to .goreleaser.yaml.
+            CGO_ENABLED=0 GOTOOLCHAIN=local GOOS="$goos" GOARCH="$goarch" \
+              go build -trimpath -buildvcs=true \
+              -ldflags "-s -w -X github.com/amipatched/amipatched/internal/app.Version=${version}" \
+              -o "$out" ./cmd/amipatched
+            printf '%s  %s\n' "$(shasum -a 256 "$out" | cut -d' ' -f1)" "$target"
+          done | sort -k2 > rebuild.sha256
+          cat rebuild.sha256
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reference-checksums
+          path: reference
+
+      - name: Compare with the reference build
+        run: |
+          if diff -u reference/binaries.sha256 rebuild.sha256; then
+            echo "Reproducible: every binary matches."
+          else
+            echo "::error::Rebuild does not match the reference build. Do not publish; investigate."
+            exit 1
+          fi
+
+  release:
+    name: Sign and upload draft release
+    runs-on: ubuntu-latest
+    needs: [build, rebuild]
+    environment: release
+    permissions:
+      contents: write # create the draft release and upload assets
+      id-token: write # Sigstore keyless signing (cosign) and attestations
+      attestations: write # actions/attest
+      artifact-metadata: write # actions/attest v4
+    outputs:
+      hashes: ${{ steps.hashes.outputs.hashes }}
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            uploads.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            go.dev:443
+            dl.google.com:443
+            proxy.golang.org:443
+            sum.golang.org:443
+            storage.googleapis.com:443
+            goreleaser.com:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+            timestamp.sigstore.dev:443
+            toolbox-data.anchore.io:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+
+      - name: Release with GoReleaser (draft)
+        id: run-goreleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.19.0
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: reference-checksums
+          path: reference
+
+      - name: Check binaries match the reproducibility gate
+        run: |
+          set -euo pipefail
+          jq -r '.[] | select(.type == "Binary") | "\(.goos)_\(.goarch) \(.path)"' dist/artifacts.json |
+            while read -r target path; do
+              printf '%s  %s\n' "$(sha256sum "$path" | cut -d' ' -f1)" "$target"
+            done | sort -k2 > released.sha256
+          if ! diff -u reference/binaries.sha256 released.sha256; then
+            echo "::error::Released binaries differ from the gated build. The release stays a draft; delete it and investigate."
+            exit 1
+          fi
+
+      - name: GitHub artifact attestations
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
+
+      - name: Hashes for SLSA provenance
+        id: hashes
+        run: |
+          set -euo pipefail
+          # checksums.txt is already in sha256sum format, which the generator expects.
+          echo "hashes=$(base64 -w0 < dist/checksums.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Collect package-manager manifests
+        run: |
+          set -euo pipefail
+          mkdir -p manifests
+          find dist -name 'amipatched.rb' -path '*Casks*' -exec cp {} manifests/ \;
+          find dist -name 'amipatched.json' -path '*scoop*' -exec cp {} manifests/ \;
+          ls -l manifests
+          test -f manifests/amipatched.rb
+          test -f manifests/amipatched.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifests
+          path: manifests
+          if-no-files-found: error
+
+  provenance:
+    name: SLSA L3 provenance
+    needs: [release]
+    permissions:
+      actions: read # read workflow information
+      id-token: write # sign the provenance
+      contents: write # attach the provenance to the draft release
+    # SLSA builders MUST be referenced by an exact tag (@vX.Y.Z), not a commit
+    # SHA: slsa-verifier checks the tag of the trusted reusable workflow, and
+    # the build fails with a SHA or a short tag. This is the one exception to
+    # "pin everything by SHA". Source:
+    # https://github.com/slsa-framework/slsa-github-generator#referencing-slsa-builders-and-generators
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0 # zizmor: ignore[unpinned-uses]
+    with:
+      base64-subjects: "${{ needs.release.outputs.hashes }}"
+      provenance-name: amipatched.intoto.jsonl
+      upload-assets: true
+      upload-tag-name: "${{ github.ref_name }}"
+      draft-release: "true"
+
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    needs: [release, provenance]
+    environment: release
+    permissions:
+      contents: write # publish the draft release
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+
+      - name: Check the draft has every asset, then publish it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          assets="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')"
+          for want in checksums.txt checksums.txt.sigstore.json amipatched.intoto.jsonl; do
+            if ! grep -qx "$want" <<< "$assets"; then
+              echo "::error::Missing release asset: $want"
+              exit 1
+            fi
+          done
+          # From here on the release is immutable (repository setting).
+          gh release edit "$TAG" --repo "$REPO" --draft=false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ !contains(github.ref_name, '-') }} # pre-releases are not published to Homebrew/Scoop
+        with:
+          name: manifests
+          path: manifests
+
+      - name: Short-lived token for the tap and bucket
+        id: tap-token
+        if: ${{ !contains(github.ref_name, '-') }}
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+          owner: amipatched
+          repositories: homebrew-tap,scoop-bucket
+          permission-contents: write
+
+      - name: Update Homebrew tap and Scoop bucket
+        if: ${{ !contains(github.ref_name, '-') }}
+        env:
+          TOKEN: ${{ steps.tap-token.outputs.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          push() { # push <repo> <source file> <destination path>
+            dir="$(mktemp -d)"
+            git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/amipatched/$1.git" "$dir"
+            mkdir -p "$(dirname "$dir/$3")"
+            cp "$2" "$dir/$3"
+            git -C "$dir" add "$3"
+            if git -C "$dir" diff --cached --quiet; then
+              echo "$1: already up to date"
+              return
+            fi
+            git -C "$dir" -c user.name="amipatched release" -c user.email="releases@users.noreply.github.com" \
+              commit -m "amipatched ${TAG}"
+            git -C "$dir" push origin HEAD
+          }
+          push homebrew-tap manifests/amipatched.rb Casks/amipatched.rb
+          push scoop-bucket manifests/amipatched.json amipatched.json

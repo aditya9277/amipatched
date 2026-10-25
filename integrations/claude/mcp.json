@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "amipatched": {
+      "type": "stdio",
+      "command": "amipatched",
+      "args": ["mcp"]
+    }
+  }
+}

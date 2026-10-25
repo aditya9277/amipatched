@@ -1,0 +1,4 @@
+# Grok Build (xAI): add to ~/.grok/config.toml
+[mcp_servers.amipatched]
+command = "amipatched"
+args = ["mcp"]

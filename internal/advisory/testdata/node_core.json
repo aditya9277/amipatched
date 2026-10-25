@@ -1,0 +1,70 @@
+{
+ "1": {
+  "cve": [
+   "CVE-2017-1000381"
+  ],
+  "ref": "https://nodejs.org/en/blog/vulnerability/july-2017-security-releases/",
+  "vulnerable": "8.x || 7.x || 4.x || 6.x || 5.x",
+  "patched": "^8.1.4 || ^7.10.1 || ^4.8.4 || ^6.11.1",
+  "description": "memory overread when parsing invalid NAPTR responses",
+  "overview": "The c-ares function ares_parse_naptr_reply(), which is used for parsing NAPTR\nresponses, could be triggered to read memory outside of the given input buffer\nif the passed in DNS response packet was crafted in a particular way.\n\n",
+  "affectedEnvironments": [
+   "all"
+  ],
+  "severity": "high"
+ },
+ "43": {
+  "cve": [
+   "CVE-2017-14919"
+  ],
+  "vulnerable": "^4.8.2 || ^6.10.2  || 8.x",
+  "patched": "^4.8.5 || ^6.11.5 || ^8.8.0",
+  "ref": "https://nodejs.org/en/blog/vulnerability/oct-2017-dos/",
+  "overview": "Node.js was susceptible to a remote DoS attack due to a change that came in as part of zlib v1.2.9. In zlib v1.2.9 8 became an invalid value for the windowBits parameter and Node's zlib module will crash or throw an exception (depending on the version) if you call zlib.createDeflateRaw({windowBits: 8}).",
+  "affectedEnvironments": [
+   "all"
+  ],
+  "severity": "high"
+ },
+ "73": {
+  "cve": [
+   "CVE-2021-22883"
+  ],
+  "vulnerable": " 10.x || 12.x || 14.x || 15.x",
+  "patched": " ^10.24.0 || ^12.21.0 || ^14.16.0 || ^15.10.0",
+  "ref": "https://nodejs.org/en/blog/vulnerability/february-2021-security-releases/",
+  "overview": "HTTP2 'unknownProtocol' cause Denial of Service by resource exhaustion - Affected Node.js versions are vulnerable to denial of service attacks when too many connection attempts with an 'unknownProtocol' are established. This leads to a leak of file descriptors. If a file descriptor limit is configured on the system, then the server is unable to accept new connections and prevent the process also from opening, e.g. a file. If no file descriptor limit is configured, then this lead to an excessive memory usage and cause the system to run out of memory.",
+  "affectedEnvironments": [
+   "all"
+  ],
+  "severity": "critical"
+ },
+ "157": {
+  "cve": [
+   "CVE-2025-55131"
+  ],
+  "vulnerable": "20.x || 22.x || 24.x || 25.x",
+  "patched": "^20.20.0 || ^22.22.0 || ^24.13.0 || ^25.3.0",
+  "ref": "https://nodejs.org/en/blog/vulnerability/december-2025-security-releases",
+  "description": "Timeout-based race conditions make Uint8Array/Buffer.alloc non-zerofilled",
+  "overview": "A flaw in Node.js's buffer allocation logic can expose uninitialized memory when allocations are interrupted, when using the `vm` module with the timeout option. Under specific timing conditions, buffers allocated with `Buffer.alloc` and other `TypedArray` instances like `Uint8Array` may contain leftover data from previous operations, allowing in-process secrets like tokens or passwords to leak or causing data corruption. While exploitation typically requires precise timing or in-process code execution, it can become remotely exploitable when untrusted input influences workload and timeouts, leading to potential confidentiality and integrity impact.",
+  "affectedEnvironments": [
+   "all"
+  ],
+  "severity": "high"
+ },
+ "193": {
+  "cve": [
+   "CVE-2026-58044"
+  ],
+  "vulnerable": "22.x || 24.x || 26.x",
+  "patched": "^22.23.2 || ^24.18.1 || ^26.5.1",
+  "ref": "https://nodejs.org/en/blog/vulnerability/july-2026-security-releases",
+  "description": "HTTP Request Smuggling via Silent Header Truncation in Node.js HTTP Parser",
+  "overview": "A flaw in Node.js HTTP client can cause a request desynchronization for Node.js-based forwarding proxies that rebuild outbound headers from the visible `IncomingMessage` headers while piping the original body to a reused backend connection.\n\nNode.js can omit headers beyond `maxHeadersCount` / `maxHeaderPairs` from `req.headers`, `req.rawHeaders`, and `req.headersDistinct`, while still using those omitted headers internally for HTTP message framing. In particular, `Content-Length` can be hidden from userland while the request body is still delivered.\n\nThis vulnerability affects all supported release lines: **Node.js 22**, **Node.js 24**, and **Node.js 26**.",
+  "affectedEnvironments": [
+   "all"
+  ],
+  "severity": "low"
+ }
+}

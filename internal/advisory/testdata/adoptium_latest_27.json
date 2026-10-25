@@ -1,0 +1,22 @@
+[
+ {
+  "binary": {
+   "updated_at": "2026-10-24T11:39:16Z",
+   "os": "linux",
+   "architecture": "x64",
+   "image_type": "jdk"
+  },
+  "release_link": "https://github.com/adoptium/temurin27-binaries/releases/tag/jdk-27.0.1.0.2%2B1",
+  "release_name": "jdk-27.0.1.0.2+1",
+  "vendor": "eclipse",
+  "version": {
+   "build": 0,
+   "major": 27,
+   "minor": 0,
+   "openjdk_version": "27.0.1.0",
+   "patch": 0,
+   "security": 1,
+   "semver": "27.0.1+0"
+  }
+ }
+]

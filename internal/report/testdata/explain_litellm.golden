@@ -1,0 +1,55 @@
+litellm 1.107.0 is malware (published by attackers on 21 Oct 2026)
+ACT NOW  Act now: this is a known malicious release (AMP-2026-0001); updating isn't enough, follow the incident steps.
+f_b74047a03f · compromised · confidence: confirmed
+
+What this is
+  LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR. Drops cook.pth, cook.py
+  and sitecustomize.py into site-packages so it runs every time Python starts (including pip). It
+  steals credentials, loads remote code, and leaves a background process holding
+  /tmp/remote_code_loader.lock. This isn't a normal bug: updating isn't enough, because the malware
+  may already have run and taken credentials. Signs of it were found on this machine: cook.pth. It
+  is used by ml-agent.
+
+What's affected
+  - litellm 1.107.0 at ~/code/ml-agent/.venv/lib/python3.12/site-packages/litellm-1.107.0.dist-info
+  - project ml-agent (~/code/ml-agent)
+  evidence: ~/code/ml-agent/.venv/lib/python3.12/site-packages/cook.pth: startup hook that runs on
+            every Python start
+  evidence: ~/code/ml-agent/.venv/lib/python3.12/site-packages/litellm-1.107.0.dist-info: found on
+            disk
+
+Advisories
+  - AMP-2026-0001: amipatched-curated
+    link: https://docs.litellm.ai/blog/security-incident-oct-21-2026
+    upstream text (untrusted, shown as data):
+    │ "LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR"
+
+The fix
+  This needs incident response, not an update: follow the playbook below.
+
+Incident playbook (amipatched shows these steps but never runs them)
+  1. Stop: don't run python or pip in ~/code/ml-agent/.venv until it's cleaned up. The malware runs
+     every time Python starts there, including pip itself.
+  2. Indicators of compromise found on disk:
+     ~/code/ml-agent/.venv/lib/python3.12/site-packages/cook.pth. The malware most likely ran on
+     this machine.
+  3. Assume these were exposed (amipatched never reads them): environment variables; SSH keys; cloud
+     CLI credentials (AWS, GCP, Azure); Kubernetes tokens; API keys in .env files. Typical places:
+     shell startup files with exported tokens, ~/.ssh, ~/.aws, ~/.config/gcloud, ~/.azure, ~/.kube,
+     ~/.npmrc, ~/.pypirc and .env files in your projects.
+  4. Rotate credentials from a clean machine: cloud keys (AWS https://console.aws.amazon.com/iam/,
+     Google Cloud https://console.cloud.google.com/iam-admin/serviceaccounts, Azure
+     https://portal.azure.com), GitHub tokens and SSH keys (https://github.com/settings/tokens,
+     https://github.com/settings/keys), npm tokens (https://www.npmjs.com/settings/~/tokens), PyPI
+     tokens (https://pypi.org/manage/account/token/), and every API key or password in .env files.
+     Make new SSH keys and remove the old ones from servers.
+  5. Clean up (amipatched shows this but never runs it): delete ~/code/ml-agent/.venv and recreate
+     it with a Python you trust, then install litellm from a pinned lockfile (`litellm==1.106.2`).
+  6. Read the incident report: https://docs.litellm.ai/blog/security-incident-oct-21-2026
+
+How sure are we?
+  confirmed (direct evidence and authoritative data).
+  Exploitation: actively exploited. Exposure: in-use. Impact: high.
+
+Sources
+  - amipatched-curated https://github.com/amipatched/amipatched/tree/main/internal/curated/data

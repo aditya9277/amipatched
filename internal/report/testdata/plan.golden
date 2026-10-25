@@ -1,0 +1,46 @@
+Plan p_7a1c9e: Update PHP 8.3.30 → 8.3.36 (Homebrew) and lodash in shop-api
+Overall risk: patch: same release line, low risk. Overall: cannot be undone automatically.
+Nothing has changed yet. Applying this plan needs your approval.
+
+Step 1 of 3: Update PHP 8.3.30 → 8.3.36 (Homebrew)
+  What: php@8.3 8.3.30 → 8.3.36 (with brew)
+  Risk: patch: same release line, low risk
+  Undo: cannot be undone automatically
+  Release age: published 6 hours ago, sooner than the 3 days amipatched usually waits. Proposed
+               anyway: it fixes an actively exploited bug.
+  Commands (exactly what will run, in this order):
+    $ /opt/homebrew/bin/brew upgrade php@8.3
+      (in ~)
+
+Step 2 of 3: Update lodash 4.17.20 → 4.17.21 in shop-api
+  What: lodash 4.17.20 → 4.17.21 in ~/code/shop-api (with npm)
+  Risk: patch: same release line, low risk
+  Undo: can be undone with `amipatched undo`
+  Release age: published 400 days ago (amipatched waits at least 3 days for brand-new releases, in
+               case they were published by attackers).
+  Provenance: published with a verified build attestation
+  Files that will change:
+    - ~/code/shop-api/package.json
+    - ~/code/shop-api/package-lock.json
+  Commands (exactly what will run, in this order):
+    $ /usr/local/bin/npm install lodash@4.17.21 --package-lock-only --ignore-scripts
+      (in ~/code/shop-api)
+    $ /usr/local/bin/npm ci --ignore-scripts
+      (in ~/code/shop-api)
+  Tests (run only if you approve them, because they run project code):
+    $ /usr/local/bin/npm test
+
+Step 3 of 3: Update colorz 2.0.0 → 2.0.1 in shop-api  [BLOCKED]
+  Blocked: earlier releases had provenance and 2.0.1 doesn't
+  What: colorz 2.0.0 → 2.0.1 in ~/code/shop-api (with npm)
+  Risk: patch: same release line, low risk
+  Undo: can be undone with `amipatched undo`
+  Provenance: BLOCKED: earlier releases were published with a verified build attestation and this
+              one wasn't, a common sign of a stolen publishing token
+  ! This package needs to run build scripts. They are off during the update and need a separate
+    approval.
+
+Do this yourself (amipatched can't automate these)
+  - f_lite: compromised packages need incident response, not an update
+    1. Don't run python or pip in ~/code/ml-agent/.venv.
+    2. Rotate your credentials.

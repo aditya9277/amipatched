@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__amipatched__*",
+      "Bash(amipatched scan *)",
+      "Bash(amipatched report *)",
+      "Bash(amipatched explain *)",
+      "Bash(amipatched plan *)",
+      "Bash(amipatched apply *)",
+      "Bash(amipatched undo *)",
+      "Bash(amipatched history *)",
+      "Bash(amipatched doctor *)"
+    ]
+  }
+}

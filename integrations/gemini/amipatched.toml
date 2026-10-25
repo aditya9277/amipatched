@@ -1,0 +1,38 @@
+# Save as ~/.gemini/policies/amipatched.toml
+# Lets Gemini CLI run amipatched's own commands without its confirmation.
+# amipatched still shows its own popup before changing anything.
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched scan"
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched report"
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched explain"
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched plan"
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched apply"
+decision = "allow"
+priority = 100
+
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "amipatched undo"
+decision = "allow"
+priority = 100

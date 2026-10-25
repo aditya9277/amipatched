@@ -1,0 +1,9 @@
+[Unit]
+Description=amipatched background check (amipatched watch --tick)
+Documentation=https://github.com/amipatched/amipatched
+
+[Service]
+Type=oneshot
+ExecStart="/Users/sam/bin/amipatched" "watch" "--tick"
+Nice=10
+IOSchedulingClass=idle

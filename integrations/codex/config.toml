@@ -1,0 +1,6 @@
+# Add to ~/.codex/config.toml
+[mcp_servers.amipatched]
+command = "amipatched"
+args = ["mcp"]
+# request_apply waits up to 5 minutes for your decision; Codex's default is 60 s.
+tool_timeout_sec = 600

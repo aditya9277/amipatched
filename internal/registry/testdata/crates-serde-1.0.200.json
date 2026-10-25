@@ -1,0 +1,79 @@
+{
+ "version": {
+  "id": 1131884,
+  "crate": "serde",
+  "num": "1.0.200",
+  "dl_path": "/api/v1/crates/serde/1.0.200/download",
+  "readme_path": "/api/v1/crates/serde/1.0.200/readme",
+  "updated_at": "2024-05-01T16:00:47.131059Z",
+  "created_at": "2024-05-01T16:00:47.131059Z",
+  "downloads": 3490542,
+  "features": {
+   "alloc": [],
+   "default": [
+    "std"
+   ],
+   "derive": [
+    "serde_derive"
+   ],
+   "rc": [],
+   "std": [],
+   "unstable": []
+  },
+  "yanked": false,
+  "yank_message": null,
+  "lib_links": null,
+  "license": "MIT OR Apache-2.0",
+  "links": {
+   "dependencies": "/api/v1/crates/serde/1.0.200/dependencies",
+   "version_downloads": "/api/v1/crates/serde/1.0.200/downloads",
+   "authors": "/api/v1/crates/serde/1.0.200/authors"
+  },
+  "crate_size": 77611,
+  "published_by": {
+   "id": 3618,
+   "login": "dtolnay",
+   "name": "David Tolnay",
+   "avatar": "https://avatars.githubusercontent.com/u/1940490?v=4",
+   "url": "https://github.com/dtolnay",
+   "github_username_matches": true,
+   "created_at": "2012-07-09T03:55:40Z"
+  },
+  "audit_actions": [
+   {
+    "action": "publish",
+    "user": {
+     "id": 3618,
+     "login": "dtolnay",
+     "name": "David Tolnay",
+     "avatar": "https://avatars.githubusercontent.com/u/1940490?v=4",
+     "url": "https://github.com/dtolnay",
+     "github_username_matches": true,
+     "created_at": "2012-07-09T03:55:40Z"
+    },
+    "time": "2024-05-01T16:00:47.131059Z"
+   }
+  ],
+  "checksum": "ddc6f9cc94d67c0e21aaf7eda3a010fd3af78ebf6e096aa6e2e13c79749cce4f",
+  "rust_version": "1.31",
+  "has_lib": true,
+  "bin_names": [],
+  "edition": "2018",
+  "description": "A generic serialization/deserialization framework",
+  "homepage": "https://serde.rs",
+  "documentation": "https://docs.rs/serde",
+  "repository": "https://github.com/serde-rs/serde",
+  "trustpub_data": null,
+  "linecounts": {
+   "languages": {
+    "Rust": {
+     "code_lines": 10663,
+     "comment_lines": 219,
+     "files": 20
+    }
+   },
+   "total_code_lines": 10663,
+   "total_comment_lines": 219
+  }
+ }
+}

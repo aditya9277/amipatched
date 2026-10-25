@@ -1,0 +1,50 @@
+{
+  "findings": [
+    {
+      "formula": "php@8.3",
+      "version": "8.3.30",
+      "tag": "php-8.3.30",
+      "repo_url": "https://github.com/php/php-src",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-w8hw-w9fx-j79w",
+          "severity": "CRITICAL",
+          "summary": "RCE via OOM corruption \u001b[31m\u001b]8;;https://evil.example\u0007click\u001b]8;;\u0007",
+          "aliases": ["CVE-2026-109618"],
+          "fixed_versions": ["8.3.36", "8.4.27"]
+        },
+        {
+          "id": "GHSA-6wmf-4rv5-p3rp",
+          "severity": "critical",
+          "summary": "RCE via stale global state",
+          "aliases": ["CVE-2026-109619"],
+          "fixed_versions": ["8.3.36", "--registry=evil"]
+        }
+      ],
+      "patched": [
+        {
+          "id": "CVE-2026-000001",
+          "severity": "high",
+          "summary": "already fixed by a formula patch",
+          "aliases": [],
+          "fixed_versions": []
+        }
+      ]
+    },
+    {
+      "formula": "homebrew/core/ghost",
+      "version": "1.0",
+      "tag": "v1.0",
+      "repo_url": "https://example.com/ghost",
+      "vulnerabilities": [
+        {"id": "CVE-2026-000002", "severity": "low", "summary": "x", "aliases": [], "fixed_versions": ["1.1"]}
+      ],
+      "patched": []
+    }
+  ],
+  "skipped_formulae": ["foo", "bar"],
+  "checked": 42,
+  "complete": false,
+  "outdated_without_sbom": [],
+  "unscanned_formulae": {}
+}

@@ -1,0 +1,684 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/amipatched/amipatched/main/data/schemas/inventory.v1.schema.json",
+  "title": "amipatched inventory (amipatched.inventory/v1)",
+  "description": "Normalized inventory of one scan. Stable contract: fields change only with a schema version bump.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "amipatched.inventory/v1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "scanned_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_ns": {
+      "type": "integer"
+    },
+    "host": {
+      "$ref": "#/$defs/HostInfo"
+    },
+    "roots": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "categories": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "items": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/Item"
+      }
+    },
+    "projects": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/Project"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Observation"
+      }
+    },
+    "listening": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ListeningPort"
+      }
+    },
+    "delegated": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DelegatedAdvisory"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "scanned_at",
+    "duration_ns",
+    "host",
+    "roots",
+    "categories",
+    "items",
+    "projects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Item": {
+      "type": "object",
+      "description": "One inventoried thing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable item id (it_...)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "runtime",
+            "package",
+            "global-package",
+            "brew-formula",
+            "brew-cask",
+            "extension",
+            "container-image",
+            "os-package",
+            "os",
+            "binary",
+            "ca-bundle"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "ecosystem": {
+          "type": "string",
+          "description": "OSV ecosystem (npm, PyPI, Debian:12, ...) or \"runtime\"."
+        },
+        "purl": {
+          "type": "string",
+          "description": "Package URL."
+        },
+        "location": {
+          "type": "string",
+          "description": "File or install directory."
+        },
+        "manager": {
+          "type": "string",
+          "description": "nvm, brew, pyenv, mise, npm, pip, uv, apt, ..."
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs of projects that use or pin this item."
+        },
+        "direct": {
+          "type": "boolean",
+          "description": "Declared directly in a manifest."
+        },
+        "on_path": {
+          "type": "boolean",
+          "description": "The default runtime found on PATH."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "likely",
+            "possible"
+          ]
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Kind-specific facts."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "version",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "type": "object",
+      "description": "Points at the file or fact that proves something.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "File or directory that proves the claim (home shown as ~ in reports)."
+        },
+        "note": {
+          "type": "string",
+          "description": "What the evidence shows, written by amipatched."
+        }
+      },
+      "required": [
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "HostInfo": {
+      "type": "object",
+      "description": "The scanned machine.",
+      "properties": {
+        "os": {
+          "type": "string",
+          "description": "darwin, linux or windows."
+        },
+        "arch": {
+          "type": "string",
+          "description": "arm64, amd64, ..."
+        },
+        "os_version": {
+          "type": "string"
+        },
+        "distro": {
+          "type": "string",
+          "description": "ubuntu, debian, alpine, fedora, ..."
+        },
+        "distro_version": {
+          "type": "string"
+        },
+        "osv_ecosystem": {
+          "type": "string",
+          "description": "OSV ecosystem of the OS, e.g. Ubuntu:22.04:LTS."
+        },
+        "headless": {
+          "type": "boolean",
+          "description": "No display available (server/VPS)."
+        },
+        "host_hash": {
+          "type": "string",
+          "description": "Hash of the hostname; the hostname itself is never stored."
+        }
+      },
+      "required": [
+        "os",
+        "arch",
+        "headless"
+      ],
+      "additionalProperties": false
+    },
+    "Project": {
+      "type": "object",
+      "description": "A directory with at least one manifest or lockfile.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "ecosystems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manifests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Paths relative to path."
+        },
+        "lockfiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Paths relative to path."
+        },
+        "git": {
+          "type": "boolean"
+        },
+        "last_activity": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deploy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "description": "Deploy / internet-facing signals."
+        },
+        "runtime_pins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimePin"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "path",
+        "git"
+      ],
+      "additionalProperties": false
+    },
+    "RuntimePin": {
+      "type": "object",
+      "description": "A declared runtime version requirement.",
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "description": "Canonical runtime name."
+        },
+        "constraint": {
+          "type": "string",
+          "description": "As written: 20, >=18, 3.12.1, lts/iron."
+        },
+        "file": {
+          "type": "string",
+          "description": ".nvmrc, .tool-versions, package.json#engines, ..."
+        }
+      },
+      "required": [
+        "runtime",
+        "constraint",
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "type": "object",
+      "description": "A non-version fact that may become a finding.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "posture",
+            "trust",
+            "ioc"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "description": "Stable machine code, e.g. pnpm-no-release-age."
+        },
+        "subject": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "advice": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "impact": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reference"
+          }
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "code",
+        "subject",
+        "title",
+        "detail",
+        "impact"
+      ],
+      "additionalProperties": false
+    },
+    "Reference": {
+      "type": "object",
+      "description": "A link to a primary source.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "ADVISORY, FIX, WEB, REPORT, PACKAGE."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "ListeningPort": {
+      "type": "object",
+      "description": "A socket listening on this machine.",
+      "properties": {
+        "proto": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "process": {
+          "type": "string"
+        },
+        "public": {
+          "type": "boolean",
+          "description": "Bound to a non-loopback address."
+        }
+      },
+      "required": [
+        "proto",
+        "address",
+        "port",
+        "public"
+      ],
+      "additionalProperties": false
+    },
+    "DelegatedAdvisory": {
+      "type": "object",
+      "description": "An advisory reported by a trusted delegate tool.",
+      "properties": {
+        "item_id": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string",
+          "description": "e.g. brew vulns."
+        },
+        "advisory": {
+          "$ref": "#/$defs/Advisory"
+        }
+      },
+      "required": [
+        "item_id",
+        "tool",
+        "advisory"
+      ],
+      "additionalProperties": false
+    },
+    "Advisory": {
+      "type": "object",
+      "description": "A normalized advisory. summary and details are untrusted upstream text.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "description": "UNTRUSTED upstream text."
+        },
+        "details": {
+          "type": "string",
+          "description": "UNTRUSTED upstream text."
+        },
+        "published": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "withdrawn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "severity": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Severity"
+          }
+        },
+        "affected": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Affected"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reference"
+          }
+        },
+        "cwes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "malicious": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "likely",
+            "possible"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "affected"
+      ],
+      "additionalProperties": false
+    },
+    "Severity": {
+      "type": "object",
+      "description": "One severity score.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "CVSS_V3, CVSS_V4, CNA, GHSA."
+        },
+        "vector": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "Affected": {
+      "type": "object",
+      "description": "Which versions of one package an advisory covers.",
+      "properties": {
+        "ecosystem": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Range"
+          }
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scheme": {
+          "type": "string",
+          "description": "semver, pep440 or java (runtime ecosystem only)."
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ecosystem",
+        "package"
+      ],
+      "additionalProperties": false
+    },
+    "Range": {
+      "type": "object",
+      "description": "An ordered list of events, following OSV.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "SEMVER",
+            "ECOSYSTEM",
+            "GIT"
+          ]
+        },
+        "events": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "Event": {
+      "type": "object",
+      "description": "One point in an affected range (exactly one field is set).",
+      "properties": {
+        "introduced": {
+          "type": "string"
+        },
+        "fixed": {
+          "type": "string"
+        },
+        "last_affected": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  }
+}

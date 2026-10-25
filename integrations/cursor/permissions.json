@@ -1,0 +1,13 @@
+{
+  "mcpAllowlist": ["amipatched:*"],
+  "terminalAllowlist": [
+    "amipatched scan",
+    "amipatched report",
+    "amipatched explain",
+    "amipatched plan",
+    "amipatched apply",
+    "amipatched undo",
+    "amipatched history",
+    "amipatched doctor"
+  ]
+}

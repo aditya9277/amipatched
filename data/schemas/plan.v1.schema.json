@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/amipatched/amipatched/main/data/schemas/plan.v1.schema.json",
+  "title": "amipatched plan (amipatched.plan/v1)",
+  "description": "Output of `amipatched plan --json`. A plan never executes anything; `amipatched apply <id>` runs it only after a human approves.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "amipatched.plan/v1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "hash": {
+      "type": "string",
+      "description": "SHA-256 of the plan with hash cleared. Approval is bound to it."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finding_ids": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/Step"
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "risk": {
+      "type": "string",
+      "enum": [
+        "patch",
+        "minor",
+        "major",
+        "runtime-install",
+        "runtime-switch",
+        "system"
+      ]
+    },
+    "reversibility": {
+      "type": "string",
+      "enum": [
+        "reversible",
+        "reversible-online",
+        "irreversible"
+      ]
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SkippedFix"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "hash",
+    "created_at",
+    "finding_ids",
+    "steps",
+    "summary",
+    "risk",
+    "reversibility"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Step": {
+      "type": "object",
+      "description": "One unit of change with its own risk, preconditions and undo.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "manager": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Plain-language, written by amipatched."
+        },
+        "target": {
+          "$ref": "#/$defs/StepTarget"
+        },
+        "commands": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Command"
+          }
+        },
+        "changes_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Precondition"
+          }
+        },
+        "risk": {
+          "type": "string",
+          "enum": [
+            "patch",
+            "minor",
+            "major",
+            "runtime-install",
+            "runtime-switch",
+            "system"
+          ]
+        },
+        "reversibility": {
+          "type": "string",
+          "enum": [
+            "reversible",
+            "reversible-online",
+            "irreversible"
+          ]
+        },
+        "cooldown": {
+          "$ref": "#/$defs/CooldownStatus"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceStatus"
+        },
+        "needs_build_scripts": {
+          "type": "boolean"
+        },
+        "undo": {
+          "$ref": "#/$defs/UndoSpec"
+        },
+        "tests": {
+          "$ref": "#/$defs/Command",
+          "description": "Detected test command; runs only on approval."
+        },
+        "finding_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocked": {
+          "type": "string",
+          "description": "Non-empty: the step cannot run, with the reason."
+        },
+        "restore_from": {
+          "type": "string",
+          "description": "Undo steps: journal directory of the change being undone."
+        }
+      },
+      "required": [
+        "id",
+        "manager",
+        "summary",
+        "target",
+        "commands",
+        "risk",
+        "reversibility",
+        "undo",
+        "finding_ids"
+      ],
+      "additionalProperties": false
+    },
+    "StepTarget": {
+      "type": "object",
+      "description": "What a step changes.",
+      "properties": {
+        "item_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string",
+          "description": "Project path."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Command": {
+      "type": "object",
+      "description": "One argv to run.",
+      "properties": {
+        "argv": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "argv[0] is an absolute path resolved at plan time. Never run through a shell."
+        },
+        "dir": {
+          "type": "string"
+        },
+        "env": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra KEY=VALUE pairs; only allowlisted keys are accepted."
+        }
+      },
+      "required": [
+        "argv",
+        "dir"
+      ],
+      "additionalProperties": false
+    },
+    "Precondition": {
+      "type": "object",
+      "description": "Must still hold at apply time, or the plan is stale.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "file-sha256",
+            "file-absent",
+            "binary-sha256",
+            "item-version"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "description": "Path, or item name for item-version."
+        },
+        "expected": {
+          "type": "string",
+          "description": "Hash or version."
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "CooldownStatus": {
+      "type": "object",
+      "description": "Release-age gating for a proposed version.",
+      "properties": {
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "age_hours": {
+          "type": "number"
+        },
+        "required_hours": {
+          "type": "number"
+        },
+        "bypassed": {
+          "type": "boolean",
+          "description": "Proposed despite being newer than the cooldown, because it fixes an actively exploited or compromised finding."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "unknown": {
+          "type": "boolean",
+          "description": "Publish time could not be determined."
+        }
+      },
+      "required": [
+        "required_hours",
+        "bypassed"
+      ],
+      "additionalProperties": false
+    },
+    "ProvenanceStatus": {
+      "type": "object",
+      "description": "Attestation continuity.",
+      "properties": {
+        "checked": {
+          "type": "boolean"
+        },
+        "previous_had_attestation": {
+          "type": "boolean"
+        },
+        "current_has_attestation": {
+          "type": "boolean"
+        },
+        "downgrade": {
+          "type": "boolean",
+          "description": "Previous releases were attested but this one is not: blocked."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "checked",
+        "previous_had_attestation",
+        "current_has_attestation",
+        "downgrade"
+      ],
+      "additionalProperties": false
+    },
+    "UndoSpec": {
+      "type": "object",
+      "description": "How to reverse a step.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "restore-files",
+            "argv",
+            "none"
+          ]
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Commands to run after restoring files."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Files restored from the journal."
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "SkippedFix": {
+      "type": "object",
+      "description": "Why a finding has no automated step.",
+      "properties": {
+        "finding_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "manual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Human instructions. Never executed by amipatched."
+        }
+      },
+      "required": [
+        "finding_id",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

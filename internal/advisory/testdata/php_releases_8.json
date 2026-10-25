@@ -1,0 +1,50 @@
+{
+ "8.5.12": {
+  "announcement": true,
+  "tags": [
+   "security"
+  ],
+  "date": "21 Oct 2026"
+ },
+ "8.4.27": {
+  "announcement": true,
+  "tags": [
+   "security"
+  ],
+  "date": "21 Oct 2026"
+ },
+ "8.3.36": {
+  "announcement": true,
+  "tags": [
+   "security"
+  ],
+  "date": "21 Oct 2026"
+ },
+ "8.2.35": {
+  "announcement": true,
+  "tags": [
+   "security"
+  ],
+  "date": "21 Oct 2026"
+ },
+ "8.1.34": {
+  "announcement": {
+   "English": "/releases/8_1_34.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "18 Dec 2025",
+  "museum": false
+ },
+ "8.0.30": {
+  "announcement": {
+   "English": "/releases/8_0_30.php"
+  },
+  "tags": [
+   "security"
+  ],
+  "date": "03 Aug 2023",
+  "museum": false
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "@id": "{{BASE}}/v3/registration5-gz-semver2/newtonsoft.json/page/3.5.8/12.0.1-beta2.json",
+ "@type": "catalog:CatalogPage",
+ "commitId": "bb8efd07-6f92-4ccf-b982-ca229cca2e96",
+ "commitTimeStamp": "2026-09-21T10:20:03.1010053+00:00",
+ "count": 6,
+ "items": [
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/11.0.1-beta2.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "11.0.1-beta2",
+    "published": "1900-01-01T00:00:00+00:00",
+    "listed": false
+   }
+  },
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/11.0.1-beta3.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "11.0.1-beta3",
+    "published": "1900-01-01T00:00:00+00:00",
+    "listed": false
+   }
+  },
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/11.0.1.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "11.0.1",
+    "published": "2018-02-17T20:59:20.773+00:00",
+    "listed": true
+   }
+  },
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/11.0.2.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "11.0.2",
+    "published": "2018-03-24T20:18:14.76+00:00",
+    "listed": true
+   }
+  },
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/12.0.1-beta1.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "12.0.1-beta1",
+    "published": "1900-01-01T00:00:00+00:00",
+    "listed": false
+   }
+  },
+  {
+   "@id": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/12.0.1-beta2.json",
+   "catalogEntry": {
+    "id": "Newtonsoft.Json",
+    "version": "12.0.1-beta2",
+    "published": "1900-01-01T00:00:00+00:00",
+    "listed": false
+   }
+  }
+ ],
+ "parent": "https://api.nuget.org/v3/registration5-gz-semver2/newtonsoft.json/index.json",
+ "lower": "3.5.8",
+ "upper": "12.0.1-beta2"
+}

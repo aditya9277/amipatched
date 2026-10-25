@@ -1,0 +1,293 @@
+[
+  {
+    "id": "AMP-2026-0001",
+    "title": "LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR",
+    "date": "2026-10-21",
+    "item_kind": "package",
+    "ecosystem": "PyPI",
+    "package": "litellm",
+    "versions": [
+      "1.107.0"
+    ],
+    "safe_version": "1.106.2",
+    "payload": "Drops cook.pth, cook.py and sitecustomize.py into site-packages so it runs every time Python starts (including pip). It steals credentials, loads remote code, and leaves a background process holding /tmp/remote_code_loader.lock.",
+    "iocs": [
+      {
+        "kind": "site-packages-file",
+        "path": "cook.pth",
+        "note": "Startup hook that runs the payload on every Python start"
+      },
+      {
+        "kind": "site-packages-file",
+        "path": "cook.py",
+        "note": "Payload module"
+      },
+      {
+        "kind": "site-packages-file",
+        "path": "sitecustomize.py",
+        "note": "Startup hook (only suspicious next to litellm 1.107.0)",
+        "requires_package": "litellm"
+      },
+      {
+        "kind": "abs-path",
+        "path": "/tmp/remote_code_loader.lock",
+        "note": "Lock file held by the payload's background process"
+      }
+    ],
+    "exposed": [
+      "environment variables",
+      "SSH keys",
+      "cloud CLI credentials (AWS, GCP, Azure)",
+      "Kubernetes tokens",
+      "API keys in .env files"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+      },
+      {
+        "type": "REPORT",
+        "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0002",
+    "title": "LiteLLM 1.107.0 container images were published by attackers",
+    "date": "2026-10-21",
+    "item_kind": "container-image",
+    "package": "berriai/litellm",
+    "versions": [
+      "v1.107.0",
+      "1.107.0"
+    ],
+    "safe_version": "v1.106.2",
+    "payload": "Same credential-stealing payload as the PyPI release. The 'latest', 'main-latest' and 'main-stable' tags also pointed at it for about two hours on 21 Oct 2026.",
+    "exposed": [
+      "secrets passed to the container as environment variables",
+      "mounted credentials"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://docs.litellm.ai/blog/security-incident-oct-21-2026"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0003",
+    "title": "LiteLLM 1.82.7 and 1.82.8 on PyPI contained a credential stealer (TeamPCP campaign)",
+    "date": "2026-03-24",
+    "item_kind": "package",
+    "ecosystem": "PyPI",
+    "package": "litellm",
+    "versions": [
+      "1.82.7",
+      "1.82.8"
+    ],
+    "safe_version": "1.83.0",
+    "payload": "Credential stealer in proxy_server.py (1.82.7) and a litellm_init.pth startup hook (1.82.8) that sent environment variables, SSH keys, cloud credentials, Kubernetes tokens and database passwords to models.litellm.cloud.",
+    "iocs": [
+      {
+        "kind": "site-packages-file",
+        "path": "litellm_init.pth",
+        "note": "Startup hook added in 1.82.8"
+      }
+    ],
+    "exposed": [
+      "environment variables",
+      "SSH keys",
+      "cloud CLI credentials (AWS, GCP, Azure)",
+      "Kubernetes tokens",
+      "database passwords"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://docs.litellm.ai/blog/security-update-march-2026"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0004",
+    "title": "axios 1.14.1 and 0.30.4 on npm installed a remote-access trojan",
+    "date": "2026-03-31",
+    "item_kind": "package",
+    "ecosystem": "npm",
+    "package": "axios",
+    "versions": [
+      "1.14.1",
+      "0.30.4"
+    ],
+    "safe_version": "1.14.0",
+    "payload": "Added a dependency, plain-crypto-js, whose install script dropped a cross-platform remote-access trojan.",
+    "exposed": [
+      "everything readable by your user account: treat the machine as compromised"
+    ],
+    "refs": [
+      {
+        "type": "REPORT",
+        "url": "https://www.tenable.com/blog/faq-about-the-axios-npm-supply-chain-attack-by-north-korea-nexus-threat-actor-unc1069"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0005",
+    "title": "plain-crypto-js on npm is malware (dropped by compromised axios releases)",
+    "date": "2026-03-31",
+    "item_kind": "package",
+    "ecosystem": "npm",
+    "package": "plain-crypto-js",
+    "ranges": [
+      {
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "0"
+          }
+        ]
+      }
+    ],
+    "safe_version": "",
+    "payload": "Its install script dropped a cross-platform remote-access trojan.",
+    "exposed": [
+      "everything readable by your user account: treat the machine as compromised"
+    ],
+    "refs": [
+      {
+        "type": "REPORT",
+        "url": "https://www.tenable.com/blog/faq-about-the-axios-npm-supply-chain-attack-by-north-korea-nexus-threat-actor-unc1069"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0006",
+    "title": "Trivy 0.69.4 was published from a hijacked release pipeline",
+    "date": "2026-03-19",
+    "item_kind": "binary",
+    "package": "trivy",
+    "versions": [
+      "0.69.4"
+    ],
+    "safe_version": "0.69.3",
+    "payload": "Ran an infostealer before the real scan: harvested more than 50 credential locations and CI runner memory, encrypted them and sent them out.",
+    "exposed": [
+      "CI secrets",
+      "cloud credentials",
+      "SSH keys",
+      "tokens on the machine that ran it"
+    ],
+    "aliases": [
+      "CVE-2026-33634",
+      "GHSA-69fq-xp46-6x23"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2026-0007",
+    "title": "Trivy container images 0.69.4, 0.69.5 and 0.69.6 were malicious",
+    "date": "2026-03-22",
+    "item_kind": "container-image",
+    "package": "aquasec/trivy",
+    "versions": [
+      "0.69.4",
+      "0.69.5",
+      "0.69.6"
+    ],
+    "safe_version": "0.69.3",
+    "payload": "Same infostealer as the 0.69.4 binary. 0.69.5 and 0.69.6 were pushed to Docker Hub with separately stolen credentials.",
+    "exposed": [
+      "CI secrets",
+      "cloud credentials",
+      "tokens available to the container"
+    ],
+    "aliases": [
+      "CVE-2026-33634"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2025-0001",
+    "title": "nx (s1ngularity) releases ran a secret-stealing install script",
+    "date": "2025-08-26",
+    "item_kind": "package",
+    "ecosystem": "npm",
+    "package": "nx",
+    "ranges": [
+      {
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "20.9.0"
+          },
+          {
+            "last_affected": "20.12.0"
+          }
+        ]
+      },
+      {
+        "type": "SEMVER",
+        "events": [
+          {
+            "introduced": "21.5.0"
+          },
+          {
+            "last_affected": "21.8.0"
+          }
+        ]
+      }
+    ],
+    "safe_version": "",
+    "payload": "A postinstall script searched for secrets and wallet files and uploaded them to public GitHub repositories named s1ngularity-repository.",
+    "iocs": [],
+    "exposed": [
+      "GitHub and npm tokens",
+      "SSH keys",
+      ".env files",
+      "crypto wallets"
+    ],
+    "aliases": [
+      "CVE-2025-10894",
+      "GHSA-cxm3-wv7p-598c"
+    ],
+    "refs": [
+      {
+        "type": "ADVISORY",
+        "url": "https://github.com/nrwl/nx/security/advisories/GHSA-cxm3-wv7p-598c"
+      }
+    ]
+  },
+  {
+    "id": "AMP-2025-0002",
+    "title": "debug 4.4.2 on npm contained a crypto-wallet hijacker",
+    "date": "2025-09-08",
+    "item_kind": "package",
+    "ecosystem": "npm",
+    "package": "debug",
+    "versions": [
+      "4.4.2"
+    ],
+    "safe_version": "4.4.1",
+    "payload": "Code injected into the package hijacked cryptocurrency transactions in browsers that loaded it.",
+    "exposed": [
+      "users of web apps you built and shipped while this version was installed"
+    ],
+    "refs": [
+      {
+        "type": "REPORT",
+        "url": "https://github.com/debug-js/debug/issues/1005"
+      }
+    ]
+  }
+]

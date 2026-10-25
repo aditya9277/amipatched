@@ -1,0 +1,1 @@
+17 * * * * '/home/sam/it'\''s 100\%/amipatched' watch --tick >> '/home/sam/.local/state/amipatched/watch.log' 2>&1 # amipatched-watch

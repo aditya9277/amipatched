@@ -1,0 +1,442 @@
+{
+ "schema_version": "1.2.1",
+ "generated_at": "2026-10-25T00:08:48+00:00",
+ "total": 5,
+ "result": [
+  {
+   "name": "eclipse-temurin",
+   "aliases": [
+    "temurin"
+   ],
+   "label": "Eclipse Temurin",
+   "category": "lang",
+   "versionCommand": "java -version",
+   "releases": [
+    {
+     "name": "27",
+     "codename": null,
+     "label": "27",
+     "releaseDate": "2026-09-22",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": "2027-03-23",
+     "isMaintained": true,
+     "latest": {
+      "name": "27.0.1.0.2+1",
+      "date": "2026-10-24",
+      "link": "https://github.com/adoptium/temurin27-binaries/releases/tag/jdk-27.0.1.0.2+1"
+     },
+     "custom": null
+    },
+    {
+     "name": "26",
+     "codename": null,
+     "label": "26",
+     "releaseDate": "2026-03-23",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2026-09-22",
+     "isMaintained": false,
+     "latest": {
+      "name": "26.0.2.1+1",
+      "date": "2026-08-25",
+      "link": "https://github.com/adoptium/temurin26-binaries/releases/tag/jdk-26.0.2.1+1"
+     },
+     "custom": null
+    },
+    {
+     "name": "25",
+     "codename": null,
+     "label": "25 (LTS)",
+     "releaseDate": "2025-09-22",
+     "isLts": true,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": "2031-09-30",
+     "isMaintained": true,
+     "latest": {
+      "name": "25.0.5+8",
+      "date": "2026-10-22",
+      "link": "https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5+8"
+     },
+     "custom": null
+    },
+    {
+     "name": "24",
+     "codename": null,
+     "label": "24",
+     "releaseDate": "2025-03-20",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2025-09-22",
+     "isMaintained": false,
+     "latest": {
+      "name": "24.0.2+12",
+      "date": "2025-07-17",
+      "link": "https://github.com/adoptium/temurin24-binaries/releases/tag/jdk-24.0.2+12"
+     },
+     "custom": null
+    }
+   ]
+  },
+  {
+   "name": "go",
+   "aliases": [
+    "golang"
+   ],
+   "label": "Go",
+   "category": "lang",
+   "versionCommand": "go version",
+   "releases": [
+    {
+     "name": "1.27",
+     "codename": null,
+     "label": "1.27",
+     "releaseDate": "2026-08-19",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "1.27.3",
+      "date": "2026-10-19",
+      "link": "https://go.dev/doc/go1.27"
+     },
+     "custom": null
+    },
+    {
+     "name": "1.26",
+     "codename": null,
+     "label": "1.26",
+     "releaseDate": "2026-02-10",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "1.26.10",
+      "date": "2026-10-19",
+      "link": "https://go.dev/doc/go1.26"
+     },
+     "custom": null
+    },
+    {
+     "name": "1.25",
+     "codename": null,
+     "label": "1.25",
+     "releaseDate": "2025-08-12",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2026-08-19",
+     "isMaintained": false,
+     "latest": {
+      "name": "1.25.14",
+      "date": "2026-08-19",
+      "link": "https://go.dev/doc/devel/release#go1.25.minor"
+     },
+     "custom": null
+    },
+    {
+     "name": "1.24",
+     "codename": null,
+     "label": "1.24",
+     "releaseDate": "2025-02-11",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2026-02-10",
+     "isMaintained": false,
+     "latest": {
+      "name": "1.24.13",
+      "date": "2026-02-04",
+      "link": "https://go.dev/doc/devel/release#go1.24.minor"
+     },
+     "custom": null
+    }
+   ]
+  },
+  {
+   "name": "nodejs",
+   "aliases": [
+    "node"
+   ],
+   "label": "Node.js",
+   "category": "framework",
+   "versionCommand": "node --version",
+   "releases": [
+    {
+     "name": "26",
+     "codename": null,
+     "label": "26 (Upcoming LTS)",
+     "releaseDate": "2026-05-05",
+     "isLts": false,
+     "ltsFrom": "2026-10-28",
+     "isEoas": false,
+     "eoasFrom": "2027-10-27",
+     "isEol": false,
+     "eolFrom": "2029-04-30",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "26.12.1",
+      "date": "2026-10-21",
+      "link": "https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V26.md#26.12.1"
+     },
+     "custom": null
+    },
+    {
+     "name": "25",
+     "codename": null,
+     "label": "25",
+     "releaseDate": "2025-10-15",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEoas": true,
+     "eoasFrom": "2026-04-01",
+     "isEol": true,
+     "eolFrom": "2026-06-01",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "25.9.0",
+      "date": "2026-04-01",
+      "link": "https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V25.md#25.9.0"
+     },
+     "custom": null
+    },
+    {
+     "name": "24",
+     "codename": null,
+     "label": "24 (LTS)",
+     "releaseDate": "2025-05-06",
+     "isLts": true,
+     "ltsFrom": "2025-10-28",
+     "isEoas": true,
+     "eoasFrom": "2026-10-20",
+     "isEol": false,
+     "eolFrom": "2028-04-30",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "24.22.1",
+      "date": "2026-10-21",
+      "link": "https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V24.md#24.22.1"
+     },
+     "custom": null
+    },
+    {
+     "name": "23",
+     "codename": null,
+     "label": "23",
+     "releaseDate": "2024-10-16",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEoas": true,
+     "eoasFrom": "2025-04-01",
+     "isEol": true,
+     "eolFrom": "2025-06-01",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "23.11.1",
+      "date": "2025-05-14",
+      "link": "https://github.com/nodejs/node/blob/main/doc/changelogs/CHANGELOG_V23.md#23.11.1"
+     },
+     "custom": null
+    }
+   ]
+  },
+  {
+   "name": "oracle-jdk",
+   "aliases": [
+    "oracle-java"
+   ],
+   "label": "Oracle JDK",
+   "category": "lang",
+   "versionCommand": "java -version",
+   "releases": [
+    {
+     "name": "27",
+     "codename": null,
+     "label": "27",
+     "releaseDate": "2026-09-15",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": "2027-03-31",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "27.0.1.0.2",
+      "date": "2026-10-21",
+      "link": "https://www.oracle.com/java/technologies/javase/27all-relnotes.html"
+     },
+     "custom": null
+    },
+    {
+     "name": "26",
+     "codename": null,
+     "label": "26",
+     "releaseDate": "2026-03-17",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2026-09-18",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "26.0.2.1",
+      "date": "2026-08-18",
+      "link": "https://www.oracle.com/java/technologies/javase/26all-relnotes.html"
+     },
+     "custom": null
+    },
+    {
+     "name": "25",
+     "codename": null,
+     "label": "25 (LTS)",
+     "releaseDate": "2025-09-16",
+     "isLts": true,
+     "ltsFrom": null,
+     "isEol": false,
+     "eolFrom": "2030-09-30",
+     "isEoes": false,
+     "eoesFrom": "2033-09-30",
+     "isMaintained": true,
+     "latest": {
+      "name": "25.0.5.0.2",
+      "date": "2026-10-21",
+      "link": "https://www.oracle.com/java/technologies/javase/25all-relnotes.html"
+     },
+     "custom": null
+    },
+    {
+     "name": "24",
+     "codename": null,
+     "label": "24",
+     "releaseDate": "2025-03-18",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEol": true,
+     "eolFrom": "2025-09-16",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "24.0.2",
+      "date": "2025-07-15",
+      "link": "https://www.oracle.com/java/technologies/javase/24all-relnotes.html"
+     },
+     "custom": null
+    }
+   ]
+  },
+  {
+   "name": "ubuntu",
+   "aliases": [
+    "ubuntu-linux"
+   ],
+   "label": "Ubuntu",
+   "category": "os",
+   "versionCommand": "cat /etc/os-release",
+   "releases": [
+    {
+     "name": "26.10",
+     "codename": "Stonking Stingray",
+     "label": "26.10 'Stonking Stingray'",
+     "releaseDate": "2026-10-15",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEoas": false,
+     "eoasFrom": "2027-07-01",
+     "isEol": false,
+     "eolFrom": "2027-07-01",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": true,
+     "latest": {
+      "name": "26.10",
+      "date": "2026-10-15",
+      "link": "https://wiki.ubuntu.com/StonkingStingray/ReleaseNotes/"
+     },
+     "custom": null
+    },
+    {
+     "name": "26.04",
+     "codename": "Resolute Raccoon",
+     "label": "26.04 'Resolute Raccoon' (LTS)",
+     "releaseDate": "2026-04-23",
+     "isLts": true,
+     "ltsFrom": null,
+     "isEoas": false,
+     "eoasFrom": "2031-05-29",
+     "isEol": false,
+     "eolFrom": "2031-05-29",
+     "isEoes": false,
+     "eoesFrom": "2036-04-23",
+     "isMaintained": true,
+     "latest": {
+      "name": "26.04.1",
+      "date": "2026-08-27",
+      "link": "https://wiki.ubuntu.com/ResoluteRaccoon/ReleaseNotes/"
+     },
+     "custom": null
+    },
+    {
+     "name": "25.10",
+     "codename": "Questing Quokka",
+     "label": "25.10 'Questing Quokka'",
+     "releaseDate": "2025-10-09",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEoas": true,
+     "eoasFrom": "2026-07-01",
+     "isEol": true,
+     "eolFrom": "2026-07-01",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "25.10",
+      "date": "2025-10-09",
+      "link": "https://wiki.ubuntu.com/QuestingQuokka/ReleaseNotes/"
+     },
+     "custom": null
+    },
+    {
+     "name": "25.04",
+     "codename": "Plucky Puffin",
+     "label": "25.04 'Plucky Puffin'",
+     "releaseDate": "2025-04-17",
+     "isLts": false,
+     "ltsFrom": null,
+     "isEoas": true,
+     "eoasFrom": "2026-01-17",
+     "isEol": true,
+     "eolFrom": "2026-01-17",
+     "isEoes": null,
+     "eoesFrom": null,
+     "isMaintained": false,
+     "latest": {
+      "name": "25.04",
+      "date": "2025-04-17",
+      "link": "https://wiki.ubuntu.com/PluckyPuffin/ReleaseNotes/"
+     },
+     "custom": null
+    }
+   ]
+  }
+ ]
+}

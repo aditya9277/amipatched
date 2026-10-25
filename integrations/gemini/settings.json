@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "amipatched": {
+      "command": "amipatched",
+      "args": ["mcp"],
+      "timeout": 600000
+    }
+  },
+  "context": {
+    "fileName": ["AGENTS.md", "GEMINI.md"]
+  }
+}

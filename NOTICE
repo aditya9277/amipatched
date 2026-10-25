@@ -1,0 +1,40 @@
+amipatched
+Copyright 2026 The amipatched Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software developed by third parties:
+
+  OSV-SCALIBR (github.com/google/osv-scalibr)
+    Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+    amipatched uses OSV-SCALIBR as a library to inventory project
+    dependencies, OS packages, containers and extensions, and for OSV
+    matching. Thank you to the OSV team.
+
+  MCP Go SDK (github.com/modelcontextprotocol/go-sdk)
+    Licensed under the Apache License, Version 2.0 (new contributions) and
+    the MIT License (existing code).
+
+  Cobra (github.com/spf13/cobra)
+    Licensed under the Apache License, Version 2.0.
+
+  go-isatty (github.com/mattn/go-isatty)
+    Licensed under the MIT License.
+
+  yaml.v3 (gopkg.in/yaml.v3)
+    Licensed under the MIT License and the Apache License, Version 2.0.
+
+  modernc.org/sqlite
+    Licensed under a BSD-3-Clause license.
+
+These modules pull in further dependencies, each under its own license; the
+full list is in go.mod and in the SBOM published with every release.
+
+Runtime detection follows the approach of Syft's binary classifiers
+(github.com/anchore/syft, Apache-2.0), used as a reference; no Syft code is
+included.
+
+Advisory, exploitation and end-of-life data is downloaded at run time from its
+publishers (OSV, the Go vulnerability database, CISA KEV, FIRST EPSS,
+endoflife.date, runtime vendors) and is subject to their terms. It is not
+redistributed with this product.

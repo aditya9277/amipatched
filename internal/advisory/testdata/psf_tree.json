@@ -1,0 +1,37 @@
+{
+ "sha": "d15339b66327400a262f558d3b4eb8df23b7d45c",
+ "url": "https://api.github.com/repos/psf/advisory-database/git/trees/d15339b66327400a262f558d3b4eb8df23b7d45c",
+ "tree": [
+  {
+   "path": "README.md",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "e11d0bbbbf84199020c65bd17b15aa291ae3cfe9",
+   "size": 1310,
+   "url": "https://api.github.com/repos/psf/advisory-database/git/blobs/e11d0bbbbf84199020c65bd17b15aa291ae3cfe9"
+  },
+  {
+   "path": "advisories",
+   "mode": "040000",
+   "type": "tree",
+   "sha": "1ca855fa1f6b05ca2dd2b590484298b53a95b753",
+   "url": "https://api.github.com/repos/psf/advisory-database/git/trees/1ca855fa1f6b05ca2dd2b590484298b53a95b753"
+  },
+  {
+   "path": "advisories/python",
+   "mode": "040000",
+   "type": "tree",
+   "sha": "f2eb9d29f4eabc119b96e33801bfee00cdecc672",
+   "url": "https://api.github.com/repos/psf/advisory-database/git/trees/f2eb9d29f4eabc119b96e33801bfee00cdecc672"
+  },
+  {
+   "path": "advisories/python/PSF-2026-1.json",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "852da069faa0f2334bedd2be04cc67d934aee59d",
+   "size": 2480,
+   "url": "https://api.github.com/repos/psf/advisory-database/git/blobs/852da069faa0f2334bedd2be04cc67d934aee59d"
+  }
+ ],
+ "truncated": false
+}

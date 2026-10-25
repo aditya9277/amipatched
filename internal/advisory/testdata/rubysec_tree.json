@@ -1,0 +1,31 @@
+{
+ "sha": "03da937a9e171e3fedebde6620e203559b7a60c0",
+ "url": "https://api.github.com/repos/rubysec/ruby-advisory-db/git/trees/03da937a9e171e3fedebde6620e203559b7a60c0",
+ "tree": [
+  {
+   "path": "gems/rack/CVE-2024-25126.yml",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "d4f0d2b36bed0b14ba124699e10ec1854d83cdb5",
+   "size": 1685,
+   "url": "https://api.github.com/repos/rubysec/ruby-advisory-db/git/blobs/d4f0d2b36bed0b14ba124699e10ec1854d83cdb5"
+  },
+  {
+   "path": "rubies/ruby/CVE-2025-61594.yml",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "fe774e5a701cd858dcfd6b0b8047c3e9872784e4",
+   "size": 960,
+   "url": "https://api.github.com/repos/rubysec/ruby-advisory-db/git/blobs/fe774e5a701cd858dcfd6b0b8047c3e9872784e4"
+  },
+  {
+   "path": "rubies/ruby/CVE-2026-46727.yml",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "721a131940781fb5a2aa9a6fe299cdf403d73ffd",
+   "size": 1440,
+   "url": "https://api.github.com/repos/rubysec/ruby-advisory-db/git/blobs/721a131940781fb5a2aa9a6fe299cdf403d73ffd"
+  }
+ ],
+ "truncated": false
+}

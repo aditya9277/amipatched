@@ -1,0 +1,21 @@
+[
+ {
+  "binary": {
+   "updated_at": "2026-08-25T08:14:51Z",
+   "os": "linux",
+   "architecture": "x64",
+   "image_type": "jdk"
+  },
+  "release_link": "https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u504-b01",
+  "release_name": "jdk8u504-b01",
+  "vendor": "eclipse",
+  "version": {
+   "build": 1,
+   "major": 8,
+   "minor": 0,
+   "openjdk_version": "1.8.0_504-b01",
+   "security": 504,
+   "semver": "8.0.504+1"
+  }
+ }
+]

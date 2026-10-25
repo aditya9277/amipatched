@@ -1,0 +1,38 @@
+{
+ "sha": "21d909e4c8bd4e14c7aea58bf980c881a0053ab1",
+ "url": "https://api.github.com/repos/rustsec/advisory-db/git/trees/21d909e4c8bd4e14c7aea58bf980c881a0053ab1",
+ "tree": [
+  {
+   "path": "crates/abi_stable/RUSTSEC-2020-0105.md",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "48942ac914bfdbe47769922c991771f2db6c0197",
+   "size": 729,
+   "url": "https://api.github.com/repos/rustsec/advisory-db/git/blobs/48942ac914bfdbe47769922c991771f2db6c0197"
+  },
+  {
+   "path": "rust/cargo/CVE-2019-16760.md",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "24ab3d4aba78d3dd1ab2a4edf21c5b2f1ef6e469",
+   "size": 4861,
+   "url": "https://api.github.com/repos/rustsec/advisory-db/git/blobs/24ab3d4aba78d3dd1ab2a4edf21c5b2f1ef6e469"
+  },
+  {
+   "path": "rust/std",
+   "mode": "040000",
+   "type": "tree",
+   "sha": "6129822f4241e53164f5ef770c48f7cbfe95b019",
+   "url": "https://api.github.com/repos/rustsec/advisory-db/git/trees/6129822f4241e53164f5ef770c48f7cbfe95b019"
+  },
+  {
+   "path": "rust/std/CVE-2022-21658.md",
+   "mode": "100644",
+   "type": "blob",
+   "sha": "59e728ed721f8102d8bb8bb20191f93f46ed143f",
+   "size": 975,
+   "url": "https://api.github.com/repos/rustsec/advisory-db/git/blobs/59e728ed721f8102d8bb8bb20191f93f46ed143f"
+  }
+ ],
+ "truncated": false
+}

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__amipatched__*",
+      "Exec(amipatched scan)",
+      "Exec(amipatched report)",
+      "Exec(amipatched explain)",
+      "Exec(amipatched plan)",
+      "Exec(amipatched apply)",
+      "Exec(amipatched undo)"
+    ]
+  }
+}

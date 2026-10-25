@@ -1,0 +1,13 @@
+[Unit]
+Description=Run amipatched background checks every hour
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=3600s
+# Persistent= only affects OnCalendar= timers; kept so a future calendar
+# schedule catches up after the machine was off.
+Persistent=true
+Unit=amipatched-watch.service
+
+[Install]
+WantedBy=timers.target

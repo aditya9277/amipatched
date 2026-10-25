@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "amipatched": {
+      "command": "amipatched",
+      "args": ["mcp"],
+      "disabled": false,
+      "timeout": 600,
+      "autoApprove": ["scan", "report", "explain", "plan", "history", "status", "request_apply", "request_undo"]
+    }
+  }
+}

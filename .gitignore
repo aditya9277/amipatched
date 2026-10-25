@@ -1,0 +1,25 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+
+# Coverage and profiles
+coverage.out
+coverage.html
+*.cover
+*.prof
+
+# Local amipatched output you might create while testing
+amipatched-report*.json
+amipatched-report*.md
+
+# Go workspace files are personal
+go.work
+go.work.sum
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

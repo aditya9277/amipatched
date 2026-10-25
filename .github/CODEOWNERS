@@ -1,0 +1,36 @@
+# CODEOWNERS: who must review changes to which files.
+#
+# Branch protection on main requires review from code owners and two
+# approvals. The paths below are the security-sensitive ones: a bug or a
+# malicious change there can change what amipatched runs on users' machines,
+# what it trusts, or how releases are built. See CONTRIBUTING.md.
+#
+# Later lines win over earlier ones.
+
+*                               @amipatched/maintainers
+
+# Executor, manager command templates, journal and undo (G3).
+/internal/update/               @amipatched/maintainers @amipatched/security
+# Human approval: dialog, TTY code, rate limits, policy hashes (G4).
+/internal/consent/              @amipatched/maintainers @amipatched/security
+# Planner: argv, preconditions, cooldown and provenance checks.
+/internal/plan/                 @amipatched/maintainers @amipatched/security
+# Curated incident data compiled into the binary (G6).
+/internal/curated/              @amipatched/maintainers @amipatched/security
+# Network allowlist and fetcher (G5, G6).
+/internal/fetch/                @amipatched/maintainers @amipatched/security
+# Process execution: argv only, clean environment.
+/internal/safeexec/             @amipatched/maintainers @amipatched/security
+# Confined file reads and the sensitive-path denylist (G2).
+/internal/fsafe/                @amipatched/maintainers @amipatched/security
+# Untrusted-text sanitizer and the agent boundary (threat model B3).
+/internal/textsafe/             @amipatched/maintainers @amipatched/security
+/internal/mcp/                  @amipatched/maintainers @amipatched/security
+
+# Release pipeline and supply chain (threat model B6).
+/.github/workflows/             @amipatched/maintainers @amipatched/security
+/.github/dependabot.yml         @amipatched/maintainers @amipatched/security
+/.github/CODEOWNERS             @amipatched/maintainers @amipatched/security
+/.goreleaser.yaml               @amipatched/maintainers @amipatched/security
+/go.mod                         @amipatched/maintainers @amipatched/security
+/go.sum                         @amipatched/maintainers @amipatched/security

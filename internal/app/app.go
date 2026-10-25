@@ -1,0 +1,545 @@
+// Package app wires amipatched's components into the operations exposed by the
+// CLI and the MCP server: scan, report, explain, plan, apply, undo, sync,
+// doctor and the watcher tick. Both front ends call only this package, so the
+// safety rules live in one place.
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/amipatched/amipatched/internal/advisory"
+	"github.com/amipatched/amipatched/internal/config"
+	"github.com/amipatched/amipatched/internal/consent"
+	"github.com/amipatched/amipatched/internal/curated"
+	"github.com/amipatched/amipatched/internal/fetch"
+	"github.com/amipatched/amipatched/internal/inventory"
+	"github.com/amipatched/amipatched/internal/match"
+	"github.com/amipatched/amipatched/internal/model"
+	"github.com/amipatched/amipatched/internal/paths"
+	"github.com/amipatched/amipatched/internal/plan"
+	"github.com/amipatched/amipatched/internal/prioritize"
+	"github.com/amipatched/amipatched/internal/registry"
+	"github.com/amipatched/amipatched/internal/report"
+	"github.com/amipatched/amipatched/internal/store"
+	"github.com/amipatched/amipatched/internal/update"
+)
+
+// App holds the opened state for one invocation.
+type App struct {
+	Paths   paths.Paths
+	Cfg     *config.Config
+	Store   *store.Store
+	Fetch   *fetch.Client
+	Curated *curated.Data
+	Stderr  io.Writer
+	Verbose bool
+	Now     func() time.Time
+	// SysRoot points scans at a fake machine root (end-to-end tests only; set
+	// from AMIPATCHED_TEST_SYSROOT, which requires AMIPATCHED_HOME to be set too).
+	SysRoot string
+}
+
+// OpenOptions control Open.
+type OpenOptions struct {
+	Offline bool
+	Verbose bool
+	Stderr  io.Writer
+}
+
+// Open resolves paths, loads config, opens the store.
+func Open(opts OpenOptions) (*App, error) {
+	p, err := paths.Resolve()
+	if err != nil {
+		return nil, err
+	}
+	if err := p.Ensure(); err != nil {
+		return nil, fmt.Errorf("creating amipatched directories: %w", err)
+	}
+	cfg, err := config.Load(p.ConfigFile())
+	if err != nil {
+		return nil, err
+	}
+	st, err := store.Open(p.DBFile())
+	if err != nil {
+		return nil, fmt.Errorf("opening store: %w", err)
+	}
+	cur, err := curated.Load()
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	fc := fetch.New()
+	fc.Offline = opts.Offline
+	stderr := opts.Stderr
+	if stderr == nil {
+		stderr = os.Stderr
+	}
+	a := &App{Paths: p, Cfg: cfg, Store: st, Fetch: fc, Curated: cur, Stderr: stderr, Verbose: opts.Verbose, Now: time.Now}
+	// The test sysroot is honoured only inside a sandboxed AMIPATCHED_HOME, so it
+	// can never redirect a normal user's scan.
+	if root := os.Getenv("AMIPATCHED_TEST_SYSROOT"); root != "" && os.Getenv("AMIPATCHED_HOME") != "" {
+		a.SysRoot = root
+	}
+	return a, nil
+}
+
+// Close releases resources.
+func (a *App) Close() error { return a.Store.Close() }
+
+// Logf writes progress to stderr when verbose.
+func (a *App) Logf(format string, args ...any) {
+	if a.Verbose {
+		fmt.Fprintf(a.Stderr, format+"\n", args...)
+	}
+}
+
+// ConsentMode returns the effective consent mode. "agent" is honoured only if a
+// human approved the current sensitive-config hash; otherwise we fall back to
+// "human" and return a warning.
+func (a *App) ConsentMode(ctx context.Context) (mode, warning string) {
+	if a.Cfg.Consent != config.ConsentAgent {
+		return config.ConsentHuman, ""
+	}
+	if consent.ConfigApproved(ctx, a.Store, a.Cfg.SensitiveHash()) {
+		return config.ConsentAgent, "consent is set to \"agent\": amipatched trusts your AI agent's own approval prompt and does not show its own dialog"
+	}
+	return config.ConsentHuman, "config asks for consent \"agent\" but a human hasn't approved that setting yet; using the approval dialog (run `amipatched config approve`)"
+}
+
+// PoliciesActive reports whether auto-apply policies are approved and in force.
+func (a *App) PoliciesActive(ctx context.Context) bool {
+	return len(a.Cfg.Policies) > 0 && consent.ConfigApproved(ctx, a.Store, a.Cfg.SensitiveHash())
+}
+
+// ApproveConfig asks a human to approve the elevated settings in the config file.
+func (a *App) ApproveConfig(ctx context.Context, forceTTY bool) error {
+	if !a.Cfg.Elevated() {
+		return errors.New("nothing to approve: consent is \"human\" and there are no auto-apply policies")
+	}
+	var b strings.Builder
+	if a.Cfg.Consent == config.ConsentAgent {
+		b.WriteString("Let AI agents apply fixes without amipatched's own approval popup. Your agent's own permission prompt (if it has one) will be the only check.\n")
+	}
+	for _, p := range a.Cfg.Policies {
+		fmt.Fprintf(&b, "Automatically apply %s-level updates for %s in the background", p.Class, strings.Join(p.Ecosystems, ", "))
+		if p.RequireTests {
+			b.WriteString(", only when the project's tests pass")
+		}
+		b.WriteString(".\n")
+	}
+	return consent.ApproveConfig(ctx, a.Store, b.String(), a.Cfg.SensitiveHash(), forceTTY)
+}
+
+// ScanOptions control Run.
+type ScanOptions struct {
+	Only     []string
+	Roots    []string
+	Exclude  []string
+	Probe    bool
+	Online   bool // per-run override of config Online
+	SkipSync bool
+	Headless bool
+}
+
+// Result of a scan.
+type Result struct {
+	Inventory *model.Inventory
+	Findings  []model.Finding
+	Report    *model.Report
+	Sync      *advisory.SyncReport
+}
+
+func (a *App) invOptions(o ScanOptions) inventory.Options {
+	roots := o.Roots
+	if len(roots) == 0 {
+		roots = a.Cfg.ExpandedRoots()
+	}
+	return inventory.Options{
+		Home: a.Paths.Home, Roots: roots, Exclude: append(a.Cfg.ExpandedExclude(), o.Exclude...),
+		Categories: o.Only, Probe: o.Probe, Offline: a.Fetch.Offline, SysRoot: a.SysRoot, Logf: a.Logf, Now: a.Now,
+	}
+}
+
+// Run scans, syncs what's needed, matches, prioritizes and stores a report.
+func (a *App) Run(ctx context.Context, o ScanOptions) (*Result, error) {
+	a.Logf("scanning…")
+	inv, err := inventory.Scan(ctx, a.invOptions(o))
+	if err != nil {
+		return nil, fmt.Errorf("scan: %w", err)
+	}
+	if err := a.Store.PutInventory(ctx, inv); err != nil {
+		return nil, err
+	}
+	res := &Result{Inventory: inv}
+	if !o.SkipSync && !a.Fetch.Offline {
+		a.Logf("updating advisory data…")
+		rep, err := advisory.Sync(ctx, a.Store, a.Fetch, advisory.SyncOptions{Ecosystems: advisory.EcosystemsFor(inv), Logf: a.Logf, Now: a.Now})
+		if err != nil {
+			inv.Warnings = append(inv.Warnings, "advisory sync failed: "+err.Error())
+		}
+		res.Sync = rep
+	}
+	if err := a.matchAndReport(ctx, res, o.Online || a.Cfg.Online); err != nil {
+		return nil, err
+	}
+	return res, nil
+}
+
+// Rematch matches the latest stored inventory against current advisory data
+// without rescanning the disk (used by the watcher and after sync).
+func (a *App) Rematch(ctx context.Context) (*Result, error) {
+	inv, err := a.Store.LatestInventory(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res := &Result{Inventory: inv}
+	return res, a.matchAndReport(ctx, res, a.Cfg.Online)
+}
+
+func (a *App) matchAndReport(ctx context.Context, res *Result, online bool) error {
+	inv := res.Inventory
+	var extra []model.Advisory
+	if online && !a.Fetch.Offline {
+		var pkgs []model.Item
+		for _, it := range inv.Items {
+			if it.Ecosystem != "" && it.Ecosystem != model.RuntimeEcosystem {
+				pkgs = append(pkgs, it)
+			}
+		}
+		fmt.Fprintf(a.Stderr, "online mode: sending %d package names and versions to api.osv.dev\n", len(pkgs))
+		adv, err := advisory.QueryOnline(ctx, a.Fetch, pkgs)
+		if err != nil {
+			inv.Warnings = append(inv.Warnings, "online OSV query failed: "+err.Error())
+		}
+		extra = adv
+	}
+	now := a.Now()
+	findings, err := match.Run(ctx, match.Input{Inv: inv, Store: a.Store, Curated: a.Curated, Extra: extra, Now: now, DormantDays: a.Cfg.DormantDays})
+	if err != nil {
+		return fmt.Errorf("match: %w", err)
+	}
+	prioritize.Assign(findings)
+	for i := range findings {
+		fs, _, err := a.Store.SeenFinding(ctx, findings[i].ID, findings[i].Bucket, now)
+		if err == nil {
+			findings[i].FirstSeen = fs
+		}
+	}
+	fresh, err := a.Store.Sources(ctx, now)
+	if err != nil {
+		return err
+	}
+	prev, err := a.Store.LatestReport(ctx, 0)
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		return err
+	}
+	mode, warn := a.ConsentMode(ctx)
+	rep := report.Build(report.BuildInput{Inv: inv, Findings: findings, Freshness: fresh, Previous: prev, ConsentMode: mode, Now: now})
+	if warn != "" {
+		rep.Warnings = append(rep.Warnings, warn)
+	}
+	if err := a.Store.PutReport(ctx, rep); err != nil {
+		return err
+	}
+	res.Findings, res.Report = findings, rep
+	return nil
+}
+
+// LatestReport returns the last stored report.
+func (a *App) LatestReport(ctx context.Context) (*model.Report, error) {
+	r, err := a.Store.LatestReport(ctx, 0)
+	if errors.Is(err, store.ErrNotFound) {
+		return nil, errors.New("no scan yet: run `amipatched scan` first")
+	}
+	return r, err
+}
+
+// Finding returns a finding from the latest report by ID or unique ID prefix.
+func (a *App) Finding(ctx context.Context, id string) (*model.Finding, error) {
+	r, err := a.LatestReport(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var hits []*model.Finding
+	for i := range r.Findings {
+		f := &r.Findings[i]
+		if f.ID == id {
+			return f, nil
+		}
+		if strings.HasPrefix(f.ID, id) {
+			hits = append(hits, f)
+		}
+	}
+	switch len(hits) {
+	case 0:
+		return nil, fmt.Errorf("no finding %q in the latest report", id)
+	case 1:
+		return hits[0], nil
+	}
+	return nil, fmt.Errorf("%q matches %d findings; use more characters", id, len(hits))
+}
+
+// SelectFindings resolves plan targets: finding IDs/prefixes, item names
+// ("php", "node", "lodash"), or "all" (every plannable finding outside FYI).
+func (a *App) SelectFindings(ctx context.Context, targets []string) ([]model.Finding, error) {
+	r, err := a.LatestReport(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(targets) == 0 || (len(targets) == 1 && targets[0] == "all") {
+		var out []model.Finding
+		for _, f := range r.Findings {
+			if f.Plannable && f.Bucket != model.BucketFYI {
+				out = append(out, f)
+			}
+		}
+		if len(out) == 0 {
+			return nil, errors.New("nothing to fix automatically in the latest report")
+		}
+		return out, nil
+	}
+	seen := map[string]bool{}
+	var out []model.Finding
+	for _, t := range targets {
+		matched := false
+		for _, f := range r.Findings {
+			if f.ID == t || (len(t) >= 4 && strings.HasPrefix(f.ID, t)) || (f.Item != nil && strings.EqualFold(f.Item.Name, t)) {
+				matched = true
+				if !seen[f.ID] {
+					seen[f.ID] = true
+					out = append(out, f)
+				}
+			}
+		}
+		if !matched {
+			return nil, fmt.Errorf("no finding matches %q", t)
+		}
+	}
+	return out, nil
+}
+
+// Plan builds, seals and stores a plan for the given targets.
+func (a *App) Plan(ctx context.Context, targets []string) (*model.Plan, error) {
+	fs, err := a.SelectFindings(ctx, targets)
+	if err != nil {
+		return nil, err
+	}
+	inv, err := a.Store.LatestInventory(ctx)
+	if err != nil {
+		return nil, err
+	}
+	p, err := plan.Build(ctx, plan.Input{Findings: fs, Inv: inv, Registry: &registry.Client{F: a.Fetch}, Cfg: a.Cfg, Home: a.Paths.Home, Now: a.Now()})
+	if err != nil {
+		return nil, err
+	}
+	if p.Hash == "" {
+		p.Seal()
+	}
+	if len(p.Steps) > 0 {
+		if err := a.Store.PutPlan(ctx, p); err != nil {
+			return nil, err
+		}
+	}
+	return p, nil
+}
+
+// ApplyOptions control Apply.
+type ApplyOptions struct {
+	ForceTTY bool
+	Branch   bool
+	StepIDs  []string
+	Timeout  time.Duration
+}
+
+// ApplyOutcome is the result of one approval batch.
+type ApplyOutcome struct {
+	Batch    []string      `json:"steps"`
+	Decision string        `json:"decision"` // approved, declined, timed_out, no_channel, rate_limited, busy
+	Change   *model.Change `json:"change,omitempty"`
+	Error    string        `json:"error,omitempty"`
+}
+
+// Apply asks for approval (per risk batch) and executes approved steps.
+func (a *App) Apply(ctx context.Context, planID string, o ApplyOptions) ([]ApplyOutcome, error) {
+	p, status, err := a.Store.GetPlan(ctx, planID)
+	if err != nil {
+		return nil, err
+	}
+	if status != store.PlanPending {
+		return nil, fmt.Errorf("plan %s is %s; create a new plan", planID, status)
+	}
+	if err := plan.CheckPreconditions(p, o.StepIDs); err != nil {
+		_ = a.Store.SetPlanStatus(ctx, planID, store.PlanStale)
+		return nil, fmt.Errorf("the machine changed since this plan was made (%v); run `amipatched plan` again", err)
+	}
+	return a.approveAndRun(ctx, p, o, "apply")
+}
+
+func (a *App) approveAndRun(ctx context.Context, p *model.Plan, o ApplyOptions, action string) ([]ApplyOutcome, error) {
+	mode, _ := a.ConsentMode(ctx)
+	batches := consent.SplitByRisk(p)
+	if len(o.StepIDs) > 0 {
+		batches = filterBatches(batches, o.StepIDs)
+	}
+	if len(batches) == 0 {
+		return nil, errors.New("this plan has no steps that can run")
+	}
+	var outs []ApplyOutcome
+	anyApplied := false
+	for _, batch := range batches {
+		out := ApplyOutcome{Batch: batch}
+		ap, err := consent.Approve(ctx, consent.Request{Plan: p, StepIDs: batch, Mode: mode, ForceTTY: o.ForceTTY, Timeout: o.Timeout, Store: a.Store, Home: a.Paths.Home, Action: action})
+		if err != nil {
+			out.Decision, out.Error = decisionFor(err), err.Error()
+			outs = append(outs, out)
+			if errors.Is(err, consent.ErrNoChannel) || errors.Is(err, consent.ErrRateLimited) || errors.Is(err, consent.ErrBusy) || errors.Is(err, context.Canceled) {
+				break
+			}
+			continue
+		}
+		out.Decision = "approved"
+		ch, err := update.Apply(ctx, a.Store, p, ap, update.Options{Home: a.Paths.Home, JournalDir: a.Paths.Journal, Branch: o.Branch, Verifier: &verifier{a: a}, Logf: a.Logf})
+		if err != nil {
+			out.Error = err.Error()
+		}
+		out.Change = ch
+		if ch != nil && (ch.Status == model.ChangeApplied || ch.Status == model.ChangePartial) {
+			anyApplied = true
+		}
+		outs = append(outs, out)
+	}
+	if anyApplied {
+		_ = a.Store.SetPlanStatus(ctx, p.ID, store.PlanApplied)
+	} else if allDeclined(outs) {
+		_ = a.Store.SetPlanStatus(ctx, p.ID, store.PlanDeclined)
+	}
+	return outs, nil
+}
+
+func allDeclined(outs []ApplyOutcome) bool {
+	for _, o := range outs {
+		if o.Decision != "declined" {
+			return false
+		}
+	}
+	return len(outs) > 0
+}
+
+func decisionFor(err error) string {
+	switch {
+	case errors.Is(err, consent.ErrDeclined):
+		return "declined"
+	case errors.Is(err, consent.ErrTimeout):
+		return "timed_out"
+	case errors.Is(err, consent.ErrNoChannel):
+		return "no_channel"
+	case errors.Is(err, consent.ErrRateLimited):
+		return "rate_limited"
+	case errors.Is(err, consent.ErrBusy):
+		return "busy"
+	}
+	return "error"
+}
+
+func filterBatches(batches [][]string, want []string) [][]string {
+	w := map[string]bool{}
+	for _, s := range want {
+		w[s] = true
+	}
+	var out [][]string
+	for _, b := range batches {
+		var nb []string
+		for _, s := range b {
+			if w[s] {
+				nb = append(nb, s)
+			}
+		}
+		if len(nb) > 0 {
+			out = append(out, nb)
+		}
+	}
+	return out
+}
+
+// Undo plans and (after approval) executes the reversal of a change.
+func (a *App) Undo(ctx context.Context, changeID string, o ApplyOptions) ([]ApplyOutcome, error) {
+	p, err := update.UndoPlan(ctx, a.Store, changeID)
+	if err != nil {
+		return nil, err
+	}
+	if p.Hash == "" {
+		p.Seal()
+	}
+	if err := a.Store.PutPlan(ctx, p); err != nil {
+		return nil, err
+	}
+	return a.approveAndRun(ctx, p, o, "undo")
+}
+
+// History lists recent changes.
+func (a *App) History(ctx context.Context, n int) ([]model.Change, error) {
+	return a.Store.Changes(ctx, n)
+}
+
+// Sync updates advisory data for the ecosystems in the latest inventory.
+func (a *App) Sync(ctx context.Context, force bool, sources []string) (*advisory.SyncReport, error) {
+	var ecos []string
+	if inv, err := a.Store.LatestInventory(ctx); err == nil {
+		ecos = advisory.EcosystemsFor(inv)
+	}
+	return advisory.Sync(ctx, a.Store, a.Fetch, advisory.SyncOptions{Ecosystems: ecos, Sources: sources, Force: force, Logf: a.Logf, Now: a.Now})
+}
+
+// verifier re-inventories a step's target to confirm the new version.
+type verifier struct{ a *App }
+
+func (v *verifier) InstalledVersion(ctx context.Context, s model.Step) (string, error) {
+	var targets []string
+	if s.Target.Project != "" {
+		targets = append(targets, s.Target.Project)
+	}
+	inv, err := inventory.ScanTargets(ctx, v.a.invOptions(ScanOptions{}), targets)
+	if err != nil {
+		return "", err
+	}
+	var versions []string
+	for _, it := range inv.Items {
+		if !strings.EqualFold(it.Name, s.Target.Name) {
+			continue
+		}
+		if s.Target.ItemID != "" && it.Kind != model.KindRuntime && s.Target.Project != "" && !containsProjectPath(inv, it, s.Target.Project) {
+			continue
+		}
+		versions = append(versions, it.Version)
+	}
+	if len(versions) == 0 {
+		return "", nil
+	}
+	// Prefer the target version if present (multiple installs side by side).
+	for _, ver := range versions {
+		if ver == s.Target.To {
+			return ver, nil
+		}
+	}
+	sort.Strings(versions)
+	return versions[len(versions)-1], nil
+}
+
+func containsProjectPath(inv *model.Inventory, it model.Item, path string) bool {
+	if len(it.Projects) == 0 {
+		return strings.HasPrefix(it.Location, path)
+	}
+	for _, pid := range it.Projects {
+		if p := inv.ProjectByID(pid); p != nil && p.Path == path {
+			return true
+		}
+	}
+	return false
+}

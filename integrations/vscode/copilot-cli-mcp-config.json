@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "amipatched": {
+      "type": "local",
+      "command": "amipatched",
+      "args": ["mcp"],
+      "tools": ["*"]
+    }
+  }
+}

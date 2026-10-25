@@ -1,0 +1,22 @@
+[
+ {
+  "binary": {
+   "updated_at": "2026-10-22T12:07:52Z",
+   "os": "linux",
+   "architecture": "x64",
+   "image_type": "jdk"
+  },
+  "release_link": "https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13%2B9",
+  "release_name": "jdk-21.0.13+9",
+  "vendor": "eclipse",
+  "version": {
+   "build": 9,
+   "major": 21,
+   "minor": 0,
+   "openjdk_version": "21.0.13+9-LTS",
+   "optional": "LTS",
+   "security": 13,
+   "semver": "21.0.13+9.0.LTS"
+  }
+ }
+]

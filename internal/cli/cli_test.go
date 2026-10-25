@@ -1,0 +1,50 @@
+package cli
+
+import (
+	"bytes"
+	"io"
+	"strings"
+	"testing"
+
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+)
+
+// TestNoApprovalBypassFlag enforces guarantee G4 at the CLI surface: no command
+// may grow a flag that skips human approval (--yes, --force, --no-confirm, …).
+func TestNoApprovalBypassFlag(t *testing.T) {
+	code := 0
+	root := newRoot(&globals{}, io.Discard, io.Discard, &code)
+	forbidden := []string{"yes", "y", "force", "no-confirm", "noconfirm", "assume-yes", "auto-approve", "approve", "skip-approval", "non-interactive", "unattended", "agree"}
+	var walk func(c *cobra.Command)
+	walk = func(c *cobra.Command) {
+		check := func(f *pflag.Flag) {
+			for _, bad := range forbidden {
+				if f.Name == bad || f.Shorthand == bad {
+					t.Errorf("command %q has forbidden flag --%s", c.CommandPath(), f.Name)
+				}
+			}
+		}
+		c.Flags().VisitAll(check)
+		c.PersistentFlags().VisitAll(check)
+		for _, sub := range c.Commands() {
+			walk(sub)
+		}
+	}
+	walk(root)
+}
+
+func TestHelpMentionsHumanApproval(t *testing.T) {
+	var out bytes.Buffer
+	code := Main([]string{"apply", "--help"}, &out, io.Discard)
+	if code != ExitOK || !strings.Contains(out.String(), "human") || !strings.Contains(out.String(), "no --yes") {
+		t.Fatalf("apply help must explain the approval rule:\n%s", out.String())
+	}
+}
+
+func TestVersionJSON(t *testing.T) {
+	var out bytes.Buffer
+	if code := Main([]string{"--json", "version"}, &out, io.Discard); code != ExitOK || !strings.Contains(out.String(), `"version"`) {
+		t.Fatalf("version: %d %s", code, out.String())
+	}
+}

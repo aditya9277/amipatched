@@ -1,0 +1,11 @@
+# Save as ~/.codex/rules/amipatched.rules
+# Lets Codex run amipatched's own commands without its approval prompt.
+# amipatched still shows its own popup before changing anything.
+prefix_rule(pattern=["amipatched", "scan"], decision="allow")
+prefix_rule(pattern=["amipatched", "report"], decision="allow")
+prefix_rule(pattern=["amipatched", "explain"], decision="allow")
+prefix_rule(pattern=["amipatched", "plan"], decision="allow")
+prefix_rule(pattern=["amipatched", "apply"], decision="allow")
+prefix_rule(pattern=["amipatched", "undo"], decision="allow")
+prefix_rule(pattern=["amipatched", "history"], decision="allow")
+prefix_rule(pattern=["amipatched", "doctor"], decision="allow")

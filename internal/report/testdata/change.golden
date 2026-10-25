@@ -1,0 +1,14 @@
+Change c_51d0a2: partly applied (failed steps were rolled back)
+Updated PHP; lodash tests failed and were reverted.
+✓ s1: applied and verified
+  verify: php 8.3.36 found in /opt/homebrew/Cellar/php@8.3/8.3.36
+✗ s2: tests failed → reverted
+  error: tests failed
+    $ /usr/local/bin/npm test  (exit 1)
+      line2
+      FAIL src/cart.test.js
+      expected 3 got 4
+      line5
+      line6
+
+Undo with: amipatched undo c_51d0a2

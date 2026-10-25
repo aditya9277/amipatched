@@ -705,7 +705,7 @@ func TestUndoSkipsIrreversible(t *testing.T) {
 	e := newEnv(t)
 	sudo, apt := e.fake("sudo"), e.fake("apt-get")
 	s := model.Step{
-		ID: "st_sys", Manager: "apt", Summary: "Upgrade openssl",
+		ID: "st_sys", Manager: "apt", Summary: "Upgrade openssl", VerifyAtLeast: true,
 		Target:   model.StepTarget{Name: "openssl", From: "3.0.2", To: "3.0.13"},
 		Commands: []model.Command{{Argv: []string{sudo, "DEBIAN_FRONTEND=noninteractive", apt, "install", "--only-upgrade", "-y", "openssl"}}},
 		Preconditions: []model.Precondition{

@@ -101,7 +101,7 @@ func (h *handlers) scan(ctx context.Context, req *mcpsdk.CallToolRequest, in Sca
 	}
 	defer unlock()
 	stop := h.heartbeat(ctx, req, "scanning this machine (read-only)")
-	res, err := h.b.Run(ctx, app.ScanOptions{Only: in.Only, Online: in.Online})
+	res, err := h.b.Run(ctx, app.ScanOptions{Only: in.Only})
 	stop()
 	if err != nil {
 		return nil, ReportOutput{}, safeError(h.o.home, err)
@@ -181,11 +181,12 @@ func (h *handlers) reportOutput(r *model.Report, all, detail bool, limit int) (R
 		}
 	}
 	// Warnings and freshness errors can carry upstream error text.
-	clean, _, err := sanitized(h.o.home, out)
+	clean, suspicious, err := sanitized(h.o.home, out)
 	if err != nil {
 		return ReportOutput{}, err
 	}
 	out = clean
+	out.Suspicious = out.Suspicious || suspicious
 
 	urgent := out.Counts[string(model.BucketActNow)] + out.Counts[string(model.BucketThisWeek)] + out.Counts[string(model.BucketWhenConv)]
 	switch urgent {

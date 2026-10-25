@@ -53,10 +53,10 @@ func TestTemplates(t *testing.T) {
 			[]string{"npm install -g typescript@5.6.3 --ignore-scripts --no-audit --no-fund"},
 			[]string{"npm install -g typescript@5.6.2 --ignore-scripts --no-audit --no-fund"}, nil, model.ReversibleOnline, "", false},
 		{"pnpm direct", pnpmProject(req("vite", "5.4.6", "5.4.5", true, "node_modules")),
-			[]string{"pnpm update vite@5.4.6 --lockfile-only --ignore-scripts", "pnpm install --frozen-lockfile --ignore-scripts"},
-			[]string{"pnpm install --frozen-lockfile --ignore-scripts"}, []string{"package.json", "pnpm-lock.yaml"}, model.ReversibleOnline, "", false},
+			[]string{"pnpm update vite@5.4.6 --lockfile-only --ignore-scripts --ignore-pnpmfile", "pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile"},
+			[]string{"pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile"}, []string{"package.json", "pnpm-lock.yaml"}, model.ReversibleOnline, "", false},
 		{"pnpm transitive has no version", pnpmProject(req("cookie", "0.7.0", "0.6.0", false)),
-			[]string{"pnpm update cookie --lockfile-only --ignore-scripts"}, nil, []string{"package.json", "pnpm-lock.yaml"}, model.Reversible, "", false},
+			[]string{"pnpm update cookie --lockfile-only --ignore-scripts --ignore-pnpmfile"}, nil, []string{"package.json", "pnpm-lock.yaml"}, model.Reversible, "", false},
 		{"yarn berry", yarnProject(berry),
 			[]string{"yarn up lodash@4.17.21 --mode=update-lockfile", "yarn install --immutable --mode=skip-build"},
 			[]string{"yarn install --immutable --mode=skip-build"}, []string{"package.json", "yarn.lock"}, model.ReversibleOnline, "", false},
@@ -287,4 +287,12 @@ func contains(xs []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// A Yarn project that ships its own Yarn release or plugins must never be run.
+func TestYarnBerryProjectCodeIsManual(t *testing.T) {
+	s := yarnProject(Request{Name: "left-pad", Version: "1.3.1", Dir: "/p", Direct: true, YarnBerry: true, YarnProjectCode: true, Exists: func(string) bool { return false }})
+	if s.Skip == "" || len(s.Commands) != 0 || len(s.Manual) == 0 {
+		t.Fatalf("expected a manual step, got %+v", s)
+	}
 }

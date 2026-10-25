@@ -56,7 +56,12 @@ func IsDenied(home, path string) bool {
 	clean := filepath.Clean(path)
 	rel := clean
 	if home != "" {
-		if r, err := filepath.Rel(home, clean); err == nil && !strings.HasPrefix(r, "..") {
+		h, c := filepath.Clean(home), clean
+		if caseInsensitiveFS() {
+			// macOS and Windows disks ignore case: /users/me/.SSH is ~/.ssh.
+			h, c = strings.ToLower(h), strings.ToLower(c)
+		}
+		if r, err := filepath.Rel(h, c); err == nil && !strings.HasPrefix(r, "..") {
 			rel = r
 		}
 	}
@@ -98,6 +103,9 @@ var deniedBasenames = []string{
 	"service-account.json", "secrets.yaml", "secrets.yml", ".htpasswd", "login data", "cookies",
 	"key4.db", "logins.json",
 }
+
+// caseInsensitiveFS reports platforms whose default filesystems ignore case.
+func caseInsensitiveFS() bool { return runtime.GOOS == "darwin" || runtime.GOOS == "windows" }
 
 // TCCProtected reports macOS folders whose access triggers OS privacy prompts.
 // Walkers avoid them unless the user configured them as roots explicitly.
@@ -227,6 +235,17 @@ func relOrDot(rel string) string {
 func ReadFile(home, path string, max int64) ([]byte, error) {
 	if IsDenied(home, path) {
 		return nil, ErrDenied
+	}
+	// A symlink in an allowed place (~/.npmrc -> .aws/credentials) must not
+	// become a way to read a denied file: check where the path really leads.
+	if real, err := filepath.EvalSymlinks(path); err == nil && real != filepath.Clean(path) {
+		realHome := home
+		if h, err := filepath.EvalSymlinks(home); err == nil {
+			realHome = h
+		}
+		if IsDenied(realHome, real) || IsDenied(home, real) {
+			return nil, ErrDenied
+		}
 	}
 	dir, base := filepath.Split(filepath.Clean(path))
 	r, err := os.OpenRoot(dir)

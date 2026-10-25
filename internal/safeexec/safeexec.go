@@ -51,17 +51,33 @@ func CleanEnv(extra ...string) []string {
 	var out []string
 	for _, kv := range os.Environ() {
 		k, _, ok := strings.Cut(kv, "=")
-		if ok && envAllow[k] {
+		if ok && allowed(envAllow, k) {
 			out = append(out, kv)
 		}
 	}
 	for _, kv := range extra {
 		k, _, ok := strings.Cut(kv, "=")
-		if ok && (envAllow[k] || fixedEnv[k]) {
+		if ok && (allowed(envAllow, k) || allowed(fixedEnv, k)) {
 			out = append(out, kv)
 		}
 	}
 	return out
+}
+
+// allowed looks a variable name up in an allowlist. Windows variable names
+// ignore case (the real one is usually "Path", not "PATH").
+func allowed(list map[string]bool, k string) bool {
+	if list[k] {
+		return true
+	}
+	if runtime.GOOS == "windows" {
+		for name, ok := range list {
+			if ok && strings.EqualFold(name, k) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // fixedEnv are safety settings amipatched itself may set for children.
@@ -83,6 +99,11 @@ type Options struct {
 	Timeout time.Duration
 	MaxOut  int // bytes of stdout/stderr kept (tail)
 	Stdin   []byte
+	// Interactive keeps the child in the terminal's foreground process group so
+	// it can prompt there (sudo asking for a password). Without it the child gets
+	// its own group, which lets a timeout kill the whole tree but makes any
+	// terminal read stop the process.
+	Interactive bool
 }
 
 // Result of a run.
@@ -126,7 +147,12 @@ func Run(ctx context.Context, argv []string, opt Options) (*Result, error) {
 	stdout := &tailBuffer{max: opt.MaxOut}
 	stderr := &tailBuffer{max: opt.MaxOut}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
-	setProcAttrs(cmd)
+	if !opt.Interactive {
+		setProcAttrs(cmd)
+	}
+	// If a grandchild escapes and keeps our output pipes open, stop waiting for
+	// it shortly after the process we started has exited or been killed.
+	cmd.WaitDelay = 10 * time.Second
 	start := time.Now()
 	err := cmd.Run()
 	res := &Result{Stdout: stdout.Bytes(), Stderr: stderr.Bytes(), Duration: time.Since(start), ExitCode: -1}
@@ -135,6 +161,10 @@ func Run(ctx context.Context, argv []string, opt Options) (*Result, error) {
 	}
 	if ctx.Err() == context.DeadlineExceeded {
 		return res, fmt.Errorf("%s timed out after %s", filepath.Base(argv[0]), opt.Timeout)
+	}
+	if ctx.Err() != nil {
+		// The caller cancelled: a killed child must not look like a clean exit.
+		return res, fmt.Errorf("%s was stopped: %w", filepath.Base(argv[0]), ctx.Err())
 	}
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {

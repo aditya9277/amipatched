@@ -346,7 +346,7 @@ func TestScanSanitizesAndFlagsInjection(t *testing.T) {
 	var out ReportOutput
 	structured(t, res, &out)
 
-	if !slices.Equal(fb.scanOpts.Only, []string{"runtimes", "projects"}) || fb.scanOpts.Online {
+	if !slices.Equal(fb.scanOpts.Only, []string{"runtimes", "projects"}) {
 		t.Errorf("scan options = %+v", fb.scanOpts)
 	}
 	if len(out.Findings) != 2 || out.Findings[0].ID != "f_php0000001" {

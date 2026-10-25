@@ -126,11 +126,14 @@ type Step struct {
 	Cooldown      *CooldownStatus   `json:"cooldown,omitempty"`
 	Provenance    *ProvenanceStatus `json:"provenance,omitempty"`
 	NeedsBuild    bool              `json:"needs_build_scripts,omitempty"`
-	Undo          UndoSpec          `json:"undo"`
-	Tests         *Command          `json:"tests,omitempty"` // detected test command, run only on approval
-	FindingIDs    []string          `json:"finding_ids"`
-	Warnings      []string          `json:"warnings,omitempty"`
-	Blocked       string            `json:"blocked,omitempty"` // non-empty: step cannot run, with the reason
+	// VerifyAtLeast: the manager can't install an exact version (brew, apt,
+	// dnf, apk), so verification accepts the target version or newer.
+	VerifyAtLeast bool     `json:"verify_at_least,omitempty"`
+	Undo          UndoSpec `json:"undo"`
+	Tests         *Command `json:"tests,omitempty"` // detected test command, run only on approval
+	FindingIDs    []string `json:"finding_ids"`
+	Warnings      []string `json:"warnings,omitempty"`
+	Blocked       string   `json:"blocked,omitempty"` // non-empty: step cannot run, with the reason
 	// RestoreFrom is set on undo steps: the journal directory of the change being
 	// undone. The executor restores Undo.Files from it before running Commands.
 	RestoreFrom string `json:"restore_from,omitempty"`

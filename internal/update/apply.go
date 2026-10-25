@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -32,23 +33,27 @@ const outputTail = 4096
 // undoPrefix marks an undo plan: Plan.FindingIDs == ["undo:<change-id>"].
 const undoPrefix = "undo:"
 
-// atLeastManagers can't install an exact version, so verification accepts
-// the target version or newer.
-var atLeastManagers = map[string]bool{"brew": true, "apt": true, "dnf": true, "apk": true}
+// sudoEnvAllowed are the only VAR=value assignments allowed between sudo and
+// its program (sudo clears the environment, so they must go on its command
+// line). Anything else, like LD_PRELOAD, is refused.
+var sudoEnvAllowed = map[string]bool{"DEBIAN_FRONTEND": true}
 
 // run is the state of one apply.
 type run struct {
-	ctx    context.Context
-	st     *store.Store
-	p      *model.Plan
-	opts   Options
-	j      *journal
-	change *model.Change
-	known  precond.Known
-	inRepo map[string]bool // project dir -> git status/branch already handled
-	git    string          // absolute path of git, "" if not found
-	stop   bool            // a rollback failed: run nothing more
-	dirty  map[string]bool // step IDs whose rollback was incomplete
+	ctx context.Context
+	// cleanup is ctx without its cancellation: rollback and the change record
+	// must finish even if the user pressed Ctrl-C or an agent cancelled the call.
+	cleanup context.Context
+	st      *store.Store
+	p       *model.Plan
+	opts    Options
+	j       *journal
+	change  *model.Change
+	known   precond.Known
+	inRepo  map[string]bool // project dir -> git status/branch already handled
+	git     string          // absolute path of git, "" if not found
+	stop    bool            // a rollback failed: run nothing more
+	dirty   map[string]bool // step IDs whose rollback was incomplete
 }
 
 func (r *run) logf(format string, args ...any) {
@@ -69,7 +74,7 @@ func apply(ctx context.Context, st *store.Store, p *model.Plan, a *model.Approva
 	}
 	undoOf := undoTarget(p)
 	if undoOf != "" {
-		if err := refuseDoubleUndo(ctx, st, undoOf); err != nil {
+		if err := refuseDoubleUndo(ctx, st, undoOf, p.ID, a.StepIDs); err != nil {
 			return nil, err
 		}
 	}
@@ -83,7 +88,7 @@ func apply(ctx context.Context, st *store.Store, p *model.Plan, a *model.Approva
 	if err := precond.Check(steps, known); err != nil {
 		return nil, fmt.Errorf("the machine changed since this plan was made (%v); run `amipatched plan` again", err)
 	}
-	r := &run{ctx: ctx, st: st, p: p, opts: opts, known: known, inRepo: map[string]bool{}, dirty: map[string]bool{}}
+	r := &run{ctx: ctx, cleanup: context.WithoutCancel(ctx), st: st, p: p, opts: opts, known: known, inRepo: map[string]bool{}, dirty: map[string]bool{}}
 	if g, err := safeexec.LookPath("git"); err == nil {
 		r.git = g
 	}
@@ -107,22 +112,25 @@ func apply(ctx context.Context, st *store.Store, p *model.Plan, a *model.Approva
 		Status:  model.ChangeFailed,
 		Summary: "In progress. If you see this, amipatched stopped before finishing; the journal has the original files.",
 	}
-	if err := st.PutChange(ctx, r.change); err != nil {
+	if err := st.PutChange(r.cleanup, r.change); err != nil {
 		return nil, fmt.Errorf("recording the change: %w", err)
 	}
 
 	for _, s := range steps {
 		var res model.StepResult
-		if r.stop {
+		switch {
+		case r.stop:
 			res = model.StepResult{StepID: s.ID, Error: "not run: an earlier step couldn't be rolled back"}
-		} else {
+		case ctx.Err() != nil:
+			res = model.StepResult{StepID: s.ID, Error: "not run: cancelled"}
+		default:
 			res = r.step(s)
 		}
 		r.change.Steps = append(r.change.Steps, res)
-		_ = st.PutChange(ctx, r.change) // keep the record current after every step
+		_ = st.PutChange(r.cleanup, r.change) // keep the record current after every step
 	}
 	r.finish()
-	if err := st.PutChange(ctx, r.change); err != nil {
+	if err := st.PutChange(r.cleanup, r.change); err != nil {
 		return r.change, fmt.Errorf("recording the result: %w", err)
 	}
 	return r.change, nil
@@ -194,6 +202,9 @@ func validateStep(s model.Step, opts Options) error {
 			}
 			i := 1
 			for i < len(argv) && strings.Contains(argv[i], "=") && !strings.HasPrefix(argv[i], "-") {
+				if k, _, _ := strings.Cut(argv[i], "="); !sudoEnvAllowed[k] {
+					return fmt.Errorf("sudo may not set %q", k)
+				}
 				i++
 			}
 			if i >= len(argv) {
@@ -282,13 +293,32 @@ func undoTarget(p *model.Plan) string {
 	return ""
 }
 
-func refuseDoubleUndo(ctx context.Context, st *store.Store, changeID string) error {
+// refuseDoubleUndo refuses a second undo of the same change. An earlier
+// approval batch of the same undo plan only blocks the steps it already ran:
+// an undo split into a low-risk and a high-risk batch must be able to finish.
+// ranAny reports whether change c successfully ran any of the given steps.
+func ranAny(c model.Change, stepIDs []string) bool {
+	for _, r := range c.Steps {
+		if r.OK && slices.Contains(stepIDs, r.StepID) {
+			return true
+		}
+	}
+	return false
+}
+
+func refuseDoubleUndo(ctx context.Context, st *store.Store, changeID, planID string, stepIDs []string) error {
 	changes, err := st.ChangesUndoing(ctx, changeID)
 	if err != nil {
 		return err
 	}
 	for _, c := range changes {
-		if c.Status == model.ChangeUndone {
+		if c.Status != model.ChangeUndone && c.Status != model.ChangePartial {
+			continue
+		}
+		if c.PlanID == planID && !ranAny(c, stepIDs) {
+			continue // a different batch of this same undo plan
+		}
+		if c.Status == model.ChangeUndone || ranAny(c, stepIDs) {
 			return fmt.Errorf("change %s was already undone by %s", changeID, c.ID)
 		}
 	}
@@ -454,7 +484,7 @@ func (r *run) verify(s model.Step, res *model.StepResult) error {
 		return fmt.Errorf("couldn't verify the new version: %v", err)
 	}
 	ok := got == s.Target.To
-	if !ok && atLeastManagers[s.Manager] && got != "" {
+	if !ok && s.VerifyAtLeast && got != "" {
 		if c, err := version.Compare(model.RuntimeEcosystem, "semver", got, s.Target.To); err == nil && c >= 0 {
 			ok = true
 		}
@@ -501,7 +531,7 @@ func (r *run) rollback(s model.Step, res model.StepResult, reason string) model.
 	}
 	if len(problems) == 0 {
 		for _, argv := range s.Undo.Argv {
-			cr, err := r.exec(model.Command{Argv: argv, Dir: s.Target.Project, Env: env}, commandTimeout)
+			cr, err := r.execCtx(r.cleanup, model.Command{Argv: argv, Dir: s.Target.Project, Env: env}, commandTimeout)
 			res.Commands = append(res.Commands, cr)
 			if err != nil || cr.ExitCode != 0 {
 				problems = append(problems, fmt.Sprintf("undo command %s failed (exit code %d)", filepath.Base(argv[0]), cr.ExitCode))
@@ -531,8 +561,15 @@ func (r *run) rollback(s model.Step, res model.StepResult, reason string) model.
 // exec runs one command through safeexec: absolute argv, no shell, clean
 // environment, timeout, capped output.
 func (r *run) exec(c model.Command, timeout time.Duration) (model.CommandResult, error) {
+	return r.execCtx(r.ctx, c, timeout)
+}
+
+// execCtx is exec with an explicit context (rollback uses r.cleanup).
+// System steps run interactively so sudo can ask for a password.
+func (r *run) execCtx(ctx context.Context, c model.Command, timeout time.Duration) (model.CommandResult, error) {
 	cr := model.CommandResult{Argv: c.Argv, Dir: c.Dir, ExitCode: -1}
-	out, err := safeexec.Run(r.ctx, c.Argv, safeexec.Options{Dir: c.Dir, Env: c.Env, Timeout: timeout, MaxOut: outputTail})
+	interactive := len(c.Argv) > 0 && filepath.Base(c.Argv[0]) == "sudo"
+	out, err := safeexec.Run(ctx, c.Argv, safeexec.Options{Dir: c.Dir, Env: c.Env, Timeout: timeout, MaxOut: outputTail, Interactive: interactive})
 	if out != nil {
 		cr.ExitCode, cr.Duration = out.ExitCode, out.Duration
 		cr.StdoutTail, cr.StderrTail = string(out.Stdout), string(out.Stderr)

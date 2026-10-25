@@ -135,3 +135,26 @@ func TestResolveLink(t *testing.T) {
 		t.Fatalf("got %q %v want %q", got, err, real)
 	}
 }
+
+func TestReadFileSymlinkToDeniedFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip()
+	}
+	home := t.TempDir()
+	write(t, filepath.Join(home, ".aws", "credentials"), "aws_secret_access_key=x")
+	if err := os.Symlink(filepath.Join(".aws", "credentials"), filepath.Join(home, ".npmrc")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadFile(home, filepath.Join(home, ".npmrc"), 1000); !errors.Is(err, ErrDenied) {
+		t.Fatalf("symlink to a denied file must be refused, got %v", err)
+	}
+}
+
+func TestIsDeniedIgnoresCaseOnCaseInsensitiveDisks(t *testing.T) {
+	if !caseInsensitiveFS() {
+		t.Skip("case-sensitive platform")
+	}
+	if !IsDenied("/Users/me", "/users/me/.SSH/id_ed25519") || !IsDenied("/Users/me", "/USERS/ME/.Aws/config") {
+		t.Fatal("case variants of denied paths must be denied")
+	}
+}

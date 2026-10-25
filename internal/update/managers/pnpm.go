@@ -12,6 +12,8 @@ import "github.com/amipatched/amipatched/internal/model"
 //   - --lockfile-only and --ignore-scripts are accepted by "pnpm update"
 //     (tested with pnpm 11.5.1; pnpm rejects unknown flags).
 //   - pnpm's own minimumReleaseAge (default 1 day since v11) still applies.
+//   - --ignore-pnpmfile stops pnpm loading the project's .pnpmfile.cjs, whose
+//     hooks are JavaScript from the repo (--ignore-scripts doesn't cover them).
 var pnpmEnv = []string{noColor}
 
 func pnpmProject(r Request) Spec {
@@ -20,13 +22,13 @@ func pnpmProject(r Request) Spec {
 		Reversibility: model.Reversible,
 	}
 	if r.Direct {
-		s.Commands = append(s.Commands, cmd(pnpmEnv, "pnpm", "update", r.Name+"@"+r.Version, "--lockfile-only", "--ignore-scripts"))
+		s.Commands = append(s.Commands, cmd(pnpmEnv, "pnpm", "update", r.Name+"@"+r.Version, "--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile"))
 	} else {
-		s.Commands = append(s.Commands, cmd(pnpmEnv, "pnpm", "update", r.Name, "--lockfile-only", "--ignore-scripts"))
+		s.Commands = append(s.Commands, cmd(pnpmEnv, "pnpm", "update", r.Name, "--lockfile-only", "--ignore-scripts", "--ignore-pnpmfile"))
 		s.Note = "It's an indirect dependency, so pnpm can only update it as far as the packages that use it allow; if that isn't far enough, amipatched undoes the step."
 	}
 	if r.Exists("node_modules") {
-		install := cmd(pnpmEnv, "pnpm", "install", "--frozen-lockfile", "--ignore-scripts")
+		install := cmd(pnpmEnv, "pnpm", "install", "--frozen-lockfile", "--ignore-scripts", "--ignore-pnpmfile")
 		s.Commands = append(s.Commands, install)
 		s.Undo = []Cmd{install}
 		s.Reversibility = model.ReversibleOnline

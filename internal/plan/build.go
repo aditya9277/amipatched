@@ -266,6 +266,7 @@ func (b *builder) addStep(f model.Finding, si stepInput) {
 	}
 	if si.manager == "yarn" && si.dir != "" {
 		req.YarnBerry = isYarnBerry(b.in.Home, si.dir)
+		req.YarnProjectCode = req.YarnBerry && yarnRunsProjectCode(b.in.Home, si.dir)
 	}
 	var spec managers.Spec
 	if si.switchPin {
@@ -283,6 +284,7 @@ func (b *builder) addStep(f model.Finding, si stepInput) {
 		Target:        model.StepTarget{ItemID: it.ID, Name: si.name, From: from, To: to, Project: si.dir},
 		Reversibility: spec.Reversibility,
 		NeedsBuild:    spec.NeedsBuild,
+		VerifyAtLeast: spec.VerifyAtLeast,
 		Warnings:      append([]string{}, spec.Warnings...),
 		FindingIDs:    append([]string{}, b.ids...),
 	}

@@ -145,6 +145,10 @@
         "needs_build_scripts": {
           "type": "boolean"
         },
+        "verify_at_least": {
+          "type": "boolean",
+          "description": "The manager can't install an exact version, so verification accepts the target version or newer."
+        },
         "undo": {
           "$ref": "#/$defs/UndoSpec"
         },

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/amipatched/amipatched/internal/inventory/invenv"
 	"github.com/amipatched/amipatched/internal/model"
@@ -249,6 +250,9 @@ func TestProbeRules(t *testing.T) {
 // against a fake node script under nvm, proving probe mode really executes
 // through safeexec and only then.
 func TestProbeExecutesOnlyAllowedBinary(t *testing.T) {
+	old := probeTimeout
+	probeTimeout = 30 * time.Second // a freshly written script can start slowly under load (first-run checks)
+	defer func() { probeTimeout = old }()
 	skipOnWindows(t)
 	base := t.TempDir()
 	home := fakeTree{t, filepath.Join(base, "home")}

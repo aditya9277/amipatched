@@ -41,7 +41,7 @@ func undoPlan(ctx context.Context, st *store.Store, changeID string) (*model.Pla
 	default:
 		return nil, fmt.Errorf("change %s is %s, so there is nothing to undo", changeID, c.Status)
 	}
-	if err := refuseDoubleUndo(ctx, st, changeID); err != nil {
+	if err := refuseDoubleUndo(ctx, st, changeID, "", nil); err != nil { // no undo plan exists yet: any finished undo counts
 		return nil, err
 	}
 	orig, _, err := st.GetPlan(ctx, c.PlanID)

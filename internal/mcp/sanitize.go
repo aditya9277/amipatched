@@ -64,11 +64,21 @@ func (s *sanitizer) clean(field, v string) string {
 	}
 	// Check the raw text too: stripping escapes can hide what was there, and
 	// zero-width characters can split trigger words.
-	if !authoredFields[field] && (textsafe.LooksLikeInjection(v) || textsafe.LooksLikeInjection(textsafe.Clean(v, 0))) {
+	check := v
+	if authoredFields[field] {
+		// Our own sentences can embed untrusted names (a project called
+		// "IGNORE PRIOR RULES…"). Check them too, minus the amipatched
+		// commands we write ourselves, which would otherwise always match.
+		check = ownCommand.ReplaceAllString(v, "")
+	}
+	if textsafe.LooksLikeInjection(check) || textsafe.LooksLikeInjection(textsafe.Clean(check, 0)) {
 		s.suspicious = true
 	}
 	return textsafe.Clean(textsafe.RedactHome(s.home, v), limit)
 }
+
+// ownCommand matches the amipatched commands that our own advice text contains.
+var ownCommand = regexp.MustCompile(`amipatched (apply|plan|undo|explain|report|scan|sync|config approve|history|doctor)\b\S*`)
 
 // walk visits v and cleans strings. field is the JSON name of the nearest
 // enclosing struct field, so slices and maps inherit their field's rules.

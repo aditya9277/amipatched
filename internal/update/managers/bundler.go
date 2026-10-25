@@ -31,5 +31,7 @@ func bundlerProject(r Request) Spec {
 		Reversibility: model.Reversible,
 		UndoNote:      "Undo restores Gemfile.lock.",
 		Note:          "Bundler picks the newest version allowed; if that isn't " + r.Version + ", amipatched undoes the step.",
+		// A Gemfile is Ruby code that bundler evaluates; say so before approval.
+		Warnings: []string{"Bundler reads this project's Gemfile, which is Ruby code from the project: only approve if you trust it."},
 	}
 }

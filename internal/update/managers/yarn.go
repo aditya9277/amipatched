@@ -29,6 +29,14 @@ func yarnProject(r Request) Spec {
 }
 
 func yarnBerry(r Request) Spec {
+	if r.YarnProjectCode {
+		// "yarnPath" or "plugins" in .yarnrc.yml make yarn run JavaScript stored
+		// in the repo. amipatched never runs a project's own code to update it.
+		return Spec{
+			Skip:   "this project's .yarnrc.yml runs a Yarn release or plugins stored in the project, and amipatched never runs a project's own code",
+			Manual: []string{"If you trust this project, run in " + r.Dir + ": yarn up " + r.Name + "@" + r.Version},
+		}
+	}
 	s := Spec{
 		ChangesFiles:  []string{"package.json", "yarn.lock"},
 		Reversibility: model.Reversible,

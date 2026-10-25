@@ -37,7 +37,7 @@ const (
 	maxNote         = 200
 	maxCommandLine  = 400
 	maxDialogNote   = 160 // notes are shorter in the dialog so bullets keep room
-	maxDialogNotes  = 3
+	maxDialogNotes  = 5
 	maxTTYBullets   = 50
 	maxTTYCommands  = 200
 )
@@ -83,7 +83,13 @@ func buildPlanPrompt(p *model.Plan, steps []model.Step, action, home string) pro
 
 	for _, s := range steps {
 		pr.Bullets = append(pr.Bullets, stepSentence(s, verb, home))
-		pr.Notes = append(pr.Notes, stepNotes(s)...)
+		for _, n := range stepNotes(s) {
+			// Say which package a warning is about when several are approved together.
+			if len(steps) > 1 && s.Target.Name != "" {
+				n = textsafe.Clean(s.Target.Name, 60) + ": " + n
+			}
+			pr.Notes = append(pr.Notes, n)
+		}
 		if model.HighRisk(s.Risk) {
 			pr.Caution = true
 		}
@@ -213,11 +219,14 @@ func stepNotes(s model.Step) []string {
 			notes = append(notes, "amipatched couldn't check when this version was published.")
 		}
 	}
+	if s.Tests != nil && len(s.Tests.Argv) > 0 {
+		notes = append(notes, "Afterwards it runs this project's own tests ("+displayArgv(trimArgv0(s.Tests.Argv))+"). That runs code from the project: only approve if you trust it.")
+	}
 	if pv := s.Provenance; pv != nil && pv.Downgrade {
 		notes = append(notes, "Earlier versions were signed by their publisher, but this one isn't.")
 	}
 	if s.NeedsBuild {
-		notes = append(notes, "This runs the package's own build scripts.")
+		notes = append(notes, "This package has install scripts. amipatched doesn't run them, so you may need to rebuild it yourself afterwards.")
 	}
 	for i, w := range s.Warnings {
 		if i == 2 {
@@ -247,7 +256,23 @@ func stepCommandLines(s model.Step) []string {
 		}
 		lines = append(lines, clip(line, maxCommandLine))
 	}
+	if t := s.Tests; t != nil && len(t.Argv) > 0 {
+		line := "$ " + displayArgv(t.Argv) + "   (project tests"
+		if t.Dir != "" {
+			line += ", in " + visibleArg(t.Dir)
+		}
+		lines = append(lines, clip(line+")", maxCommandLine))
+	}
 	return lines
+}
+
+// trimArgv0 shows a command by its program name instead of its full path.
+func trimArgv0(argv []string) []string {
+	out := append([]string{}, argv...)
+	if len(out) > 0 {
+		out[0] = filepath.Base(out[0])
+	}
+	return out
 }
 
 // displayArgv shows an argv the way a shell user would read it: arguments
@@ -322,9 +347,13 @@ func (pr prompt) mainTextWithCommands(maxRunes int) string {
 	return main + "\n\nExact commands:\n" + fitLines(pr.Commands, budget, "more commands")
 }
 
-// commandsText is the second dialog: the exact commands, nothing else.
+// commandsText is the second dialog: the exact commands, then every warning
+// (the first dialog may have shortened the list), so nothing is hidden.
 func (pr prompt) commandsText(maxRunes int) string {
 	head := "These are the exact commands amipatched will run:"
+	if len(pr.Notes) > maxDialogNotes {
+		head = "Warnings:\n⚠ " + strings.Join(clipAll(pr.Notes, maxDialogNote), "\n⚠ ") + "\n\n" + head
+	}
 	foot := "\n\nOnly click " + pr.Confirm + " if you expected this."
 	budget := maxRunes - runeLen(head) - runeLen(foot) - 2
 	return head + "\n\n" + fitLines(pr.Commands, budget, "more commands") + foot
@@ -385,7 +414,7 @@ func limitLines(lines []string, n int) []string {
 		return lines
 	}
 	out := append([]string{}, lines[:n-1]...)
-	return append(out, fmt.Sprintf("…and %d more", len(lines)-n+1))
+	return append(out, fmt.Sprintf("…and %d more warnings: click Show commands to see them all", len(lines)-n+1))
 }
 
 func clipAll(lines []string, n int) []string {

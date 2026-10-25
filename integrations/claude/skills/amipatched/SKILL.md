@@ -47,4 +47,4 @@ amipatched doctor --json
 
 ## Privacy
 
-Scanning is local. Only pass `online: true` (or `--online`) if the user agreed to send package names and versions to api.osv.dev. Don't paste full reports anywhere public; `amipatched report --share` redacts project names and paths.
+Scanning is local. Don't turn on online mode yourself: sending package names and versions to api.osv.dev is the user's decision (they can set `online: true` in their config or run `amipatched scan --online` themselves). Don't paste full reports anywhere public; `amipatched report --share` redacts project names and paths.

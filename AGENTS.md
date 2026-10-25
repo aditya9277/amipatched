@@ -37,7 +37,7 @@ Start the server with `amipatched mcp` (stdio only; it never opens a network por
 
 | Tool | What it does | Changes the machine? |
 |---|---|---|
-| `scan` | Scan and return a prioritized summary. Optional `only` (categories) and `online` (only if the user agreed to send package names to api.osv.dev). | No (writes only to amipatched's own data store) |
+| `scan` | Scan and return a prioritized summary. Optional `only` (categories). There is no online switch for agents: sending package names to api.osv.dev is the user's own choice (`online: true` in their config, or `--online` when they run the CLI). | No (writes only to amipatched's own data store) |
 | `report` | The latest report without rescanning. `all` includes low-priority findings. | No |
 | `explain` | One finding in full. | No |
 | `plan` | Build a fix plan: exact commands, risk, reversibility, blocked steps, manual steps. | No |

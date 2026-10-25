@@ -243,6 +243,22 @@ func isYarnBerry(home, dir string) bool {
 	return bytes.Contains(b, []byte("__metadata:"))
 }
 
+// yarnRunsProjectCode reports whether .yarnrc.yml makes yarn run code from
+// the repo: a checked-in Yarn release (yarnPath) or plugins.
+func yarnRunsProjectCode(home, dir string) bool {
+	b, err := fsafe.ReadFile(home, filepath.Join(dir, ".yarnrc.yml"), 1<<20)
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		t := strings.TrimSpace(line)
+		if strings.HasPrefix(t, "yarnPath:") || strings.HasPrefix(t, "plugins:") {
+			return true
+		}
+	}
+	return false
+}
+
 // npmHasInstallScript reports whether package-lock.json marks the package as
 // having an install script (npm records "hasInstallScript": true).
 func npmHasInstallScript(home, dir, name string) bool {

@@ -87,7 +87,7 @@ func TestCooldownAndProvenanceNotes(t *testing.T) {
 	for _, want := range []string{
 		"This version was published 6 hours ago. Proposed anyway: it fixes an actively exploited bug.",
 		"isn't",
-		"build scripts",
+		"install scripts",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q:\n%s", want, text)

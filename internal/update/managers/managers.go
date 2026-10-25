@@ -28,6 +28,9 @@
 package managers
 
 import (
+	"runtime"
+	"strings"
+
 	"github.com/amipatched/amipatched/internal/model"
 )
 
@@ -47,6 +50,9 @@ type Request struct {
 
 	// YarnBerry is set when yarn.lock is a Yarn 2+ lockfile (has __metadata).
 	YarnBerry bool
+	// YarnProjectCode is set when .yarnrc.yml points at a Yarn release or
+	// plugins stored in the project: running yarn there runs the repo's code.
+	YarnProjectCode bool
 	// PinFile is the runtime pin file a "use" template rewrites (mise).
 	PinFile string
 }
@@ -172,6 +178,14 @@ var SudoTargets = map[string]bool{"apt-get": true, "dnf": true, "apk": true}
 // AllowedBasename reports whether a resolved file name is acceptable for a
 // program, and returns the program name it belongs to.
 func AllowedBasename(base string) (program string, ok bool) {
+	if runtime.GOOS == "windows" {
+		// Windows programs carry an extension and names ignore case: NPM.CMD is npm.
+		lower := strings.ToLower(base)
+		for _, ext := range []string{".exe", ".cmd", ".bat"} {
+			lower = strings.TrimSuffix(lower, ext)
+		}
+		base = lower
+	}
 	for prog, names := range Binaries {
 		for _, n := range names {
 			if n == base {

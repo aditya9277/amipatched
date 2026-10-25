@@ -24,7 +24,7 @@ import (
 //     because that code runs on every interpreter start (LiteLLM's payload).
 
 // probeTimeout is the per-binary limit from the spec.
-const probeTimeout = 3 * time.Second
+var probeTimeout = 3 * time.Second // a var only so tests on a busy machine can allow more time
 
 // probeArgs are the version flags per runtime. Python gets -I (isolated) and
 // -S (don't import site, so .pth files are not processed); PHP gets -n (no

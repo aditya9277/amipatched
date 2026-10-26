@@ -104,8 +104,6 @@ type Result struct {
 	Affected bool
 	// Fixed lists fixed versions greater than the evaluated version, sorted ascending.
 	Fixed []string
-	// LastAffectedOnly is set when the range has no fixed event (no fix known).
-	NoFixKnown bool
 }
 
 // Evaluate checks whether v is affected by af. Version lists are checked first,
@@ -122,26 +120,25 @@ func Evaluate(af model.Affected, v string) (Result, error) {
 		if eco == model.RuntimeEcosystem {
 			lv = Normalize(af.Scheme, listed)
 		}
-		if c, err := Compare(eco, af.Scheme, nv, lv); err == nil && c == 0 {
+		// An exact string match counts even when the ecosystem's ordering can't
+		// parse the version (e.g. VSCode extensions).
+		if lv == nv {
 			res.Affected = true
-		} else if err == nil && lv == nv {
+		} else if c, err := Compare(eco, af.Scheme, nv, lv); err == nil && c == 0 {
 			res.Affected = true
 		}
 	}
-	hadFixed := false
-	var evalErr error
+	var evalErr error // a range we couldn't evaluate (not counting GIT ranges)
+	gitOnly := false
 	for _, r := range af.Ranges {
 		if r.Type == model.RangeGit {
-			evalErr = ErrGitRange
+			gitOnly = true
 			continue
 		}
-		affected, fixed, anyFixed, err := evalRange(eco, af.Scheme, r.Events, nv)
+		affected, fixed, err := evalRange(eco, af.Scheme, r.Events, nv)
 		if err != nil {
 			evalErr = err
 			continue
-		}
-		if anyFixed {
-			hadFixed = true
 		}
 		if affected {
 			res.Affected = true
@@ -151,18 +148,23 @@ func Evaluate(af model.Affected, v string) (Result, error) {
 	if res.Affected {
 		sortVersions(eco, af.Scheme, res.Fixed)
 		res.Fixed = dedupe(res.Fixed)
-		res.NoFixKnown = len(res.Fixed) == 0 && !hadFixed
 		return res, nil
 	}
-	if evalErr != nil && len(af.Versions) == 0 {
+	// Never turn "couldn't evaluate" into "not affected" (G7): the caller can
+	// retry with a lenient ordering or count it as unevaluable. GIT ranges are
+	// fine to skip when OSV also lists the affected versions explicitly.
+	if evalErr != nil {
 		return res, evalErr
+	}
+	if gitOnly && len(af.Versions) == 0 {
+		return res, ErrGitRange
 	}
 	return res, nil
 }
 
 // evalRange implements the OSV algorithm: sort events, then walk them,
 // toggling affected on introduced/fixed/last_affected.
-func evalRange(eco, scheme string, events []model.Event, v string) (affected bool, fixed []string, anyFixed bool, err error) {
+func evalRange(eco, scheme string, events []model.Event, v string) (affected bool, fixed []string, err error) {
 	type ev struct {
 		kind string
 		ver  string
@@ -174,7 +176,6 @@ func evalRange(eco, scheme string, events []model.Event, v string) (affected boo
 			evs = append(evs, ev{"i", e.Introduced})
 		case e.Fixed != "":
 			evs = append(evs, ev{"f", e.Fixed})
-			anyFixed = true
 		case e.LastAffected != "":
 			evs = append(evs, ev{"l", e.LastAffected})
 		case e.Limit != "":
@@ -197,7 +198,7 @@ func evalRange(eco, scheme string, events []model.Event, v string) (affected boo
 		return c < 0
 	})
 	if sortErr != nil {
-		return false, nil, anyFixed, sortErr
+		return false, nil, sortErr
 	}
 	for i, e := range evs {
 		var c int
@@ -206,7 +207,7 @@ func evalRange(eco, scheme string, events []model.Event, v string) (affected boo
 		} else {
 			c, err = Compare(eco, scheme, v, e.ver)
 			if err != nil {
-				return false, nil, anyFixed, err
+				return false, nil, err
 			}
 		}
 		switch e.kind {
@@ -244,7 +245,7 @@ func evalRange(eco, scheme string, events []model.Event, v string) (affected boo
 	if !affected {
 		fixed = nil
 	}
-	return affected, fixed, anyFixed, nil
+	return affected, fixed, nil
 }
 
 func sortVersions(eco, scheme string, vs []string) {

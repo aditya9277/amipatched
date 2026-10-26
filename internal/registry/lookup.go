@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"golang.org/x/mod/module"
 
@@ -66,8 +68,12 @@ func (c *Client) version(ctx context.Context, ecosystem, name, ver string) (*Ver
 		return nil, err
 	}
 	info := &VersionInfo{AttestationKnown: known}
+	want := ver
+	if ecosystem == "Packagist" {
+		want = strings.TrimPrefix(ver, "v") // the listing strips composer's "v1.2.3" tag prefix too
+	}
 	for _, r := range rels {
-		if strings.EqualFold(r.Version, ver) { // NuGet versions are case-insensitive
+		if strings.EqualFold(r.Version, want) { // NuGet versions are case-insensitive
 			info.Exists, info.PublishedAt, info.HasAttestation = true, r.PublishedAt, r.Attested
 			info.Yanked, info.Deprecated = r.Yanked, r.Deprecated
 		}
@@ -102,10 +108,13 @@ func (c *Client) previousAttested(ctx context.Context, ecosystem, name, ver stri
 // Pre-releases are skipped unless ver is itself a pre-release, so a nightly
 // with provenance doesn't make a normal release look like a downgrade.
 func previousRelease(eco string, rels []release, ver string) *release {
-	pre := strings.Contains(ver, "-")
+	if eco == "Packagist" {
+		ver = strings.TrimPrefix(ver, "v")
+	}
+	pre := isPrerelease(eco, ver)
 	var cands []release
 	for _, r := range rels {
-		if r.Yanked || r.Version == ver || (!pre && strings.Contains(r.Version, "-")) {
+		if r.Yanked || r.Version == ver || (!pre && isPrerelease(eco, r.Version)) {
 			continue
 		}
 		if c, err := version.Compare(eco, "", r.Version, ver); err == nil && c < 0 {
@@ -120,6 +129,25 @@ func previousRelease(eco string, rels []release, ver string) *release {
 		return err == nil && c < 0
 	})
 	return &cands[len(cands)-1]
+}
+
+// pypiPre matches PEP 440 pre- and dev-releases: 1.0a1, 2.0b2, 1.0rc1, 1.0.dev0.
+var pypiPre = regexp.MustCompile(`(?i)\d(a|b|c|rc|alpha|beta|pre|preview|dev)\d*`)
+
+// isPrerelease follows each ecosystem's own rule for pre-releases.
+func isPrerelease(eco, v string) bool {
+	switch eco {
+	case "PyPI":
+		return pypiPre.MatchString(v) || strings.Contains(strings.ToLower(v), ".dev")
+	case "RubyGems":
+		// RubyGems treats any version containing a letter as a pre-release (1.0.0.pre, 2.0.0.rc1).
+		return strings.IndexFunc(v, unicode.IsLetter) >= 0
+	case "Packagist":
+		l := strings.ToLower(v)
+		return strings.Contains(l, "-") || strings.Contains(l, "alpha") || strings.Contains(l, "beta") || strings.Contains(l, "rc") || strings.Contains(l, "dev")
+	default: // semver-style (npm, crates.io, Go, NuGet)
+		return strings.Contains(v, "-")
+	}
 }
 
 // listing returns every release of a package, and whether attestation data is

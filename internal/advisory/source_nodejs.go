@@ -154,7 +154,7 @@ func nodeAdvisory(key string, e nodeCoreEntry) (model.Advisory, bool) {
 		}
 		sev := model.Severity{Type: "CVSS_V3", Vector: vec, Source: "nodejs"}
 		if score, ok := cvss3BaseScore(vec); ok {
-			sev.Score, sev.Label = score, severityLabel(score)
+			sev.Score, sev.Label = score, model.SeverityLabel(score)
 		}
 		a.Severity = append(a.Severity, sev)
 	}

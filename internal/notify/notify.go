@@ -3,8 +3,15 @@
 // anything.
 package notify
 
-import "context"
+import (
+	"context"
+	"errors"
+)
+
+// ErrNotShown means nothing could be shown here (headless, SSH, cron without a
+// display, or no notification tool). Callers must not treat it as delivered.
+var ErrNotShown = errors.New("no way to show a desktop notification here")
 
 // Desktop shows a notification. Text is sanitized and length-capped here.
-// It returns nil without doing anything on headless systems.
+// It returns ErrNotShown when there is no way to show one.
 func Desktop(ctx context.Context, title, body string) error { return desktop(ctx, title, body) }

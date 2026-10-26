@@ -149,8 +149,8 @@ func TestDesktopRunsPlatformToolWithCleanText(t *testing.T) {
 		}
 		return ""
 	}
-	if err := desktop(context.Background(), "t", "b"); err != nil || ran != nil {
-		t.Errorf("headless: err=%v ran=%q", err, ran)
+	if err := desktop(context.Background(), "t", "b"); !errors.Is(err, ErrNotShown) || ran != nil {
+		t.Errorf("headless: err=%v ran=%q (want ErrNotShown and nothing run)", err, ran)
 	}
 }
 
@@ -180,9 +180,11 @@ func TestDesktopReportsToolFailure(t *testing.T) {
 	}
 }
 
-func TestNoToolIsNotAnError(t *testing.T) {
+// With no tool, nothing runs and the caller is told it wasn't shown, so it
+// doesn't record the alert as delivered.
+func TestNoToolReportsNotShown(t *testing.T) {
 	// TestMain's defaults: no tools found.
-	if err := desktop(context.Background(), "t", "b"); err != nil {
-		t.Errorf("missing tool should be a silent no-op, got %v", err)
+	if err := desktop(context.Background(), "t", "b"); !errors.Is(err, ErrNotShown) {
+		t.Errorf("missing tool should report ErrNotShown, got %v", err)
 	}
 }

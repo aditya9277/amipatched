@@ -142,6 +142,7 @@ func pessimisticUpper(v string) (string, error) {
 }
 
 // caretUpper is Cargo "^": ^1.2.3 -> < 2.0.0, ^0.2.3 -> < 0.3.0, ^0.0.3 -> < 0.0.4.
+// (Runtime pins use npm/Composer rules instead: see inventory.caretUpper.)
 func caretUpper(v string) (string, error) {
 	p, err := numericParts(v)
 	if err != nil {

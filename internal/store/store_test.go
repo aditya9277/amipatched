@@ -74,10 +74,6 @@ func TestAdvisoryRoundTripAndLookup(t *testing.T) {
 	if len(byAlias) != 1 {
 		t.Fatalf("alias lookup: %+v", byAlias)
 	}
-	since, _ := s.AdvisoriesModifiedSince(ctx, time.Unix(500, 0))
-	if len(since) != 1 {
-		t.Fatalf("modified since: %d", len(since))
-	}
 }
 
 func TestSourcesStaleness(t *testing.T) {
@@ -163,5 +159,21 @@ func TestDeleteRemovesAliasesAndIndex(t *testing.T) {
 	s.db.QueryRow(`SELECT (SELECT COUNT(*) FROM aliases) + (SELECT COUNT(*) FROM affected_index)`).Scan(&n)
 	if n != 0 {
 		t.Fatalf("%d orphaned rows", n)
+	}
+}
+
+func TestCorruptAdvisoryIsSkippedNotFatal(t *testing.T) {
+	s := mem(t)
+	ctx := context.Background()
+	w, _ := s.BeginAdvisories(ctx)
+	w.Put(&model.Advisory{ID: "GOOD", Source: "x", Affected: []model.Affected{{Ecosystem: "npm", Package: "p"}}})
+	w.Put(&model.Advisory{ID: "BAD", Source: "x", Affected: []model.Affected{{Ecosystem: "npm", Package: "p"}}})
+	w.Commit()
+	if _, err := s.db.Exec(`UPDATE advisories SET body = x'00ff00' WHERE id = 'BAD'`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.AdvisoriesFor(ctx, "npm", "p")
+	if err != nil || len(got) != 1 || got[0].ID != "GOOD" || s.BadRecords() != 1 {
+		t.Fatalf("got %v err=%v bad=%d", got, err, s.BadRecords())
 	}
 }

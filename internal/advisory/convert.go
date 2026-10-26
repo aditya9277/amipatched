@@ -159,7 +159,7 @@ func osvSeverities(rec *osvRecord, dbLabel string) []model.Severity {
 		case strings.HasPrefix(s.Type, "CVSS_"):
 			sev := model.Severity{Type: s.Type, Vector: s.Score, Source: source}
 			if score, ok := cvss3BaseScore(s.Score); ok {
-				sev.Score, sev.Label = score, severityLabel(score)
+				sev.Score, sev.Label = score, model.SeverityLabel(score)
 			}
 			out = append(out, sev)
 		case s.Score != "":

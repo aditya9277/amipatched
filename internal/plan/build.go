@@ -91,11 +91,11 @@ func groupFindings(fs []model.Finding) []group {
 		}
 		g := &out[i]
 		g.ids = append(g.ids, f.ID)
-		urgent := exploitRank(f.Exploitation) > exploitRank(g.f.Exploitation)
+		urgent := model.ExploitationRank(f.Exploitation) > model.ExploitationRank(g.f.Exploitation)
 		if versionLess(f.Item.Ecosystem, g.f.FixedVersion, f.FixedVersion) {
 			exp := g.f.Exploitation
 			g.f = f
-			if exploitRank(exp) > exploitRank(f.Exploitation) {
+			if model.ExploitationRank(exp) > model.ExploitationRank(f.Exploitation) {
 				g.f.Exploitation = exp
 			}
 		} else if urgent {
@@ -103,16 +103,6 @@ func groupFindings(fs []model.Finding) []group {
 		}
 	}
 	return out
-}
-
-func exploitRank(e model.Exploitation) int {
-	switch e {
-	case model.ExploitActive:
-		return 2
-	case model.ExploitPoC:
-		return 1
-	}
-	return 0
 }
 
 // versionLess compares versions in an ecosystem, falling back to semver-ish

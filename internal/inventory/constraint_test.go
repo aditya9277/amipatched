@@ -104,3 +104,12 @@ func TestLinkRuntimes(t *testing.T) {
 		})
 	}
 }
+
+func TestCaretUpperFollowsNpm(t *testing.T) {
+	cases := map[string]string{"20": "21.0.0", "8.3.1": "9.0.0", "0.2.3": "0.3.0", "0.0.3": "0.0.4", "0.0": "0.1.0", "0": "1.0.0", "0.1": "0.2.0"}
+	for in, want := range cases {
+		if got := caretUpper(in); got != want {
+			t.Errorf("^%s upper = %s, want %s", in, got, want)
+		}
+	}
+}

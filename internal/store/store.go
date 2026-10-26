@@ -16,6 +16,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/amipatched/amipatched/internal/model"
@@ -26,6 +27,9 @@ import (
 // Store wraps the SQLite database.
 type Store struct {
 	db *sql.DB
+	// badRecords counts stored advisories that couldn't be decoded. They are
+	// skipped (one corrupt record must not break a scan) and reported.
+	badRecords atomic.Int64
 }
 
 // ErrNotFound is returned when a record doesn't exist.
@@ -397,16 +401,22 @@ func (s *Store) queryAdvisories(ctx context.Context, q string, args ...any) ([]m
 		}
 		raw, err := decompress(body)
 		if err != nil {
-			return nil, err
+			s.badRecords.Add(1)
+			continue
 		}
 		var a model.Advisory
 		if err := json.Unmarshal(raw, &a); err != nil {
-			return nil, err
+			s.badRecords.Add(1)
+			continue
 		}
 		out = append(out, a)
 	}
 	return out, rows.Err()
 }
+
+// BadRecords is how many stored advisories were skipped because they couldn't
+// be decoded since the store was opened (a resync fixes them).
+func (s *Store) BadRecords() int64 { return s.badRecords.Load() }
 
 func compress(b []byte) []byte {
 	var buf bytes.Buffer
@@ -432,12 +442,6 @@ func decompress(b []byte) ([]byte, error) {
 func (s *Store) AdvisoryByAlias(ctx context.Context, alias string) ([]model.Advisory, error) {
 	return s.queryAdvisories(ctx, `
 SELECT a.body FROM aliases x JOIN advisories a ON a.source = x.source AND a.id = x.advisory_id WHERE x.alias = ?`, alias)
-}
-
-// AdvisoriesModifiedSince returns advisories modified after t (used by the
-// watcher to match only new data against the last inventory).
-func (s *Store) AdvisoriesModifiedSince(ctx context.Context, t time.Time) ([]model.Advisory, error) {
-	return s.queryAdvisories(ctx, `SELECT body FROM advisories WHERE modified > ? AND withdrawn = 0`, t.Unix())
 }
 
 // AdvisoryCount returns the number of stored advisories per source.
@@ -704,6 +708,16 @@ func (s *Store) SeenFinding(ctx context.Context, id string, bucket model.Bucket,
 	}
 	_, err = s.db.ExecContext(ctx, `UPDATE finding_seen SET last_seen = ?, bucket = ? WHERE id = ?`, now.Unix(), string(bucket), id)
 	return fromUnix(fs), model.Bucket(nb.String), err
+}
+
+// NotifiedBucket returns the bucket a finding was last notified at ("" if never).
+func (s *Store) NotifiedBucket(ctx context.Context, id string) (model.Bucket, error) {
+	var nb sql.NullString
+	err := s.db.QueryRowContext(ctx, `SELECT notified_bucket FROM finding_seen WHERE id = ?`, id).Scan(&nb)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return model.Bucket(nb.String), err
 }
 
 // MarkNotified records that a finding was notified at a bucket.

@@ -192,7 +192,7 @@ func parseRustsec(body []byte) (*model.Advisory, error) {
 	if f.Advisory.CVSS != "" {
 		sev := model.Severity{Type: "CVSS_V3", Vector: f.Advisory.CVSS}
 		if score, ok := cvss3BaseScore(f.Advisory.CVSS); ok {
-			sev.Score, sev.Label = score, severityLabel(score)
+			sev.Score, sev.Label = score, model.SeverityLabel(score)
 		}
 		a.Severity = []model.Severity{sev}
 	}

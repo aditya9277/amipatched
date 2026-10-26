@@ -34,7 +34,7 @@ func (m *matcher) matchRuntime(it model.Item) error {
 		// finding, because moving to a supported line fixes them all.
 		d := m.draftFor(model.FindingEOL, it, "")
 		d.eol = cycle
-		d.upgradeTo = m.suggestLine(cycles, it.Name)
+		d.upgradeTo = m.suggestLine(cycles, it.Name, cycle.Cycle)
 		for _, h := range hits {
 			d.addHit(h)
 		}
@@ -158,9 +158,10 @@ func (m *matcher) isEOL(c *model.EOLCycle) bool {
 }
 
 // suggestLine picks the supported release line to migrate to: the newest
-// long-term-support line, or the newest supported line when the runtime has
-// no LTS concept.
-func (m *matcher) suggestLine(cycles []model.EOLCycle, runtime string) *model.EOLCycle {
+// long-term-support line newer than the installed one, or else the newest
+// supported line newer than it. It never suggests going backwards (Node 25 →
+// 24 would be a downgrade, even though 24 is LTS).
+func (m *matcher) suggestLine(cycles []model.EOLCycle, runtime, installedLine string) *model.EOLCycle {
 	byLine := map[string]*model.EOLCycle{}
 	for i := range cycles {
 		c := &cycles[i]
@@ -171,11 +172,13 @@ func (m *matcher) suggestLine(cycles []model.EOLCycle, runtime string) *model.EO
 			byLine[c.Cycle] = c
 		}
 	}
+	t := target{ecosystem: model.RuntimeEcosystem, scheme: schemeFor(runtime)}
 	var supported []*model.EOLCycle
 	for _, c := range byLine {
-		supported = append(supported, c)
+		if installedLine == "" || compare(t, c.Cycle, installedLine) > 0 {
+			supported = append(supported, c)
+		}
 	}
-	t := target{ecosystem: model.RuntimeEcosystem, scheme: schemeFor(runtime)}
 	sort.Slice(supported, func(i, j int) bool { return compare(t, supported[i].Cycle, supported[j].Cycle) > 0 })
 	for _, c := range supported {
 		if c.LTS {

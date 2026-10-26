@@ -47,7 +47,7 @@ func (m *matcher) hitFacts(h hit) cveFacts {
 		if f.epss > out.epss {
 			out.epss = f.epss
 		}
-		if rankExploit(model.Exploitation(f.ssvc)) > rankExploit(model.Exploitation(out.ssvc)) {
+		if model.ExploitationRank(model.Exploitation(f.ssvc)) > model.ExploitationRank(model.Exploitation(out.ssvc)) {
 			out.ssvc = f.ssvc
 		}
 	}
@@ -136,24 +136,10 @@ func severityOf(a model.Advisory) (label string, score float64) {
 			label = l
 		}
 	}
-	if fromScore := labelForScore(score); severityRank(fromScore) > severityRank(label) {
+	if fromScore := model.SeverityLabel(score); severityRank(fromScore) > severityRank(label) {
 		label = fromScore
 	}
 	return label, score
-}
-
-func labelForScore(score float64) string {
-	switch {
-	case score >= 9:
-		return "critical"
-	case score >= 7:
-		return "high"
-	case score >= 4:
-		return "medium"
-	case score > 0:
-		return "low"
-	}
-	return ""
 }
 
 // severityRank orders labels; unknown labels rank lowest.
@@ -219,28 +205,6 @@ func anyCWE(cwes []string, set map[string]bool) bool {
 		}
 	}
 	return false
-}
-
-// rankExploit orders exploitation levels, higher is worse.
-func rankExploit(e model.Exploitation) int {
-	switch e {
-	case model.ExploitActive:
-		return 2
-	case model.ExploitPoC:
-		return 1
-	}
-	return 0
-}
-
-// rankImpact orders impact levels, higher is worse.
-func rankImpact(i model.Impact) int {
-	switch i {
-	case model.ImpactHigh:
-		return 2
-	case model.ImpactMedium:
-		return 1
-	}
-	return 0
 }
 
 // cleanList sanitizes a list of short untrusted strings.

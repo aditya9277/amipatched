@@ -349,3 +349,16 @@ func keys[V any](m map[string]V) []string {
 	slices.Sort(out)
 	return out
 }
+
+// A scan rooted at "/" must not loop forever while looking for a workspace parent.
+func TestAttachWorkspaceMembersStopsAtFilesystemRoot(t *testing.T) {
+	root := string(filepath.Separator)
+	c := &candidate{dir: filepath.Join(root, "app"), root: root, files: []found{{path: filepath.Join(root, "app", "package.json")}}}
+	done := make(chan struct{})
+	go func() { attachWorkspaceMembers([]*candidate{c}); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("attachWorkspaceMembers did not finish with root /")
+	}
+}

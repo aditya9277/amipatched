@@ -178,7 +178,7 @@ func evalAll(t *testing.T, a model.Advisory, runtime, v string) (affected bool, 
 		if res.Affected {
 			affected = true
 			fixed = append(fixed, res.Fixed...)
-			noFix = noFix || res.NoFixKnown
+			noFix = noFix || len(res.Fixed) == 0
 		}
 	}
 	return affected, fixed, noFix

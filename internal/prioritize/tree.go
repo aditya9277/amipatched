@@ -2,7 +2,6 @@ package prioritize
 
 import (
 	"fmt"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -125,7 +124,7 @@ func exposureReason(f *model.Finding) string {
 	case model.ExposureInternet:
 		for _, p := range f.Projects {
 			if p.Deployed {
-				return fmt.Sprintf("%s looks deployed (%s)", p.Name, deployFile(p))
+				return fmt.Sprintf("%s looks deployed (%s)", p.Name, p.DeployHint())
 			}
 		}
 		for _, e := range f.Evidence {
@@ -186,23 +185,6 @@ func inUseByKind(f *model.Finding) string {
 	return "it's in use on this machine"
 }
 
-// deployFile names the deploy evidence relative to the project.
-func deployFile(p model.ProjectRef) string {
-	if len(p.Deploy) == 0 {
-		return "deploy config"
-	}
-	e := p.Deploy[0]
-	if e.Path == "" {
-		return e.Note
-	}
-	if p.Path != "" && strings.HasPrefix(e.Path, p.Path) {
-		if rel := strings.TrimLeft(strings.TrimPrefix(e.Path, p.Path), `/\`); rel != "" {
-			return filepath.ToSlash(rel)
-		}
-	}
-	return filepath.Base(e.Path)
-}
-
 func joinMax(names []string, max int) string {
 	if len(names) <= max {
 		return strings.Join(names, " and ")
@@ -220,10 +202,10 @@ func less(a, b *model.Finding) bool {
 	if ca, cb := a.Kind == model.FindingCompromised, b.Kind == model.FindingCompromised; ca != cb {
 		return ca
 	}
-	if ea, eb := exploitRank(a.Exploitation), exploitRank(b.Exploitation); ea != eb {
+	if ea, eb := model.ExploitationRank(a.Exploitation), model.ExploitationRank(b.Exploitation); ea != eb {
 		return ea > eb
 	}
-	if ia, ib := impactRank(a.Impact), impactRank(b.Impact); ia != ib {
+	if ia, ib := model.ImpactRank(a.Impact), model.ImpactRank(b.Impact); ia != ib {
 		return ia > ib
 	}
 	if a.EPSS != b.EPSS {
@@ -233,24 +215,4 @@ func less(a, b *model.Finding) bool {
 		return a.Title < b.Title
 	}
 	return a.ID < b.ID
-}
-
-func exploitRank(e model.Exploitation) int {
-	switch e {
-	case model.ExploitActive:
-		return 2
-	case model.ExploitPoC:
-		return 1
-	}
-	return 0
-}
-
-func impactRank(i model.Impact) int {
-	switch i {
-	case model.ImpactHigh:
-		return 2
-	case model.ImpactMedium:
-		return 1
-	}
-	return 0
 }

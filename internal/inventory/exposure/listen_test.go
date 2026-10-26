@@ -140,7 +140,8 @@ Active Connections
   UDP    0.0.0.0:500            *:*                                    3333
 `
 
-// fakeTool replaces lookTool and runCmd, recording the argv that was run.
+// fakeTool replaces lookTool and runCmd, recording the first argv that was
+// run (on Windows a best-effort tasklist call follows netstat).
 func fakeTool(t *testing.T, out string, code int, runErr, lookErr error) *[]string {
 	t.Helper()
 	var ran []string
@@ -152,7 +153,9 @@ func fakeTool(t *testing.T, out string, code int, runErr, lookErr error) *[]stri
 		return "/usr/sbin/" + name, nil
 	}
 	runCmd = func(ctx context.Context, argv []string, timeout time.Duration) ([]byte, int, error) {
-		ran = argv
+		if ran == nil {
+			ran = argv
+		}
 		return []byte(out), code, runErr
 	}
 	t.Cleanup(func() { lookTool, runCmd = oldLook, oldRun })
@@ -254,5 +257,13 @@ func TestParseHostPort(t *testing.T) {
 		if ok != tc.ok || got != tc.want {
 			t.Errorf("parseHostPort(%q) = %+v %v", tc.in, got, ok)
 		}
+	}
+}
+
+func TestParseTasklist(t *testing.T) {
+	out := "\"System Idle Process\",\"0\",\"Services\",\"0\",\"8 K\"\r\n\"node.exe\",\"4242\",\"Console\",\"1\",\"52,100 K\"\r\n"
+	names := parseTasklist(out)
+	if names["4242"] != "node" {
+		t.Fatalf("got %v", names)
 	}
 }

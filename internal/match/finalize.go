@@ -212,7 +212,7 @@ func (m *matcher) setExploitation(d *draft, f *model.Finding) {
 		if facts.kev || h.adv.Malicious {
 			level = model.ExploitActive
 		}
-		if rankExploit(level) > rankExploit(f.Exploitation) {
+		if model.ExploitationRank(level) > model.ExploitationRank(f.Exploitation) {
 			f.Exploitation = level
 		}
 		f.KEV = f.KEV || facts.kev
@@ -226,7 +226,7 @@ func (m *matcher) setExploitation(d *draft, f *model.Finding) {
 func impactFor(d *draft, exp model.Exposure) model.Impact {
 	impact := model.ImpactLow
 	raise := func(i model.Impact) {
-		if rankImpact(i) > rankImpact(impact) {
+		if model.ImpactRank(i) > model.ImpactRank(impact) {
 			impact = i
 		}
 	}

@@ -98,7 +98,7 @@ func (w textWriter) deployedAdvice() []string {
 	var out []string
 	for _, p := range w.f.Projects {
 		if p.Deployed {
-			out = append(out, fmt.Sprintf("Also update wherever %s is deployed (%s) and redeploy: this scan only covers this machine.", p.Name, deployHint(p)))
+			out = append(out, fmt.Sprintf("Also update wherever %s is deployed (%s) and redeploy: this scan only covers this machine.", p.Name, p.DeployHint()))
 		}
 	}
 	return out
@@ -164,6 +164,14 @@ func (w textWriter) playbook() []string {
 
 // env is the environment the malicious release lives in (a venv, a project).
 func (w textWriter) env() string {
+	dir, _ := w.envInfo()
+	return dir
+}
+
+// envInfo returns that environment and whether it is a disposable virtual
+// environment. A shared Python installation (/usr/local, Homebrew) must never
+// be described as something to delete.
+func (w textWriter) envInfo() (dir string, venv bool) {
 	if len(w.d.iocs) > 0 {
 		return sitePackagesEnv(w.d.iocs[0].Path)
 	}
@@ -171,22 +179,48 @@ func (w textWriter) env() string {
 		return sitePackagesEnv(w.f.Item.Location)
 	}
 	if len(w.f.Projects) > 0 {
-		return w.f.Projects[0].Path
+		return w.f.Projects[0].Path, false
 	}
-	return ""
+	return "", false
 }
 
-// sitePackagesEnv returns the environment root of a path inside
-// site-packages (".venv/lib/python3.12/site-packages/x" -> ".venv").
-func sitePackagesEnv(path string) string {
+// sitePackagesEnv finds the environment of a path inside site-packages.
+// For a virtualenv (".venv/lib/python3.12/site-packages/x") it returns the
+// venv root and true. For anything else (a system or Homebrew Python) it
+// returns the site-packages directory itself and false.
+func sitePackagesEnv(path string) (string, bool) {
 	p := filepath.ToSlash(path)
-	if i := strings.Index(p, "/lib/"); i > 0 && strings.Contains(p, "site-packages") {
-		return p[:i]
+	i := strings.LastIndex(p, "/site-packages")
+	if i < 0 {
+		return filepath.Dir(p), false
 	}
-	if strings.HasSuffix(p, "site-packages") || strings.Contains(p, "/site-packages/") {
-		return filepath.Dir(p)
+	sp := p[:i+len("/site-packages")]
+	// .../lib/python3.12/site-packages (Unix) or .../Lib/site-packages (Windows).
+	root := filepath.ToSlash(filepath.Dir(sp))
+	if strings.HasPrefix(filepath.Base(root), "python") {
+		root = filepath.ToSlash(filepath.Dir(root))
 	}
-	return filepath.Dir(p)
+	if b := filepath.Base(root); b == "lib" || b == "Lib" {
+		root = filepath.ToSlash(filepath.Dir(root))
+	}
+	if isVirtualenv(root) {
+		return root, true
+	}
+	return sp, false
+}
+
+// isVirtualenv recognizes the usual names and homes of virtual environments.
+func isVirtualenv(root string) bool {
+	switch filepath.Base(root) {
+	case ".venv", "venv", "env", ".virtualenv":
+		return true
+	}
+	for _, marker := range []string{"/pipx/venvs/", "/uv/tools/", "/virtualenvs/", "/.tox/", "/pypoetry/virtualenvs/"} {
+		if strings.Contains(root+"/", marker) {
+			return true
+		}
+	}
+	return false
 }
 
 func (w textWriter) dontRun() string {
@@ -256,11 +290,13 @@ func (w textWriter) cleanupStep() string {
 	if c != nil {
 		safe, pkg = textsafe.Clean(c.SafeVersion, 64), cleanName(c.Package)
 	}
-	env := w.env()
+	env, venv := w.envInfo()
 	prefix := "Clean up (amipatched shows this but never runs it): "
 	switch {
 	case w.f.Item != nil && w.f.Item.Kind == model.KindContainerImage:
 		return prefix + fmt.Sprintf("remove the image (`docker image rm %s`) and switch to %s, pinned by digest.", w.subject(), orThis(safe, "a known-safe tag"))
+	case c != nil && c.Ecosystem == "PyPI" && !venv && env != "":
+		return prefix + fmt.Sprintf("this is a shared Python installation, so don't delete the folder. Remove %s and the files listed above from %s by hand (or reinstall that Python), then install %s from a pinned lockfile (%s) in a fresh virtual environment.", pkg, env, pkg, pinned(pkg, "==", safe))
 	case c != nil && c.Ecosystem == "PyPI":
 		return prefix + fmt.Sprintf("delete %s and recreate it with a Python you trust, then install %s from a pinned lockfile (%s).", orThis(env, "the environment"), pkg, pinned(pkg, "==", safe))
 	case c != nil && c.Ecosystem == "npm":

@@ -8,6 +8,12 @@ import (
 // extensions: stored OSV advisories, online results and curated compromise
 // entries for the item's ecosystem and name.
 func (m *matcher) matchPackage(it model.Item) error {
+	return m.matchPackageKeyed(it, "")
+}
+
+// matchPackageKeyed is matchPackage with a draft key, so one item can carry
+// separate vulnerable findings (a Go binary's own modules vs its toolchain).
+func (m *matcher) matchPackageKeyed(it model.Item, key string) error {
 	if it.Ecosystem == "" || it.Ecosystem == model.RuntimeEcosystem || it.Version == "" {
 		return nil // nothing to match on (e.g. a browser extension without an OSV ecosystem)
 	}
@@ -17,7 +23,7 @@ func (m *matcher) matchPackage(it model.Item) error {
 	}
 	advs = append(advs, m.extraFor(it.Ecosystem, it.Name)...)
 	advs = append(advs, m.curated[packageKey(it.Ecosystem, it.Name)]...)
-	m.addHits(it, m.evaluate(advs, targetFor(it)))
+	m.addHitsKeyed(it, m.evaluate(advs, targetFor(it)), key)
 	return nil
 }
 
@@ -59,6 +65,8 @@ func (m *matcher) matchBrewFormula(it model.Item) {
 		}
 		hits = append(hits, hit{adv: a, fixed: fixedFromDelegate(a, it)})
 	}
+	// A known-compromised release is always its own finding, whatever else applies.
+	m.matchCompromisedArtifact(it)
 	if rt := m.runtimeForFormula(it); rt != nil {
 		if d := m.existingDraft(*rt, model.FindingVulnerable, model.FindingEOL); d != nil {
 			d.addItem(it)
@@ -67,7 +75,6 @@ func (m *matcher) matchBrewFormula(it model.Item) {
 		}
 	}
 	m.addHits(it, hits)
-	m.matchCompromisedArtifact(it)
 }
 
 // runtimeForFormula finds the runtime item installed by a formula: same
@@ -113,7 +120,10 @@ func fixedFromDelegate(a model.Advisory, it model.Item) []string {
 
 // addHits files hits under the item: malicious advisories become a
 // compromised finding (incident response), everything else a vulnerable one.
-func (m *matcher) addHits(it model.Item, hits []hit) {
+func (m *matcher) addHits(it model.Item, hits []hit) { m.addHitsKeyed(it, hits, "") }
+
+// addHitsKeyed is addHits with a draft key for the vulnerable finding.
+func (m *matcher) addHitsKeyed(it model.Item, hits []hit, key string) {
 	for _, h := range hits {
 		if h.adv.Malicious {
 			d := m.draftFor(model.FindingCompromised, it, "")
@@ -123,7 +133,7 @@ func (m *matcher) addHits(it model.Item, hits []hit) {
 			}
 			continue
 		}
-		m.draftFor(model.FindingVulnerable, it, "").addHit(h)
+		m.draftFor(model.FindingVulnerable, it, key).addHit(h)
 	}
 }
 

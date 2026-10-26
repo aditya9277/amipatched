@@ -124,7 +124,7 @@ func mdFacts(b *strings.Builder, f *model.Finding) {
 		for _, p := range f.Projects {
 			s := mdText(p.Name) + " (" + mdCode(p.Path)
 			if p.Deployed {
-				s += ", looks deployed: " + mdText(deployHint(p))
+				s += ", looks deployed: " + mdText(p.DeployHint())
 			}
 			if !p.Active {
 				s += ", inactive"

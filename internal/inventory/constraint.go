@@ -175,19 +175,26 @@ func joinParts(parts []int) string {
 	return strings.Join(s, ".")
 }
 
-// caretUpper: ^1.2.3 -> 2.0.0, ^0.2.3 -> 0.3.0, ^0.0.3 -> 0.0.4 (npm semver).
+// caretUpper implements npm's "^" (https://github.com/npm/node-semver#caret-ranges-123-025-004):
+// the first non-zero part may not change, counting only the parts written.
+// ^20 -> <21.0.0, ^8.3.1 -> <9.0.0, ^0.2.3 -> <0.3.0, ^0.0.3 -> <0.0.4,
+// ^0.0 -> <0.1.0, ^0 -> <1.0.0.
+//
+// It differs on purpose from package advisory's caretUpper (Cargo/RubyGems
+// requirements in advisory data): runtime pins follow npm and Composer rules.
 func caretUpper(b string) string {
 	p, ok := numericParts(b)
 	if !ok {
 		return b
 	}
+	written := len(p)
 	for len(p) < 3 {
 		p = append(p, 0)
 	}
 	switch {
-	case p[0] > 0:
+	case p[0] > 0 || written == 1:
 		return joinParts([]int{p[0] + 1, 0, 0})
-	case p[1] > 0:
+	case p[1] > 0 || written == 2:
 		return joinParts([]int{0, p[1] + 1, 0})
 	}
 	return joinParts([]int{0, 0, p[2] + 1})

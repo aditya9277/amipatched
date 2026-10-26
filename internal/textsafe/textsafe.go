@@ -102,10 +102,32 @@ func LooksLikeInjection(s string) bool {
 	return false
 }
 
-// RedactHome replaces the home directory prefix with ~.
+// RedactHome replaces the home directory with ~ wherever it appears as a
+// whole path component: /home/al/x becomes ~/x, but /home/alice stays as is.
 func RedactHome(home, s string) string {
-	if home == "" || home == "/" {
+	home = strings.TrimRight(home, `/\`)
+	if home == "" {
 		return s
 	}
-	return strings.ReplaceAll(s, home, "~")
+	var b strings.Builder
+	for {
+		i := strings.Index(s, home)
+		if i < 0 {
+			b.WriteString(s)
+			return b.String()
+		}
+		end := i + len(home)
+		if end == len(s) || !isPathNameByte(s[end]) {
+			b.WriteString(s[:i])
+			b.WriteString("~")
+		} else {
+			b.WriteString(s[:end]) // part of a longer name: leave it alone
+		}
+		s = s[end:]
+	}
+}
+
+// isPathNameByte reports bytes that can continue a file or user name.
+func isPathNameByte(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-' || c == '.' || c >= 0x80
 }

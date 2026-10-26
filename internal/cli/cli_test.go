@@ -8,6 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
+
+	"github.com/amipatched/amipatched/internal/app"
 )
 
 // TestNoApprovalBypassFlag enforces guarantee G4 at the CLI surface: no command
@@ -46,5 +48,16 @@ func TestVersionJSON(t *testing.T) {
 	var out bytes.Buffer
 	if code := Main([]string{"--json", "version"}, &out, io.Discard); code != ExitOK || !strings.Contains(out.String(), `"version"`) {
 		t.Fatalf("version: %d %s", code, out.String())
+	}
+}
+
+func TestWriteOutcomesApprovedButFailedIsAnError(t *testing.T) {
+	code := ExitOK
+	outs := []app.ApplyOutcome{{Decision: "approved", Error: "the machine changed since this plan was made"}}
+	if err := writeOutcomes(&globals{json: true}, nil, io.Discard, outs, &code); err != nil {
+		t.Fatal(err)
+	}
+	if code != ExitError {
+		t.Fatalf("exit code %d, want %d", code, ExitError)
 	}
 }

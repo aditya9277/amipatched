@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -14,9 +15,9 @@ import (
 )
 
 const (
-	metaLastSync   = "watch.last_sync"
-	metaLastRescan = "watch.last_rescan"
-	metaLastHeads  = "watch.last_headsup"
+	metaLastSync      = "watch.last_sync"
+	metaLastRescan    = "watch.last_rescan"
+	metaNotifiedHeads = "watch.notified_headsups"
 )
 
 // TickResult summarizes a watcher tick.
@@ -91,7 +92,8 @@ func (a *App) notifyActNow(ctx context.Context, res *Result, tr *TickResult) {
 		if f.Bucket != model.BucketActNow {
 			continue
 		}
-		_, notified, err := a.Store.SeenFinding(ctx, f.ID, f.Bucket, a.Now())
+		// matchAndReport already recorded the sighting this tick; only read here.
+		notified, err := a.Store.NotifiedBucket(ctx, f.ID)
 		if err != nil || notified == model.BucketActNow {
 			continue
 		}
@@ -108,7 +110,11 @@ func (a *App) notifyActNow(ctx context.Context, res *Result, tr *TickResult) {
 	}
 	body += ". Run: amipatched"
 	if err := notify.Desktop(ctx, title, body); err != nil {
-		tr.Errors = append(tr.Errors, "notify: "+err.Error())
+		// Not shown (headless) or failed: don't mark as notified, so a later
+		// tick with a display can still tell the user.
+		if !errors.Is(err, notify.ErrNotShown) {
+			tr.Errors = append(tr.Errors, "notify: "+err.Error())
+		}
 		return
 	}
 	for _, f := range fresh {
@@ -118,30 +124,66 @@ func (a *App) notifyActNow(ctx context.Context, res *Result, tr *TickResult) {
 }
 
 func (a *App) notifyHeadsUp(ctx context.Context, res *Result, tr *TickResult) {
-	since := a.metaTime(ctx, metaLastHeads)
-	if since.IsZero() {
-		since = a.Now().Add(-72 * time.Hour)
+	if !a.Cfg.Notify.Desktop {
+		return
 	}
-	hs, err := a.Store.HeadsUpSince(ctx, since)
+	// Select by ID, not by upstream publish time: an announcement is often
+	// synced hours after it was posted, and must still be shown once.
+	hs, err := a.Store.HeadsUpSince(ctx, a.Now().Add(-14*24*time.Hour))
 	if err != nil || len(hs) == 0 {
 		return
 	}
+	done := a.notifiedHeadsUps(ctx)
 	installed := map[string]bool{}
 	for _, it := range res.Inventory.Items {
 		if it.Kind == model.KindRuntime {
 			installed[it.Name] = true
 		}
 	}
+	changed := false
 	for _, h := range hs {
-		if !installed[h.Product] || !a.Cfg.Notify.Desktop {
+		if done[h.ID] || !installed[h.Product] {
 			continue
 		}
-		if err := notify.Desktop(ctx, "amipatched: security release coming for "+h.Product,
-			"You have "+h.Product+" installed. A security release was announced; amipatched will tell you when it ships."); err == nil {
-			tr.Notified = append(tr.Notified, h.ID)
+		err := notify.Desktop(ctx, "amipatched: security release coming for "+h.Product,
+			"You have "+h.Product+" installed. A security release was announced; amipatched will tell you when it ships.")
+		if err != nil {
+			if !errors.Is(err, notify.ErrNotShown) {
+				tr.Errors = append(tr.Errors, "notify: "+err.Error())
+			}
+			continue
+		}
+		done[h.ID] = true
+		changed = true
+		tr.Notified = append(tr.Notified, h.ID)
+	}
+	if changed {
+		a.saveNotifiedHeadsUps(ctx, done)
+	}
+}
+
+// notifiedHeadsUps returns the IDs of pre-announcements already shown.
+func (a *App) notifiedHeadsUps(ctx context.Context) map[string]bool {
+	out := map[string]bool{}
+	v, _ := a.Store.GetMeta(ctx, metaNotifiedHeads)
+	for _, id := range strings.Split(v, "\n") {
+		if id != "" {
+			out[id] = true
 		}
 	}
-	_ = a.Store.SetMeta(ctx, metaLastHeads, strconv.FormatInt(a.Now().Unix(), 10))
+	return out
+}
+
+func (a *App) saveNotifiedHeadsUps(ctx context.Context, ids map[string]bool) {
+	list := make([]string, 0, len(ids))
+	for id := range ids {
+		list = append(list, id)
+	}
+	sort.Strings(list)
+	if len(list) > 200 { // announcements older than 14 days are never selected again
+		list = list[len(list)-200:]
+	}
+	_ = a.Store.SetMeta(ctx, metaNotifiedHeads, strings.Join(list, "\n"))
 }
 
 // runPolicies applies patch-level fixes allowed by human-approved policies.

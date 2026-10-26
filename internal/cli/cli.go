@@ -320,7 +320,11 @@ Before running, amipatched re-checks that the machine still matches the plan
 func writeOutcomes(g *globals, a *app.App, stdout io.Writer, outs []app.ApplyOutcome, code *int) error {
 	declined := false
 	for _, o := range outs {
-		if o.Decision != "approved" {
+		switch {
+		case o.Decision == "error", o.Decision == "approved" && o.Change == nil && o.Error != "":
+			// Approved (or attempted) but amipatched couldn't run it: an error, not a success.
+			*code = ExitError
+		case o.Decision != "approved":
 			declined = true
 		}
 		if o.Change != nil && o.Change.Status != model.ChangeApplied && o.Change.Status != model.ChangeUndone {
@@ -340,6 +344,8 @@ func writeOutcomes(g *globals, a *app.App, stdout io.Writer, outs []app.ApplyOut
 			if err := report.ChangeText(stdout, o.Change, opt); err != nil {
 				return err
 			}
+		case o.Decision == "approved":
+			fmt.Fprintf(stdout, "Approved, but amipatched couldn't run it: %s\nNothing was changed.\n", o.Error)
 		case o.Decision == "no_channel":
 			fmt.Fprintln(stdout, "Approval needed, but there's no display or terminal here. Run this in your own terminal:")
 			fmt.Fprintln(stdout, "  amipatched apply <plan-id>")
@@ -666,7 +672,7 @@ func cmdServerCheck(g *globals, stdout, stderr io.Writer, code *int) *cobra.Comm
 				return err
 			}
 			defer a.Close()
-			res, err := a.Run(cmd.Context(), app.ScanOptions{Only: []string{model.CatRuntimes, model.CatOS, model.CatTrust, model.CatPosture, model.CatProjects, model.CatContainers}, Headless: true})
+			res, err := a.Run(cmd.Context(), app.ScanOptions{Only: []string{model.CatRuntimes, model.CatOS, model.CatTrust, model.CatPosture, model.CatProjects, model.CatContainers}})
 			if err != nil {
 				return err
 			}

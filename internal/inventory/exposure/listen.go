@@ -117,7 +117,38 @@ func netstatListening(ctx context.Context) ([]model.ListeningPort, []string) {
 	if err != nil {
 		return nil, []string{"listening ports: netstat failed: " + err.Error()}
 	}
-	return parseNetstat(string(out)), nil
+	ports := parseNetstat(string(out))
+	// netstat only gives process ids; tasklist maps them to names (node.exe ->
+	// node) so a listening runtime can be recognized. Best effort.
+	if tl, err := lookTool("tasklist"); err == nil {
+		if out, _, err := runCmd(ctx, []string{tl, "/FO", "CSV", "/NH"}, toolTimeout); err == nil {
+			names := parseTasklist(string(out))
+			for i := range ports {
+				if n, ok := names[strings.TrimPrefix(ports[i].Process, "pid ")]; ok {
+					ports[i].Process = n
+				}
+			}
+		}
+	}
+	return ports, nil
+}
+
+// parseTasklist reads `tasklist /FO CSV /NH` lines ("node.exe","4242",...)
+// into pid -> lower-case program name without ".exe".
+func parseTasklist(out string) map[string]string {
+	names := map[string]string{}
+	for _, line := range strings.Split(out, "\n") {
+		f := strings.Split(strings.TrimSpace(line), "\",\"")
+		if len(f) < 2 {
+			continue
+		}
+		name := strings.TrimSuffix(strings.ToLower(strings.Trim(f[0], "\"")), ".exe")
+		pid := strings.Trim(f[1], "\"")
+		if name != "" && pid != "" {
+			names[pid] = name
+		}
+	}
+	return names
 }
 
 // parseNetstat reads lines like

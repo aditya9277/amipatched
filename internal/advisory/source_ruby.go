@@ -189,10 +189,10 @@ func parseRubysec(id string, body []byte) (*model.Advisory, error) {
 	}
 	a.Aliases = dedupe(aliases)
 	if rec.CVSSv4 > 0 {
-		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V4", Score: rec.CVSSv4, Label: severityLabel(rec.CVSSv4)})
+		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V4", Score: rec.CVSSv4, Label: model.SeverityLabel(rec.CVSSv4)})
 	}
 	if rec.CVSSv3 > 0 {
-		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V3", Score: rec.CVSSv3, Label: severityLabel(rec.CVSSv3)})
+		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V3", Score: rec.CVSSv3, Label: model.SeverityLabel(rec.CVSSv3)})
 	}
 	for _, u := range append([]string{rec.URL}, rec.Related.URL...) {
 		if u != "" {

@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"sort"
 	"strings"
 	"time"
 
@@ -29,6 +28,7 @@ import (
 	"github.com/amipatched/amipatched/internal/report"
 	"github.com/amipatched/amipatched/internal/store"
 	"github.com/amipatched/amipatched/internal/update"
+	"github.com/amipatched/amipatched/internal/version"
 )
 
 // App holds the opened state for one invocation.
@@ -145,7 +145,6 @@ type ScanOptions struct {
 	Probe    bool
 	Online   bool // per-run override of config Online
 	SkipSync bool
-	Headless bool
 }
 
 // Result of a scan.
@@ -239,6 +238,9 @@ func (a *App) matchAndReport(ctx context.Context, res *Result, online bool) erro
 	prev, err := a.Store.LatestReport(ctx, 0)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
+	}
+	if n := a.Store.BadRecords(); n > 0 {
+		inv.Warnings = append(inv.Warnings, fmt.Sprintf("%d stored advisories couldn't be read and were skipped; run `amipatched sync --refresh` to repair the data", n))
 	}
 	mode, warn := a.ConsentMode(ctx)
 	rep := report.Build(report.BuildInput{Inv: inv, Findings: findings, Freshness: fresh, Previous: prev, ConsentMode: mode, Now: now})
@@ -384,15 +386,21 @@ func (a *App) Apply(ctx context.Context, planID string, o ApplyOptions) ([]Apply
 
 func (a *App) approveAndRun(ctx context.Context, p *model.Plan, o ApplyOptions, action string) ([]ApplyOutcome, error) {
 	mode, _ := a.ConsentMode(ctx)
-	batches := consent.SplitByRisk(p)
+	done, err := a.stepsAlreadyApplied(ctx, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	batches := withoutSteps(consent.SplitByRisk(p), done)
 	if len(o.StepIDs) > 0 {
 		batches = filterBatches(batches, o.StepIDs)
 	}
 	if len(batches) == 0 {
+		if len(done) > 0 {
+			return nil, errors.New("every step of this plan has already been applied")
+		}
 		return nil, errors.New("this plan has no steps that can run")
 	}
 	var outs []ApplyOutcome
-	anyApplied := false
 	for _, batch := range batches {
 		out := ApplyOutcome{Batch: batch}
 		ap, err := consent.Approve(ctx, consent.Request{Plan: p, StepIDs: batch, Mode: mode, ForceTTY: o.ForceTTY, Timeout: o.Timeout, Store: a.Store, Home: a.Paths.Home, Action: action})
@@ -410,17 +418,50 @@ func (a *App) approveAndRun(ctx context.Context, p *model.Plan, o ApplyOptions, 
 			out.Error = err.Error()
 		}
 		out.Change = ch
-		if ch != nil && (ch.Status == model.ChangeApplied || ch.Status == model.ChangePartial) {
-			anyApplied = true
-		}
 		outs = append(outs, out)
 	}
-	if anyApplied {
+	// The plan is finished only when every runnable step has been applied; if
+	// a popup was missed or declined, the rest can still be applied later.
+	if done, err := a.stepsAlreadyApplied(ctx, p.ID); err == nil && len(withoutSteps(consent.SplitByRisk(p), done)) == 0 {
 		_ = a.Store.SetPlanStatus(ctx, p.ID, store.PlanApplied)
-	} else if allDeclined(outs) {
+	} else if allDeclined(outs) && len(done) == 0 {
 		_ = a.Store.SetPlanStatus(ctx, p.ID, store.PlanDeclined)
 	}
 	return outs, nil
+}
+
+// stepsAlreadyApplied returns the steps of a plan that earlier changes applied.
+func (a *App) stepsAlreadyApplied(ctx context.Context, planID string) (map[string]bool, error) {
+	changes, err := a.Store.ChangesForPlan(ctx, planID)
+	if err != nil {
+		return nil, err
+	}
+	done := map[string]bool{}
+	for _, c := range changes {
+		for _, r := range c.Steps {
+			if r.OK {
+				done[r.StepID] = true
+			}
+		}
+	}
+	return done, nil
+}
+
+// withoutSteps drops steps that are already done from approval batches.
+func withoutSteps(batches [][]string, done map[string]bool) [][]string {
+	var out [][]string
+	for _, b := range batches {
+		var nb []string
+		for _, id := range b {
+			if !done[id] {
+				nb = append(nb, id)
+			}
+		}
+		if len(nb) > 0 {
+			out = append(out, nb)
+		}
+	}
+	return out
 }
 
 func allDeclined(outs []ApplyOutcome) bool {
@@ -509,12 +550,16 @@ func (v *verifier) InstalledVersion(ctx context.Context, s model.Step) (string, 
 	if err != nil {
 		return "", err
 	}
+	kinds := kindsForManager(s.Manager)
 	var versions []string
 	for _, it := range inv.Items {
 		if !strings.EqualFold(it.Name, s.Target.Name) {
 			continue
 		}
-		if s.Target.ItemID != "" && it.Kind != model.KindRuntime && s.Target.Project != "" && !containsProjectPath(inv, it, s.Target.Project) {
+		if len(kinds) > 0 && !kinds[it.Kind] {
+			continue // an apt step must not be verified against a brew formula of the same name
+		}
+		if s.Target.Project != "" && it.Kind != model.KindRuntime && !containsProjectPath(inv, it, s.Target.Project) {
 			continue
 		}
 		versions = append(versions, it.Version)
@@ -522,14 +567,38 @@ func (v *verifier) InstalledVersion(ctx context.Context, s model.Step) (string, 
 	if len(versions) == 0 {
 		return "", nil
 	}
-	// Prefer the target version if present (multiple installs side by side).
+	// Several installs can sit side by side: prefer the target version.
 	for _, ver := range versions {
 		if ver == s.Target.To {
 			return ver, nil
 		}
 	}
-	sort.Strings(versions)
-	return versions[len(versions)-1], nil
+	return newestVersion(versions), nil
+}
+
+// newestVersion orders versions as versions (8.3.14 > 8.3.9), not as text.
+func newestVersion(versions []string) string {
+	newest := versions[0]
+	for _, ver := range versions[1:] {
+		if c, err := version.Compare(model.RuntimeEcosystem, "semver", ver, newest); err == nil && c > 0 {
+			newest = ver
+		}
+	}
+	return newest
+}
+
+// kindsForManager limits verification to the kinds of items a manager installs.
+// nil means "any kind" (project managers are already scoped by project).
+func kindsForManager(manager string) map[model.ItemKind]bool {
+	switch manager {
+	case "apt", "dnf", "apk":
+		return map[model.ItemKind]bool{model.KindOSPackage: true}
+	case "brew":
+		return map[model.ItemKind]bool{model.KindBrewFormula: true, model.KindRuntime: true}
+	case "nvm", "fnm", "volta", "mise", "asdf", "pyenv", "rbenv":
+		return map[model.ItemKind]bool{model.KindRuntime: true}
+	}
+	return nil
 }
 
 func containsProjectPath(inv *model.Inventory, it model.Item, path string) bool {

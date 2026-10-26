@@ -50,6 +50,21 @@ func TestLooksLikeInjection(t *testing.T) {
 	}
 }
 
+func TestRedactHomeRespectsPathBoundaries(t *testing.T) {
+	cases := map[string]string{
+		"/home/al/proj":                    "~/proj",
+		"/home/al":                         "~",
+		"see /home/al/x and /home/alice/y": "see ~/x and /home/alice/y",
+		"'/home/al'":                       "'~'",
+		"/home/al.bak/z":                   "/home/al.bak/z",
+	}
+	for in, want := range cases {
+		if got := RedactHome("/home/al", in); got != want {
+			t.Errorf("RedactHome(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestRedactHome(t *testing.T) {
 	if got := RedactHome("/Users/sam", "/Users/sam/code/app"); got != "~/code/app" {
 		t.Fatal(got)

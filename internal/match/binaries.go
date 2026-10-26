@@ -23,9 +23,10 @@ func (m *matcher) matchBinary(it model.Item) error {
 		}
 	}
 	// Binaries that also carry a package identity (a Go module path, a crate)
-	// are matched like packages.
+	// are matched like packages, in their own finding: a bug in the program's
+	// code is fixed by a newer version of it, not by rebuilding with newer Go.
 	if it.Ecosystem != "" && it.Ecosystem != model.RuntimeEcosystem {
-		if err := m.matchPackage(it); err != nil {
+		if err := m.matchPackageKeyed(it, "module"); err != nil {
 			return err
 		}
 	}

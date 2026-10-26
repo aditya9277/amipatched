@@ -19,7 +19,7 @@ func scanTargets(ctx context.Context, opts Options, paths []string) (*model.Inve
 // targetPlan decides what a verification re-scan covers. Project
 // directories get their packages, pins and image references re-read. Any
 // other path (a runtime install directory) or no path at all re-reads
-// runtimes, global packages and Homebrew: those readers are quick and a
+// runtimes, global packages, Homebrew and OS packages: those readers are quick and a
 // runtime update usually installs into a new directory, so filtering by the
 // old path would miss the result being verified.
 func targetPlan(home string, paths []string) plan {
@@ -40,6 +40,7 @@ func targetPlan(home string, paths []string) plan {
 		p.cats[model.CatRuntimes] = true
 		p.cats[model.CatGlobal] = true
 		p.cats[model.CatBrew] = true
+		p.cats[model.CatOS] = true // verifies apt/dnf/apk steps
 	}
 	return p
 }

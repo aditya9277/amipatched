@@ -1,6 +1,11 @@
 package model
 
-import "time"
+import (
+	pathpkg "path"
+	"path/filepath"
+	"strings"
+	"time"
+)
 
 // FindingKind is the shape of a problem, which decides the shape of its fix.
 type FindingKind string
@@ -58,6 +63,44 @@ func BucketRank(b Bucket) int {
 	}
 }
 
+// ExploitationRank orders exploitation levels, higher is worse.
+func ExploitationRank(e Exploitation) int {
+	switch e {
+	case ExploitActive:
+		return 2
+	case ExploitPoC:
+		return 1
+	}
+	return 0
+}
+
+// ImpactRank orders impact levels, higher is worse.
+func ImpactRank(i Impact) int {
+	switch i {
+	case ImpactHigh:
+		return 2
+	case ImpactMedium:
+		return 1
+	}
+	return 0
+}
+
+// SeverityLabel turns a CVSS base score into the usual label (CVSS v3/v4
+// qualitative ratings). It returns "" for a missing score.
+func SeverityLabel(score float64) string {
+	switch {
+	case score >= 9:
+		return "critical"
+	case score >= 7:
+		return "high"
+	case score >= 4:
+		return "medium"
+	case score > 0:
+		return "low"
+	}
+	return ""
+}
+
 // AdvisoryRef is a compact reference from a finding to an advisory.
 type AdvisoryRef struct {
 	ID        string    `json:"id"`
@@ -81,6 +124,24 @@ type ProjectRef struct {
 	Deployed bool       `json:"deployed"`
 	Deploy   []Evidence `json:"deploy_evidence,omitempty"`
 	Active   bool       `json:"active"` // touched in the last 90 days
+}
+
+// DeployHint names the file that made a project look deployed, relative to the
+// project ("fly.toml", ".do/app.yaml"); a file outside the project is shown by
+// its base name only. This is the one shared implementation for all reports.
+func (p ProjectRef) DeployHint() string {
+	if len(p.Deploy) == 0 {
+		return "deploy config"
+	}
+	e := p.Deploy[0]
+	if e.Path == "" {
+		return e.Note
+	}
+	path := filepath.ToSlash(e.Path)
+	if root := strings.TrimRight(filepath.ToSlash(p.Path), "/"); root != "" && strings.HasPrefix(path, root+"/") {
+		return strings.TrimPrefix(path, root+"/")
+	}
+	return pathpkg.Base(path)
 }
 
 // SourceRef credits a data source used for a claim.

@@ -199,12 +199,12 @@ func k8sExposure(rel, abs string, data []byte) []model.Evidence {
 		}
 		switch {
 		case doc.APIVersion == "":
-		case doc.Kind == "Ingress":
-			kinds = append(kinds, "Ingress")
-		case doc.Kind == "Service" && doc.Spec.Type != "":
+		case doc.Kind == "Ingress", doc.Kind == "Gateway", doc.Kind == "HTTPRoute":
+			kinds = append(kinds, doc.Kind)
+		case doc.Kind == "Service" && (doc.Spec.Type == "LoadBalancer" || doc.Spec.Type == "NodePort"):
 			kinds = append(kinds, "Service ("+doc.Spec.Type+")")
-		case doc.Kind == "Service":
-			kinds = append(kinds, "Service")
+			// A plain Service (ClusterIP, the default) is reachable only inside
+			// the cluster, so it isn't evidence of internet exposure.
 		}
 	}
 	if len(kinds) == 0 {

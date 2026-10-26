@@ -52,7 +52,7 @@ func desktop(ctx context.Context, title, body string) error {
 	}
 	argv := platformArgv(title, body)
 	if argv == nil {
-		return nil // headless, or no notification tool: nothing to do
+		return ErrNotShown // headless, or no notification tool
 	}
 	res, err := runCommand(ctx, argv, safeexec.Options{Timeout: timeout, MaxOut: 4096})
 	if err != nil {

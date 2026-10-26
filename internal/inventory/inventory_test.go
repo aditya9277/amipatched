@@ -279,8 +279,8 @@ func TestScanTargets(t *testing.T) {
 		wantProjects []string
 	}{
 		{"one project", []string{filepath.Join(root, "web")}, []string{"host", "projects"}, []string{"web"}},
-		{"no paths", nil, []string{"brew", "globals", "host", "runtimes"}, nil},
-		{"runtime dir", []string{filepath.Join(home, ".nvm/versions/node/v20.19.1")}, []string{"brew", "globals", "host", "runtimes"}, nil},
+		{"no paths", nil, []string{"brew", "globals", "host", "osPackages", "runtimes"}, nil},
+		{"runtime dir", []string{filepath.Join(home, ".nvm/versions/node/v20.19.1")}, []string{"brew", "globals", "host", "osPackages", "runtimes"}, nil},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

@@ -206,6 +206,9 @@ func attachWorkspaceMembers(cands []*candidate) {
 		for dir := filepath.Dir(c.dir); within(dir, c.root); dir = filepath.Dir(dir) {
 			anc := byDir[dir]
 			if anc == nil || anc.parent != nil || !covers(anc.ecosystems(true), needs) {
+				if filepath.Dir(dir) == dir {
+					break // reached the filesystem root ("/" or "C:\"): stop climbing
+				}
 				continue
 			}
 			c.parent = anc

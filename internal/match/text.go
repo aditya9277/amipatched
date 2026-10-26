@@ -359,7 +359,7 @@ func (w textWriter) who() string {
 	var deployed, others []string
 	for _, p := range f.Projects {
 		if p.Deployed {
-			deployed = append(deployed, fmt.Sprintf("%s (looks deployed: %s)", p.Name, deployHint(p)))
+			deployed = append(deployed, fmt.Sprintf("%s (looks deployed: %s)", p.Name, p.DeployHint()))
 		} else {
 			others = append(others, p.Name)
 		}
@@ -395,24 +395,6 @@ func (w textWriter) who() string {
 		return "The image is stored locally."
 	}
 	return ""
-}
-
-// deployHint names the file that makes a project look deployed.
-func deployHint(p model.ProjectRef) string {
-	if len(p.Deploy) == 0 {
-		return "deploy config"
-	}
-	e := p.Deploy[0]
-	if e.Path != "" {
-		rel := e.Path
-		if p.Path != "" && hasPathPrefix(e.Path, p.Path) {
-			rel = strings.TrimLeft(strings.TrimPrefix(e.Path, p.Path), `/\`)
-		}
-		if rel != "" {
-			return filepath.ToSlash(rel)
-		}
-	}
-	return e.Note
 }
 
 // fixSentence says what fixes it and how risky the update is.

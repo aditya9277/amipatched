@@ -84,7 +84,7 @@ func TestEvaluateLastAffectedAndVersions(t *testing.T) {
 	}
 	la := model.Affected{Ecosystem: "PyPI", Package: "x", Ranges: []model.Range{{Type: model.RangeEcosystem, Events: []model.Event{{Introduced: "0"}, {LastAffected: "2.0"}}}}}
 	r, _ := Evaluate(la, "2.0")
-	if !r.Affected || !r.NoFixKnown {
+	if !r.Affected || len(r.Fixed) != 0 {
 		t.Fatalf("last_affected: %+v", r)
 	}
 	if r, _ := Evaluate(la, "2.0.1"); r.Affected {
@@ -106,5 +106,23 @@ func TestLineAndBump(t *testing.T) {
 	}
 	if Bump("8.3.30", "8.3.36") != "patch" || Bump("1.2.3", "1.3.0") != "minor" || Bump("20.1.0", "24.0.0") != "major" || Bump("0.4.1", "0.5.0") != "major" {
 		t.Fatal("Bump")
+	}
+}
+
+func TestEvaluateDoesNotHideErrors(t *testing.T) {
+	// Exact listed match counts even if the ecosystem has no ordering.
+	af := model.Affected{Ecosystem: "VSCode", Package: "pub.ext", Versions: []string{"1.2.3"}}
+	if r, _ := Evaluate(af, "1.2.3"); !r.Affected {
+		t.Fatal("exact listed version must match without parsing")
+	}
+	// Ranges that can't be evaluated must surface an error, even with a versions list.
+	af.Ranges = []model.Range{{Type: model.RangeEcosystem, Events: []model.Event{{Introduced: "0"}, {Fixed: "2.0.0"}}}}
+	if r, err := Evaluate(af, "1.5.0"); err == nil && !r.Affected {
+		t.Fatal("an unevaluable range was reported as 'not affected'")
+	}
+	// GIT ranges plus an explicit list: fine, the list decides.
+	g := model.Affected{Ecosystem: "PyPI", Package: "x", Versions: []string{"1.0"}, Ranges: []model.Range{{Type: model.RangeGit, Events: []model.Event{{Introduced: "abc"}}}}}
+	if r, err := Evaluate(g, "2.0"); err != nil || r.Affected {
+		t.Fatalf("git+versions: %v %+v", err, r)
 	}
 }

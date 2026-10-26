@@ -153,3 +153,13 @@ func TestDeployEvidence(t *testing.T) {
 		}
 	}
 }
+
+// An internal ClusterIP Service is not internet exposure; LoadBalancer is.
+func TestK8sClusterIPIsNotExposure(t *testing.T) {
+	if ev := k8sExposure("k8s/svc.yaml", "/p/k8s/svc.yaml", []byte("apiVersion: v1\nkind: Service\nmetadata:\n  name: db\n")); len(ev) != 0 {
+		t.Fatalf("ClusterIP service counted as deployed: %+v", ev)
+	}
+	if ev := k8sExposure("k8s/svc.yaml", "/p/k8s/svc.yaml", []byte("apiVersion: v1\nkind: Service\nspec:\n  type: NodePort\n")); len(ev) != 1 {
+		t.Fatal("NodePort service should count")
+	}
+}

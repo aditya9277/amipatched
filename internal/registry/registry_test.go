@@ -236,3 +236,28 @@ func TestPyPIFileVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestIsPrereleasePerEcosystem(t *testing.T) {
+	cases := []struct {
+		eco, v string
+		want   bool
+	}{
+		{"PyPI", "2.0.0rc1", true}, {"PyPI", "1.0b2", true}, {"PyPI", "1.0.dev0", true}, {"PyPI", "2.0.0", false}, {"PyPI", "1.0.post1", false},
+		{"RubyGems", "1.0.0.pre", true}, {"RubyGems", "2.0.0.rc1", true}, {"RubyGems", "1.2.3", false},
+		{"npm", "1.0.0-beta.1", true}, {"npm", "1.0.0", false},
+		{"Packagist", "6.4.0-RC1", true}, {"Packagist", "6.4.4", false},
+	}
+	for _, c := range cases {
+		if got := isPrerelease(c.eco, c.v); got != c.want {
+			t.Errorf("%s %s: got %v want %v", c.eco, c.v, got, c.want)
+		}
+	}
+}
+
+func TestPreviousReleaseSkipsPyPIRCs(t *testing.T) {
+	rels := []release{{Version: "1.9.0", Attested: true}, {Version: "2.0.0rc1", Attested: false}}
+	prev := previousRelease("PyPI", rels, "2.0.0")
+	if prev == nil || prev.Version != "1.9.0" {
+		t.Fatalf("previous of 2.0.0 should be 1.9.0, got %+v", prev)
+	}
+}

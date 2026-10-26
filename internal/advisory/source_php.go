@@ -169,10 +169,10 @@ func convertPHPAdvisory(g phpGHSA) (model.Advisory, bool) {
 		a.Refs = []model.Reference{{Type: "ADVISORY", URL: g.HTMLURL}}
 	}
 	if v := g.CVSSSeverities.V4; v.Vector != "" {
-		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V4", Vector: v.Vector, Score: v.Score, Label: severityLabel(v.Score), Source: "CNA"})
+		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V4", Vector: v.Vector, Score: v.Score, Label: model.SeverityLabel(v.Score), Source: "CNA"})
 	}
 	if v := g.CVSSSeverities.V3; v.Vector != "" {
-		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V3", Vector: v.Vector, Score: v.Score, Label: severityLabel(v.Score), Source: "CNA"})
+		a.Severity = append(a.Severity, model.Severity{Type: "CVSS_V3", Vector: v.Vector, Score: v.Score, Label: model.SeverityLabel(v.Score), Source: "CNA"})
 	}
 	if l := normalizeLabel(g.Severity); l != "" {
 		a.Severity = append(a.Severity, model.Severity{Type: "GHSA", Label: l, Source: "CNA"})

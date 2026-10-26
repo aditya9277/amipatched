@@ -124,3 +124,25 @@ func TestParseModifiedCSV(t *testing.T) {
 		t.Errorf("newest = %s", formatCursorTime(newest))
 	}
 }
+
+// A record deleted upstream (404 on its JSON) must be deleted locally too,
+// or it would keep producing a false finding forever.
+func TestOSVIncrementalDeletesRemovedRecords(t *testing.T) {
+	srv := newFeedServer(t, map[string]route{"/npm/all.zip": {file: "osv_npm_all.zip"}})
+	st, fc := testStore(t), testClient(t, srv.Server)
+	src := newOSVSource("npm")
+	src.base = srv.URL
+	mustSync(t, st, fc, src)
+	state := sourceState(t, st, "osv:npm")
+	advisoryByID(t, st, "osv", "MAL-2026-18295") // present after the full load
+
+	csv := fmt.Sprintf("2099-01-01T00:00:00Z,MAL-2026-18295\n%s,OLD-1\n", state.Cursor)
+	srv.routes["/npm/modified_id.csv"] = route{body: csv, etag: `"csv2"`}
+	// No route for MAL-2026-18295.json: the feed server answers 404.
+	ageSource(t, st, "osv:npm")
+	mustSync(t, st, fc, src)
+	got, err := st.AdvisoryByAlias(context.Background(), "MAL-2026-18295")
+	if err != nil || len(got) != 0 {
+		t.Fatalf("removed record still stored: %v %v", got, err)
+	}
+}

@@ -178,11 +178,11 @@ func (s *osvSource) incremental(ctx context.Context, d *deps) (syncResult, error
 		return s.full(ctx, d)
 	}
 
-	advs, err := s.fetchRecords(ctx, d, changed)
+	advs, gone, err := s.fetchRecords(ctx, d, changed)
 	if err != nil {
 		return syncResult{}, err
 	}
-	if err := writeAll(ctx, d.store, advs); err != nil {
+	if err := writeAndDelete(ctx, d.store, advs, "osv", gone); err != nil {
 		return syncResult{}, err
 	}
 	next := d.prev.Cursor
@@ -226,11 +226,13 @@ func parseModifiedCSV(body []byte, cursor time.Time) (ids []string, newest time.
 	return ids, newest, reachedCursor
 }
 
-// fetchRecords fetches changed records. A 404 means the record was removed
-// upstream and is skipped; any other failure fails the sync so the cursor
+// fetchRecords fetches changed records. It also returns the IDs to delete
+// locally: records removed upstream (404) and records that no longer affect
+// this ecosystem release. Any other failure fails the sync so the cursor
 // doesn't move past records we never saw.
-func (s *osvSource) fetchRecords(ctx context.Context, d *deps, ids []string) ([]model.Advisory, error) {
+func (s *osvSource) fetchRecords(ctx context.Context, d *deps, ids []string) ([]model.Advisory, []string, error) {
 	results := make([]*model.Advisory, len(ids))
+	drop := make([]bool, len(ids))
 	var mu sync.Mutex
 	var firstErr error
 	failed, malformed := 0, 0
@@ -238,6 +240,7 @@ func (s *osvSource) fetchRecords(ctx context.Context, d *deps, ids []string) ([]
 		resp, err := d.fetch.Do(ctx, fetch.Request{URL: s.url(url.PathEscape(ids[i]) + ".json"), MaxBody: dumpLimits.MaxEntryBytes})
 		if err != nil {
 			if fetch.IsNotFound(err) {
+				drop[i] = true // removed upstream: remove our copy too
 				return
 			}
 			mu.Lock()
@@ -257,21 +260,26 @@ func (s *osvSource) fetchRecords(ctx context.Context, d *deps, ids []string) ([]
 		}
 		if s.keep(a) {
 			results[i] = a
+		} else {
+			drop[i] = true // no longer affects this release
 		}
 	})
 	if malformed > 0 {
 		d.logf("%s: skipped %d malformed records", s.Name(), malformed)
 	}
 	if failed > 0 {
-		return nil, fmt.Errorf("%d of %d changed records could not be fetched: %w", failed, len(ids), firstErr)
+		return nil, nil, fmt.Errorf("%d of %d changed records could not be fetched: %w", failed, len(ids), firstErr)
 	}
 	var out []model.Advisory
-	for _, a := range results {
+	var gone []string
+	for i, a := range results {
 		if a != nil {
 			out = append(out, *a)
+		} else if drop[i] {
+			gone = append(gone, ids[i])
 		}
 	}
-	return out, nil
+	return out, gone, nil
 }
 
 // formatCursorTime stores a timestamp cursor ("" for the zero time).

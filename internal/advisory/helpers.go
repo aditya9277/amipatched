@@ -180,6 +180,28 @@ func writeAll(ctx context.Context, st *store.Store, advs []model.Advisory) error
 	return bw.commit()
 }
 
+// writeAndDelete upserts advisories and deletes others of one source in a
+// single transaction.
+func writeAndDelete(ctx context.Context, st *store.Store, advs []model.Advisory, source string, gone []string) error {
+	w, err := st.BeginAdvisories(ctx)
+	if err != nil {
+		return err
+	}
+	for i := range advs {
+		if err := w.Put(&advs[i]); err != nil {
+			w.Rollback()
+			return err
+		}
+	}
+	for _, id := range gone {
+		if err := w.Delete(source, id); err != nil {
+			w.Rollback()
+			return err
+		}
+	}
+	return w.Commit()
+}
+
 // --- parsing helpers ---
 
 // parseTime accepts the timestamp formats upstream feeds use. It returns
@@ -218,21 +240,6 @@ func dedupe(in []string) []string {
 		}
 	}
 	return out
-}
-
-// severityLabel maps a CVSS base score to the usual label.
-func severityLabel(score float64) string {
-	switch {
-	case score >= 9:
-		return "critical"
-	case score >= 7:
-		return "high"
-	case score >= 4:
-		return "medium"
-	case score > 0:
-		return "low"
-	}
-	return ""
 }
 
 // normalizeLabel lowercases a severity label and maps GHSA's "moderate".

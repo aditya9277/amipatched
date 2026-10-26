@@ -152,7 +152,7 @@ func explainAffected(t *textDoc, f *model.Finding) {
 	for _, p := range f.Projects {
 		s := "project " + clean(p.Name) + " (" + clean(p.Path) + ")"
 		if p.Deployed {
-			s += ", looks deployed: " + deployHint(p)
+			s += ", looks deployed: " + clean(p.DeployHint())
 		}
 		if !p.Active {
 			s += ", not touched recently"

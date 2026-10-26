@@ -265,32 +265,11 @@ func usedBy(f *model.Finding) string {
 		}
 		s := clean(p.Name)
 		if p.Deployed {
-			s += " (looks deployed: " + deployHint(p) + ")"
+			s += " (looks deployed: " + clean(p.DeployHint()) + ")"
 		}
 		parts = append(parts, s)
 	}
 	return strings.Join(parts, ", ")
-}
-
-// deployHint names a project's deploy evidence briefly.
-func deployHint(p model.ProjectRef) string {
-	if len(p.Deploy) == 0 {
-		return "deploy config"
-	}
-	e := p.Deploy[0]
-	if e.Path == "" {
-		return clean(e.Note)
-	}
-	path := e.Path
-	if p.Path != "" && strings.HasPrefix(path, p.Path) {
-		if rel := strings.TrimLeft(strings.TrimPrefix(path, p.Path), `/\`); rel != "" {
-			return clean(rel)
-		}
-	}
-	if i := strings.LastIndexAny(path, `/\`); i >= 0 {
-		path = path[i+1:]
-	}
-	return clean(path)
 }
 
 // shellQuote quotes an argument for display (never executed).

@@ -23,8 +23,8 @@ type lineFix struct {
 // runtimeAffected builds affected entries for a runtime.
 //
 // Lines with a fix share one entry (one range per line). Each line without
-// a fix gets its own entry, because version.Evaluate reports NoFixKnown per
-// entry: a fix for 22.x must not hide that 20.x (end-of-life) has none.
+// a fix gets its own entry, because version.Evaluate reports fixed versions
+// per entry: a fix for 22.x must not hide that 20.x (end-of-life) has none.
 // Unfixed lines carry a Limit or LastAffected so "20.x has no fix" doesn't
 // spill over into 22.x.
 func runtimeAffected(runtime, scheme string, lines []lineFix) []model.Affected {

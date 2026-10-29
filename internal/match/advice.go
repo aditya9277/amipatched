@@ -37,6 +37,11 @@ func (w textWriter) planHint() string {
 
 func (w textWriter) updateAdvice() []string {
 	f := w.f
+	if f.Item != nil && f.FixedVersion == "" && f.Item.Kind == model.KindBrewFormula && upstreamFixOnly(w.d.hits) {
+		return append([]string{
+			fmt.Sprintf("Fixed upstream, but no Homebrew version with the fix is known yet. Run `brew upgrade %s` when Homebrew offers a newer version, then scan again to confirm.", f.Item.Name),
+		}, w.deployedAdvice()...)
+	}
 	if f.Item == nil || f.FixedVersion == "" {
 		return nil
 	}
@@ -102,6 +107,18 @@ func (w textWriter) deployedAdvice() []string {
 		}
 	}
 	return out
+}
+
+// upstreamFixOnly reports hits whose only fixes are upstream commits.
+func upstreamFixOnly(hits []hit) bool {
+	any := false
+	for _, h := range hits {
+		if len(h.fixed) > 0 {
+			return false
+		}
+		any = any || h.upstreamFix
+	}
+	return any
 }
 
 func (w textWriter) noFixAdvice() []string {

@@ -9,6 +9,7 @@ import (
 	"github.com/amipatched/amipatched/internal/inventory/invenv"
 	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
 	"github.com/amipatched/amipatched/internal/model"
+	"github.com/amipatched/amipatched/internal/store"
 )
 
 // chooseExtractFiles picks, per ecosystem, the lockfiles SCALIBR can read;
@@ -72,8 +73,10 @@ func keepPackage(pkg sa.Package, localNames map[string]bool) bool {
 	switch {
 	case pkg.Version == "" || pkg.Ecosystem == "" || pkg.Ecosystem == "GIT":
 		return false
-	case localNames[pkg.Name]:
+	case isLocalName(pkg.Ecosystem, pkg.Name, localNames):
 		return false
+	case pkg.Meta["npm_source"] == npmSourceLocal:
+		return false // a folder on this disk (file:, link:): the user's own code
 	case pkg.Extractor == sa.GoMod && pkg.Name == "stdlib":
 		return false
 	case pkg.Extractor == sa.Requirements:
@@ -83,6 +86,28 @@ func keepPackage(pkg sa.Package, localNames map[string]bool) bool {
 		return false // unresolved Maven property
 	}
 	return true
+}
+
+// npm package sources as SCALIBR reports them.
+const (
+	npmSourceLocal = "LOCAL" // file: or link: dependency
+	npmSourceOther = "OTHER" // private registry or git
+)
+
+// isLocalName reports whether name is the project's own package or one of
+// its workspace members, compared the way the ecosystem compares names
+// (PyPI: acme_tools and acme-tools are the same package).
+func isLocalName(eco, name string, localNames map[string]bool) bool {
+	if localNames[name] {
+		return true
+	}
+	want := store.NormalizePackage(eco, name)
+	for n := range localNames {
+		if store.NormalizePackage(eco, n) == want {
+			return true
+		}
+	}
+	return false
 }
 
 func packageItem(pkg sa.Package, projectID string, direct directNames) model.Item {
@@ -107,6 +132,12 @@ func packageItem(pkg sa.Package, projectID string, direct directNames) model.Ite
 	}
 	if !rule.lockfile {
 		item.Meta = map[string]string{"from": "manifest"}
+	}
+	if pkg.Meta["npm_source"] == npmSourceOther {
+		if item.Meta == nil {
+			item.Meta = map[string]string{}
+		}
+		item.Meta[model.MetaPrivateSource] = "true"
 	}
 	return item
 }

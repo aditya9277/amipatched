@@ -31,7 +31,7 @@ func buildProject(ctx context.Context, env invenv.Env, opts Options, c *candidat
 	if c.dir == "" {
 		if opts.Packages {
 			for _, v := range c.venvs {
-				res.Merge(venvItems(ctx, env, v, "", nil))
+				res.Merge(venvItems(ctx, env, v, "", nil, nil))
 			}
 		}
 		return nil, res
@@ -40,7 +40,7 @@ func buildProject(ctx context.Context, env invenv.Env, opts Options, c *candidat
 	if opts.Packages {
 		res.Merge(packageItems(ctx, env, &info))
 		for _, v := range c.venvs {
-			res.Merge(venvItems(ctx, env, v, info.project.ID, info.direct))
+			res.Merge(venvItems(ctx, env, v, info.project.ID, info.direct, info.localNames))
 		}
 	}
 	if opts.ContainerRefs {

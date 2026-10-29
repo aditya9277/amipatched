@@ -176,6 +176,10 @@ func TestOnlineQueries(t *testing.T) {
 	if len(qs) != 1 {
 		t.Fatalf("%+v", qs)
 	}
+	private := model.Item{Name: "@acme/ui", Version: "2.0.0", Ecosystem: "npm", Meta: map[string]string{model.MetaPrivateSource: "true"}}
+	if len(onlineQueries([]model.Item{private})) != 0 {
+		t.Error("a private-registry package name must never be sent")
+	}
 	if OnlineQueryCount([]model.Item{{Name: "a", Version: "1", Ecosystem: "PyPI"}, {Name: "a", Version: "1", Ecosystem: "PyPI"}}) != 1 {
 		t.Error("the notice must count unique queries, not items")
 	}

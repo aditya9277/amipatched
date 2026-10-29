@@ -63,7 +63,8 @@ func (m *matcher) matchBrewFormula(it model.Item) {
 		if a.Source == "" {
 			a.Source = "brew-vulns"
 		}
-		hits = append(hits, hit{adv: a, fixed: fixedFromDelegate(a, it)})
+		fixed := fixedFromDelegate(a, it)
+		hits = append(hits, hit{adv: a, fixed: fixed, upstreamFix: len(fixed) == 0 && hasGitFix(a)})
 	}
 	// A known-compromised release is always its own finding, whatever else applies.
 	m.matchCompromisedArtifact(it)
@@ -96,6 +97,23 @@ func (m *matcher) runtimeForFormula(f model.Item) *model.Item {
 		}
 	}
 	return nil
+}
+
+// hasGitFix reports whether an advisory names an upstream fixing commit.
+func hasGitFix(a model.Advisory) bool {
+	for _, af := range a.Affected {
+		for _, r := range af.Ranges {
+			if r.Type != model.RangeGit {
+				continue
+			}
+			for _, e := range r.Events {
+				if e.Fixed != "" {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // fixedFromDelegate extracts fixed versions from a delegated advisory where

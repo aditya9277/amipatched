@@ -11,10 +11,14 @@ import (
 type hit struct {
 	adv   model.Advisory
 	fixed []string // fixed versions above the installed one, ascending
+	// upstreamFix: fixed in an upstream commit, but no release version is
+	// known (brew vulns passes OSV GIT ranges through). There is a fix, just
+	// not a version number we can name.
+	upstreamFix bool
 }
 
-// noFix reports whether this advisory has no fixed version we can move to.
-func (h hit) noFix() bool { return len(h.fixed) == 0 }
+// noFix reports whether this advisory has no fix at all.
+func (h hit) noFix() bool { return len(h.fixed) == 0 && !h.upstreamFix }
 
 // trustHit is a curated trust floor that an item is below.
 type trustHit struct {

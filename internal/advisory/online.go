@@ -178,7 +178,7 @@ func onlineQueries(items []model.Item) []osvQuery {
 				ver = src
 			}
 		}
-		if !model.IsOSVEcosystem(it.Ecosystem) || name == "" || ver == "" {
+		if !model.IsOSVEcosystem(it.Ecosystem) || name == "" || ver == "" || it.Meta[model.MetaPrivateSource] == "true" {
 			continue
 		}
 		q := osvQuery{Package: osvQueryPackage{Name: name, Ecosystem: it.Ecosystem}, Version: ver}

@@ -323,3 +323,18 @@ func TestCountJSON(t *testing.T) {
 		}
 	}
 }
+
+// brew passes OSV GIT ranges through: a commit ID is an upstream fix, never a
+// version to update to.
+func TestFixedRangesSeparatesCommits(t *testing.T) {
+	got := fixedRanges([]string{"79ddfb460847999b807cba76d04e73891f29c6ee", "2.1.13", "20260101", "not a version!"})
+	if len(got) != 3 {
+		t.Fatalf("got %d ranges: %+v", len(got), got)
+	}
+	want := []string{model.RangeGit, model.RangeEcosystem, model.RangeEcosystem}
+	for i, r := range got {
+		if r.Type != want[i] {
+			t.Errorf("range %d (%s): type %s, want %s", i, r.Events[1].Fixed, r.Type, want[i])
+		}
+	}
+}

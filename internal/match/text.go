@@ -18,6 +18,10 @@ import (
 type textWriter struct {
 	d *draft
 	f *model.Finding
+	// host names the interpreter a global package lives in: "Python 3.14.4,
+	// python.org". Several Pythons often sit side by side, so "installed
+	// globally" alone doesn't tell the user where to look.
+	host string
 }
 
 // --- names ---
@@ -38,7 +42,7 @@ func runtimeDisplay(name string) string {
 }
 
 // managerNames are display names for installers.
-var managerNames = map[string]string{"brew": "Homebrew", "system": "system install", "apt": "apt", "dnf": "dnf"}
+var managerNames = map[string]string{"brew": "Homebrew", "system": "system install", "apt": "apt", "dnf": "dnf", "xcode-clt": "Xcode Command Line Tools"}
 
 func managerDisplay(manager string) string {
 	if n, ok := managerNames[manager]; ok {
@@ -75,6 +79,10 @@ func (w textWriter) subject() string {
 		return it.Name + " " + it.Version + " (Homebrew)"
 	case model.KindOSPackage:
 		return it.Name + " " + it.Version + " (system package)"
+	case model.KindGlobalPackage:
+		if w.host != "" {
+			return it.Name + " " + it.Version + " (in " + w.host + ")"
+		}
 	}
 	return it.Name + " " + it.Version
 }

@@ -69,6 +69,11 @@ func IsOSVEcosystem(eco string) bool {
 	return eco != "" && eco != RuntimeEcosystem && eco != HomebrewEcosystem
 }
 
+// MetaPrivateSource marks an item that didn't come from its ecosystem's
+// public registry (an npm package from a private registry or git). It is
+// still matched, but never sent to api.osv.dev: its name can be private.
+const MetaPrivateSource = "private_source"
+
 // Advisory sources for OSV package data, one per match mode.
 const (
 	SourceOSVDump   = "osv"        // OSV dumps synced in local mode

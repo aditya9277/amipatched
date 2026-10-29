@@ -2,6 +2,7 @@ package projects
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"sort"
@@ -63,7 +64,7 @@ func distMetadataFiles(env invenv.Env, site string) []sa.File {
 // checks its site-packages for indicators of compromise. This catches
 // compromised installs (LiteLLM 1.107.0) even when the lockfile was never
 // updated. projectID may be empty for a virtualenv outside any project.
-func venvItems(ctx context.Context, env invenv.Env, venv, projectID string, direct directNames) invenv.Result {
+func venvItems(ctx context.Context, env invenv.Env, venv, projectID string, direct directNames, localNames map[string]bool) invenv.Result {
 	var res invenv.Result
 	var projects []string
 	if projectID != "" {
@@ -87,10 +88,35 @@ func venvItems(ctx context.Context, env invenv.Env, venv, projectID string, dire
 			if pkg.Version == "" || pkg.Ecosystem == "" {
 				continue
 			}
+			// The project installed into its own venv (pip install -e .) is
+			// the user's code, not a dependency.
+			if isLocalName(pkg.Ecosystem, pkg.Name, localNames) || localInstall(env, pkg.Location) {
+				continue
+			}
 			res.Items = append(res.Items, venvItem(pkg, venv, projects, direct, len(rep.UnknownPth) > 0))
 		}
 	}
 	return res
+}
+
+// localInstall reports a distribution installed from a folder on this disk
+// (editable or file:// install), per PEP 610's direct_url.json. Such code
+// has no registry release for advisories to describe.
+func localInstall(env invenv.Env, metadataPath string) bool {
+	data, err := fsafe.ReadFile(env.Home, filepath.Join(filepath.Dir(metadataPath), "direct_url.json"), 64<<10)
+	if err != nil {
+		return false
+	}
+	var du struct {
+		URL     string `json:"url"`
+		DirInfo *struct {
+			Editable bool `json:"editable"`
+		} `json:"dir_info"`
+	}
+	if json.Unmarshal(data, &du) != nil {
+		return false
+	}
+	return du.DirInfo != nil || strings.HasPrefix(du.URL, "file:")
 }
 
 func venvItem(pkg sa.Package, venv string, projects []string, direct directNames, unknownPth bool) model.Item {

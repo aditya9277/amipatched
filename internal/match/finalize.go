@@ -1,6 +1,7 @@
 package match
 
 import (
+	"fmt"
 	"sort"
 	"strconv"
 
@@ -55,7 +56,7 @@ func (m *matcher) finalize(d *draft) model.Finding {
 		f.Suspicious = f.Suspicious || textsafe.LooksLikeInjection(h.Title)
 	}
 
-	w := textWriter{d: d, f: &f}
+	w := textWriter{d: d, f: &f, host: m.hostLabel(d)}
 	f.Title = w.title()
 	f.Explanation = w.explanation()
 	f.Advice = w.advice()
@@ -141,6 +142,38 @@ func (m *matcher) setFix(d *draft, f *model.Finding) {
 	}
 	f.FixedVersion = textsafe.Clean(best, 64)
 	f.FixAvailable = best != ""
+}
+
+// hostLabel names the runtimes the draft's global packages are installed in:
+// "Python 3.14.4, python.org", or "... and 1 more" when the same package
+// version sits in several interpreters.
+func (m *matcher) hostLabel(d *draft) string {
+	var labels []string
+	seen := map[string]bool{}
+	for _, it := range d.items {
+		id := it.Meta["runtime_item"]
+		if it.Kind != model.KindGlobalPackage || id == "" || seen[id] {
+			continue
+		}
+		seen[id] = true
+		for _, rt := range m.in.Inv.Items {
+			if rt.ID == id && rt.Kind == model.KindRuntime {
+				l := runtimeDisplay(rt.Name) + " " + cleanName(rt.Version)
+				if rt.Manager != "" {
+					l += ", " + managerDisplay(rt.Manager)
+				}
+				labels = append(labels, l)
+				break
+			}
+		}
+	}
+	switch len(labels) {
+	case 0:
+		return ""
+	case 1:
+		return labels[0]
+	}
+	return fmt.Sprintf("%s and %d more", labels[0], len(labels)-1)
 }
 
 // fixFor returns an advisory's smallest fix, preferring the installed line.

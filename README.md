@@ -84,7 +84,7 @@ amipatched has two ways to look up vulnerabilities. **Online is the default** be
 | What is downloaded | A few small public feeds (runtime security releases, CISA KEV, EPSS, end-of-life dates) | The same, plus the OSV databases for the ecosystems you use: typically 50–300 MB the first time (npm alone is about 200 MB; Ubuntu servers need about 750 MB). Later scans only fetch what changed. |
 | First scan | Seconds | A few minutes |
 
-**Pick local mode if** your projects depend on private or company-internal packages (their names would be sent in online mode), or you simply prefer that nothing is sent.
+Online mode never sends your own projects' names, workspace packages, local folders, or npm packages from a private registry or git. **Pick local mode if** your Python projects install packages from a private or company package index (amipatched can't yet tell those apart from public ones), or you simply prefer that nothing is sent.
 
 How to switch:
 - **Tell your agent** "use local mode". It scans with `local: true` for that scan.

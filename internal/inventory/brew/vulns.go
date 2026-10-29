@@ -223,21 +223,35 @@ func toAdvisory(v vulnEntry, item *model.Item) (model.Advisory, bool) {
 	return adv, true
 }
 
-// fixedRanges makes one ECOSYSTEM range per fixed version. Values that don't
-// look like versions are dropped rather than passed to the matcher.
+// fixedRanges makes one range per fixed value. brew passes OSV's GIT ranges
+// through, so a "fixed version" can be the upstream commit that fixed the bug
+// (79ddfb46...): that becomes a GIT range, never a version to update to.
+// Values that look like neither are dropped rather than passed to the matcher.
 func fixedRanges(fixed []string) []model.Range {
 	var out []model.Range
 	for _, fv := range fixed {
 		fv = strings.TrimSpace(fv)
-		if !versionPattern.MatchString(fv) {
+		typ := model.RangeEcosystem
+		switch {
+		case isCommitHash(fv):
+			typ = model.RangeGit
+		case !versionPattern.MatchString(fv):
 			continue
 		}
 		out = append(out, model.Range{
-			Type:   model.RangeEcosystem,
+			Type:   typ,
 			Events: []model.Event{{Introduced: "0"}, {Fixed: fv}},
 		})
 	}
 	return out
+}
+
+var commitPattern = regexp.MustCompile(`^[0-9a-f]{7,40}$`)
+
+// isCommitHash reports a git commit ID: hex with at least one letter, so
+// all-digit versions such as 20260101 stay versions.
+func isCommitHash(s string) bool {
+	return commitPattern.MatchString(s) && strings.ContainsAny(s, "abcdef")
 }
 
 // countJSON counts entries in a JSON array or object, or returns a JSON

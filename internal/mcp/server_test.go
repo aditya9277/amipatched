@@ -340,6 +340,27 @@ func TestApplyRejectsBypassArgument(t *testing.T) {
 	}
 }
 
+func TestScanExclude(t *testing.T) {
+	t.Setenv("HOME", "/home/sam")
+	rep := sampleReport()
+	rep.Excluded = []string{"/home/sam/Work"}
+	fb := &fakeBackend{report: rep}
+	cs := connect(t, fb, nil)
+	res := call(t, cs, "scan", map[string]any{"exclude": []string{"~/Work", "/opt/old/"}})
+	var out ReportOutput
+	structured(t, res, &out)
+	if !slices.Equal(fb.scanOpts.Exclude, []string{"/home/sam/Work", "/opt/old"}) {
+		t.Errorf("exclude passed as %v", fb.scanOpts.Exclude)
+	}
+	// Never silent: the agent sees what was skipped, in data and in text.
+	if len(out.Excluded) != 1 || !strings.Contains(text(res), "Skipped at the user's request") {
+		t.Errorf("excluded %v, text %q", out.Excluded, text(res))
+	}
+	if res := call(t, cs, "scan", map[string]any{"exclude": []string{"Work"}}); !res.IsError {
+		t.Error("a relative path must be rejected")
+	}
+}
+
 func TestScanPrivacyMode(t *testing.T) {
 	fb := &fakeBackend{report: sampleReport()}
 	cs := connect(t, fb, nil)

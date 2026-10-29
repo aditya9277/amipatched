@@ -86,6 +86,8 @@ amipatched has two ways to look up vulnerabilities. **Online is the default** be
 
 Online mode never sends your own projects' names, workspace packages, local folders, or npm packages from a private registry or git. **Pick local mode if** your Python projects install packages from a private or company package index (amipatched can't yet tell those apart from public ones), or you simply prefer that nothing is sent.
 
+**Folders you don't want checked** (work code, a client's project): tell your agent "skip ~/Work", or run `amipatched config exclude add ~/Work` once. Skipped folders are never read, so nothing from them is sent either, and every report lists what was skipped.
+
 How to switch:
 - **Tell your agent** "use local mode". It scans with `local: true` for that scan.
 - **One scan from the terminal:** `amipatched scan --local`

@@ -251,6 +251,20 @@ func fixLine(f *model.Finding) string {
 	return strings.TrimSpace(fmt.Sprintf("update to %s or newer. %s %s", clean(f.FixedVersion), riskWords(f), reversibilityHint(f)))
 }
 
+// excludedLine says which directories were skipped at the user's request.
+// It is always shown, so an exclusion (yours, or one an agent asked for) is
+// never silent.
+func excludedLine(r *model.Report, home string) string {
+	if len(r.Excluded) == 0 {
+		return ""
+	}
+	var ps []string
+	for _, e := range r.Excluded {
+		ps = append(ps, clean(textsafe.RedactHome(home, e)))
+	}
+	return "Skipped at your request: " + strings.Join(ps, ", ")
+}
+
 // usedBy summarizes projects for one line: "shop-api (looks deployed: fly.toml), blog".
 func usedBy(f *model.Finding) string {
 	if len(f.Projects) == 0 {

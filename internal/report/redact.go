@@ -115,6 +115,7 @@ func (rd *redactor) report(r *model.Report) *model.Report {
 		rd.finding(&cp.Findings[i])
 	}
 	cp.Warnings = rd.list(cp.Warnings)
+	cp.Excluded = rd.list(cp.Excluded)
 	for i := range cp.Freshness {
 		cp.Freshness[i].LastError = rd.text(textsafe.Clean(cp.Freshness[i].LastError, 300))
 	}

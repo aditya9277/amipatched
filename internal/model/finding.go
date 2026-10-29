@@ -196,6 +196,7 @@ type Report struct {
 	Findings    []Finding      `json:"findings"`
 	Freshness   []SourceStatus `json:"freshness"`
 	Warnings    []string       `json:"warnings,omitempty"`
+	Excluded    []string       `json:"excluded,omitempty"` // directories skipped at the user's request
 	Diff        *ReportDiff    `json:"diff,omitempty"`
 	Consent     string         `json:"consent_mode"` // "human" or "agent"
 	MatchMode   string         `json:"match_mode"`   // MatchOnline, MatchLocal or MatchOffline

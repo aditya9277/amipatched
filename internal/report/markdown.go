@@ -262,6 +262,9 @@ func mdPlaybooks(b *strings.Builder, r *model.Report) {
 
 func mdFreshness(b *strings.Builder, r *model.Report) {
 	b.WriteString("## Data freshness\n\n")
+	if line := excludedLine(r, ""); line != "" {
+		b.WriteString(mdText(line) + "\n\n")
+	}
 	switch r.MatchMode {
 	case model.MatchOnline:
 		b.WriteString("Packages were checked online with OSV.dev (package names and versions only). Use `--local` to match on this machine instead.\n\n")

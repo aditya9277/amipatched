@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"sort"
 	"sync"
 	"time"
 
@@ -71,6 +72,20 @@ func cleanRoots(roots []string) []string {
 	return out
 }
 
+// cleanPaths returns the paths cleaned, sorted and without duplicates.
+func cleanPaths(in []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, p := range in {
+		if p = filepath.Clean(p); p != "." && !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 // run executes the readers selected by p concurrently and assembles the
 // inventory. Readers report problems as warnings; only cancellation fails
 // the scan.
@@ -80,6 +95,7 @@ func run(ctx context.Context, opts Options, env invenv.Env, r readers, p plan) (
 		Schema:    model.InventorySchema,
 		ScannedAt: env.Time().UTC(),
 		Roots:     p.roots,
+		Excluded:  cleanPaths(opts.Exclude),
 	}
 	inv.ID = model.StableID("inv_", inv.ScannedAt.Format(time.RFC3339Nano))
 	for _, c := range model.AllCategories {

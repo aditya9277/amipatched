@@ -30,6 +30,13 @@
         "type": "string"
       }
     },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Directories the user asked amipatched to skip; never read."
+    },
     "categories": {
       "type": [
         "array",

@@ -33,6 +33,9 @@ func build(in BuildInput) *model.Report {
 	if in.Inv != nil {
 		r.InventoryID = in.Inv.ID
 		r.Host = in.Inv.Host
+		for _, e := range in.Inv.Excluded {
+			r.Excluded = append(r.Excluded, textsafe.Clean(e, 300))
+		}
 		r.Stats = stats(in.Inv)
 		for _, w := range in.Inv.Warnings {
 			r.Warnings = append(r.Warnings, textsafe.Clean(w, 300))

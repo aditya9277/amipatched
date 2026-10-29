@@ -212,6 +212,7 @@ type Inventory struct {
 	Duration     time.Duration   `json:"duration_ns"`
 	Host         HostInfo        `json:"host"`
 	Roots        []string        `json:"roots"`
+	Excluded     []string        `json:"excluded,omitempty"` // directories the user asked us to skip
 	Categories   []string        `json:"categories"`
 	Items        []Item          `json:"items"`
 	Projects     []Project       `json:"projects"`

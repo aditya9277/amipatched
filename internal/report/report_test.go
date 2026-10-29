@@ -240,3 +240,20 @@ func TestBuild(t *testing.T) {
 		t.Errorf("report does not round-trip: %v", err)
 	}
 }
+
+// Skipped folders are always shown, so an exclusion is never silent.
+func TestExcludedFoldersAreShown(t *testing.T) {
+	r := &model.Report{Schema: model.ReportSchema, GeneratedAt: matchtest.Now, Counts: map[model.Bucket]int{}, Excluded: []string{"/home/sam/Work"}}
+	var term, md strings.Builder
+	if err := report.Terminal(&term, r, report.Options{Home: "/home/sam"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := report.Markdown(&md, r, report.Options{Home: "/home/sam"}); err != nil {
+		t.Fatal(err)
+	}
+	for name, out := range map[string]string{"terminal": term.String(), "markdown": md.String()} {
+		if !strings.Contains(out, "Skipped at your request: ~/Work") {
+			t.Errorf("%s output doesn't list the skipped folder:\n%s", name, out)
+		}
+	}
+}

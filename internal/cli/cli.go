@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -65,7 +66,7 @@ func Main(args []string, stdout, stderr io.Writer) int {
 
 func newRoot(g *globals, stdout, stderr io.Writer, code *int) *cobra.Command {
 	var exitCode, local bool
-	var only []string
+	var only, exclude []string
 	var all bool
 	root := &cobra.Command{
 		Use:   "amipatched",
@@ -79,7 +80,7 @@ Running amipatched with no command is the same as "amipatched scan".`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runScan(cmd.Context(), g, stdout, stderr, scanFlags{only: only, all: all, exitCode: exitCode, local: local}, code)
+			return runScan(cmd.Context(), g, stdout, stderr, scanFlags{only: only, exclude: exclude, all: all, exitCode: exitCode, local: local}, code)
 		},
 	}
 	pf := root.PersistentFlags()
@@ -91,6 +92,7 @@ Running amipatched with no command is the same as "amipatched scan".`,
 	root.Flags().BoolVar(&all, "all", false, "show every finding, including low-priority ones")
 	root.Flags().BoolVar(&exitCode, "exit-code", false, "exit with status 3 when something needs action now")
 	root.Flags().BoolVar(&local, "local", false, localFlagHelp)
+	root.Flags().StringSliceVar(&exclude, "exclude", nil, "folders to skip for this scan (every scan: amipatched config exclude add)")
 
 	root.AddCommand(
 		cmdScan(g, stdout, stderr, code), cmdReport(g, stdout, stderr), cmdExplain(g, stdout, stderr),
@@ -195,7 +197,7 @@ func cmdScan(g *globals, stdout, stderr io.Writer, code *int) *cobra.Command {
 	}
 	c.Flags().StringSliceVar(&f.only, "only", nil, "limit the scan: "+strings.Join(model.AllCategories, ","))
 	c.Flags().StringSliceVar(&f.roots, "roots", nil, "project directories to walk (default: auto-detect)")
-	c.Flags().StringSliceVar(&f.exclude, "exclude", nil, "directories to skip")
+	c.Flags().StringSliceVar(&f.exclude, "exclude", nil, "folders to skip for this scan (every scan: amipatched config exclude add)")
 	c.Flags().BoolVar(&f.probe, "probe", false, "allow running known runtime binaries to confirm versions")
 	c.Flags().BoolVar(&f.local, "local", false, localFlagHelp)
 	c.Flags().BoolVar(&f.all, "all", false, "show every finding")
@@ -596,8 +598,87 @@ func cmdConfig(g *globals, stdout, stderr io.Writer) *cobra.Command {
 			}
 			return nil
 		},
-	}, cmdConfigApprove(g, stdout, stderr))
+	}, cmdConfigApprove(g, stdout, stderr), cmdConfigExclude(g, stdout, stderr))
 	return c
+}
+
+// cmdConfigExclude manages folders every scan skips. Skipped folders are
+// never read, so nothing from them reaches a report or OSV.dev.
+func cmdConfigExclude(g *globals, stdout, stderr io.Writer) *cobra.Command {
+	c := &cobra.Command{Use: "exclude", Short: "Folders every scan skips (add, remove, list)"}
+	change := func(add bool) func(cmd *cobra.Command, args []string) error {
+		return func(cmd *cobra.Command, args []string) error {
+			a, err := openApp(g, stderr)
+			if err != nil {
+				return err
+			}
+			defer a.Close()
+			for _, arg := range args {
+				a.Cfg.Exclude = editExclude(a.Cfg.Exclude, arg, add)
+			}
+			if err := a.Cfg.Save(a.Paths.ConfigFile()); err != nil {
+				return err
+			}
+			return printExclude(g, stdout, a.Cfg.Exclude)
+		}
+	}
+	c.AddCommand(&cobra.Command{
+		Use: "add <folder>...", Short: "Skip these folders in every scan (e.g. ~/Work)",
+		Args: cobra.MinimumNArgs(1), RunE: change(true),
+	}, &cobra.Command{
+		Use: "remove <folder>...", Short: "Stop skipping these folders",
+		Args: cobra.MinimumNArgs(1), RunE: change(false),
+	}, &cobra.Command{
+		Use: "list", Short: "Show the folders every scan skips",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			a, err := openApp(g, stderr)
+			if err != nil {
+				return err
+			}
+			defer a.Close()
+			return printExclude(g, stdout, a.Cfg.Exclude)
+		},
+	})
+	return c
+}
+
+// editExclude adds or removes one folder. Entries are compared after ~
+// expansion, so "~/Work" and "/Users/me/Work" are the same folder.
+func editExclude(list []string, folder string, add bool) []string {
+	want := filepath.Clean(config.ExpandHome(folder))
+	var out []string
+	found := false
+	for _, e := range list {
+		if filepath.Clean(config.ExpandHome(e)) == want {
+			found = true
+			if !add {
+				continue
+			}
+		}
+		out = append(out, e)
+	}
+	if add && !found {
+		out = append(out, folder)
+	}
+	return out
+}
+
+func printExclude(g *globals, stdout io.Writer, list []string) error {
+	if g.json {
+		if list == nil {
+			list = []string{}
+		}
+		return printJSON(stdout, map[string][]string{"exclude": list})
+	}
+	if len(list) == 0 {
+		fmt.Fprintln(stdout, "No folders are skipped.")
+		return nil
+	}
+	fmt.Fprintln(stdout, "Every scan skips:")
+	for _, e := range list {
+		fmt.Fprintln(stdout, "  "+e)
+	}
+	return nil
 }
 
 func cmdConfigApprove(g *globals, stdout, stderr io.Writer) *cobra.Command {

@@ -3,6 +3,8 @@ package cli
 import (
 	"bytes"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -59,5 +61,19 @@ func TestWriteOutcomesApprovedButFailedIsAnError(t *testing.T) {
 	}
 	if code != ExitError {
 		t.Fatalf("exit code %d, want %d", code, ExitError)
+	}
+}
+
+func TestEditExclude(t *testing.T) {
+	home, _ := os.UserHomeDir()
+	list := editExclude(nil, "~/Work", true)
+	list = editExclude(list, filepath.Join(home, "Work"), true) // same folder, other spelling
+	if len(list) != 1 || list[0] != "~/Work" {
+		t.Fatalf("add: %v", list)
+	}
+	list = editExclude(list, "~/old", true)
+	list = editExclude(list, filepath.Join(home, "Work"), false)
+	if len(list) != 1 || list[0] != "~/old" {
+		t.Fatalf("remove: %v", list)
 	}
 }

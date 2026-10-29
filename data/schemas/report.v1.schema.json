@@ -61,6 +61,13 @@
         "type": "string"
       }
     },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Directories skipped at the user's request. Always shown, so an exclusion is never silent."
+    },
     "diff": {
       "$ref": "#/$defs/ReportDiff"
     },

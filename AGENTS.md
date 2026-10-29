@@ -38,7 +38,7 @@ Start the server with `amipatched mcp` (stdio only; it never opens a network por
 
 | Tool | What it does | Changes the machine? |
 |---|---|---|
-| `scan` | Scan and return a prioritized summary, plus `match_mode` and a `privacy_note` to pass on. Optional `only` (categories) and `local: true` (local mode for this scan). There is deliberately no way to turn online mode on: if the user chose local mode, that's final. | No (writes only to amipatched's own data store) |
+| `scan` | Scan and return a prioritized summary, plus `match_mode` and a `privacy_note` to pass on. Optional `only` (categories), `exclude` (folders to skip, e.g. `~/Work`; never read, always listed in the report) and `local: true` (local mode for this scan). There is deliberately no way to turn online mode on: if the user chose local mode, that's final. | No (writes only to amipatched's own data store) |
 | `report` | The latest report without rescanning. `all` includes low-priority findings. | No |
 | `explain` | One finding in full. | No |
 | `plan` | Build a fix plan: exact commands, risk, reversibility, blocked steps, manual steps. | No |

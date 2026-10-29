@@ -160,6 +160,9 @@ func footer(r *model.Report, opt Options, hidden int) []string {
 			out = append(out, style(opt, ansiYellow, "! "+clean(w)))
 		}
 	}
+	if line := excludedLine(r, opt.Home); line != "" {
+		out = append(out, style(opt, ansiDim, line))
+	}
 	if line := diffLine(r.Diff); line != "" {
 		out = append(out, line)
 	}

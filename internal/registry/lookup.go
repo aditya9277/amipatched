@@ -81,6 +81,57 @@ func (c *Client) version(ctx context.Context, ecosystem, name, ver string) (*Ver
 	return info, nil
 }
 
+func (c *Client) usable(ctx context.Context, ecosystem, name, min string) (string, bool, error) {
+	if c == nil || c.F == nil {
+		return min, true, errors.New("registry client has no fetcher")
+	}
+	if !validName(ecosystem, name) || !validVersion(min) {
+		return min, true, fmt.Errorf("refusing to look up invalid name or version %q@%q", name, min)
+	}
+	rels, _, err := c.listing(ctx, ecosystem, name)
+	if errors.Is(err, ErrUnsupported) {
+		return min, true, nil
+	}
+	if err != nil || len(rels) == 0 {
+		return min, true, err
+	}
+	return pickUsable(ecosystem, rels, min)
+}
+
+// pickUsable is usable's choice over a listing.
+func pickUsable(eco string, rels []release, min string) (string, bool, error) {
+	want := min
+	if eco == "Packagist" {
+		want = strings.TrimPrefix(min, "v")
+	}
+	pre := isPrerelease(eco, want)
+	var best *release
+	for i := range rels {
+		r := &rels[i]
+		if r.Yanked || r.Deprecated || (!pre && isPrerelease(eco, r.Version)) {
+			continue
+		}
+		c, err := version.Compare(eco, "", r.Version, want)
+		if err != nil || c < 0 {
+			continue
+		}
+		if best == nil {
+			best = r
+			continue
+		}
+		if c2, err := version.Compare(eco, "", r.Version, best.Version); err == nil && c2 < 0 {
+			best = r
+		}
+	}
+	if best == nil {
+		return min, false, nil
+	}
+	if strings.EqualFold(best.Version, want) {
+		return min, true, nil // keep the caller's spelling (composer's "v" prefix)
+	}
+	return best.Version, true, nil
+}
+
 func (c *Client) previousAttested(ctx context.Context, ecosystem, name, ver string) (bool, bool, error) {
 	if c == nil || c.F == nil {
 		return false, false, errors.New("registry client has no fetcher")

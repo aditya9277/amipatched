@@ -69,7 +69,7 @@ const (
 
 // buildPlanPrompt describes the given steps of a plan in plain language.
 // action is "apply" or "undo".
-func buildPlanPrompt(p *model.Plan, steps []model.Step, action, home string) prompt {
+func buildPlanPrompt(p *model.Plan, steps []model.Step, action, home string, viaAgent bool) prompt {
 	pr := prompt{Confirm: buttonUpdate}
 	verb := "update"
 	if action == "undo" {
@@ -98,9 +98,12 @@ func buildPlanPrompt(p *model.Plan, steps []model.Step, action, home string) pro
 	pr.Notes = dedupe(pr.Notes)
 
 	planID := textsafe.Clean(p.ID, 40)
-	if action == "undo" {
+	switch {
+	case viaAgent:
+		pr.Footer = append(pr.Footer, "Requested by: your AI agent, through amipatched (plan "+planID+")")
+	case action == "undo":
 		pr.Footer = append(pr.Footer, "Requested by: amipatched undo (plan "+planID+")")
-	} else {
+	default:
 		pr.Footer = append(pr.Footer, "Requested by: amipatched apply "+planID)
 	}
 	pr.Footer = append(pr.Footer, "Only click "+pr.Confirm+" if you expected this.")
@@ -139,7 +142,13 @@ func stepSentence(s model.Step, verb, home string) string {
 		what += " in " + textsafe.Clean(textsafe.RedactHome(home, proj), 80)
 	}
 	what = strings.TrimRight(what, ". ")
-	return clip(what+". "+riskPhrase(s.Risk)+". "+undoPhrase(s.Reversibility)+".", maxBullet)
+	// The plan's summary may already name the risk ("Medium risk (minor
+	// release)"); say it once.
+	risk := riskPhrase(s.Risk) + ". "
+	if strings.Contains(strings.ToLower(what), "risk") {
+		risk = ""
+	}
+	return clip(what+". "+risk+undoPhrase(s.Reversibility)+".", maxBullet)
 }
 
 // fallbackSummary is used if a step has no summary (it always should).

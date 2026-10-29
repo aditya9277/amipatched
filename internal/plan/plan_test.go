@@ -31,6 +31,10 @@ type pkgVersion struct {
 	attested  bool
 }
 
+// npmDeprecated holds deprecation messages ("name@version" -> message) that
+// npmRegistry adds to its packuments. Tests that set it restore it.
+var npmDeprecated = map[string]string{}
+
 // npmRegistry serves packuments built from the given versions.
 func npmRegistry(t *testing.T, pkgs map[string]map[string]pkgVersion) *registry.Client {
 	t.Helper()
@@ -47,7 +51,11 @@ func npmRegistry(t *testing.T, pkgs map[string]map[string]pkgVersion) *registry.
 			if pv.attested {
 				dist["attestations"] = map[string]any{"url": "x", "provenance": map[string]string{"predicateType": "https://slsa.dev/provenance/v1"}}
 			}
-			doc["versions"].(map[string]any)[v] = map[string]any{"version": v, "dist": dist}
+			meta := map[string]any{"version": v, "dist": dist}
+			if msg := npmDeprecated[name+"@"+v]; msg != "" {
+				meta["deprecated"] = msg
+			}
+			doc["versions"].(map[string]any)[v] = meta
 			doc["time"].(map[string]string)[v] = pv.published.Format(time.RFC3339Nano)
 		}
 		json.NewEncoder(w).Encode(doc)
@@ -571,5 +579,36 @@ func TestHours(t *testing.T) {
 	}
 	if exactHours(72) != "72 hours" {
 		t.Error(exactHours(72))
+	}
+}
+
+// The first fixed release can be one its publisher pulled. Seen on the first
+// real apply: lodash 4.18.0 was deprecated as a "Bad release" the day after
+// it shipped. The plan must target the next good release and say why.
+func TestBuildSkipsDeprecatedFixRelease(t *testing.T) {
+	npmDeprecated = map[string]string{"lodash@4.18.0": "Bad release. Please use lodash@4.17.21 instead."}
+	t.Cleanup(func() { npmDeprecated = map[string]string{} })
+	sb := newSandbox(t, "npm")
+	dir := sb.project("shop", npmProjectFiles("vitest run"))
+	reg := npmRegistry(t, map[string]map[string]pkgVersion{"lodash": {
+		"4.17.20": {old(400), true}, "4.18.0": {old(30), true}, "4.18.1": {old(29), true},
+	}})
+	p := build1(t, reg, nil, pkgFinding("f_1", "lodash", "4.17.20", "4.18.0", dir, true, model.ExploitNone))
+	if len(p.Steps) != 1 {
+		t.Fatalf("steps: %+v skipped: %+v", p.Steps, p.Skipped)
+	}
+	s := p.Steps[0]
+	if s.Target.To != "4.18.1" || !strings.Contains(strings.Join(s.Commands[0].Argv, " "), "lodash@4.18.1") {
+		t.Fatalf("target %+v argv %q", s.Target, s.Commands[0].Argv)
+	}
+	explained := false
+	for _, w := range s.Warnings {
+		explained = explained || strings.Contains(w, "4.18.0") && strings.Contains(w, "4.18.1")
+		if strings.Contains(w, "marked deprecated") {
+			t.Errorf("the proposed version itself must not be deprecated: %q", w)
+		}
+	}
+	if !explained {
+		t.Errorf("warnings don't explain the switch: %q", s.Warnings)
 	}
 }

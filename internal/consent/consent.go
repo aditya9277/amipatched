@@ -40,6 +40,7 @@ type Request struct {
 	Store    *store.Store
 	Home     string
 	Action   string // "apply" or "undo"; changes dialog wording
+	ViaAgent bool   // requested through the MCP server; wording only
 }
 
 // Approve shows the plan to a human and returns their decision bound to the

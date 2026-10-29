@@ -14,7 +14,7 @@ import (
 
 func ttyPrompt() prompt {
 	p := testPlan(testStep("s1", model.RiskPatch))
-	return buildPlanPrompt(p, p.Steps, "apply", "")
+	return buildPlanPrompt(p, p.Steps, "apply", "", false)
 }
 
 func TestAskCode(t *testing.T) {

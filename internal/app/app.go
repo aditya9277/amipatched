@@ -446,6 +446,9 @@ type ApplyOptions struct {
 	Branch   bool
 	StepIDs  []string
 	Timeout  time.Duration
+	// ViaAgent: the request came through the MCP server. It only changes the
+	// popup's "Requested by" line; it never changes what is allowed.
+	ViaAgent bool
 }
 
 // ApplyOutcome is the result of one approval batch.
@@ -491,7 +494,7 @@ func (a *App) approveAndRun(ctx context.Context, p *model.Plan, o ApplyOptions, 
 	var outs []ApplyOutcome
 	for _, batch := range batches {
 		out := ApplyOutcome{Batch: batch}
-		ap, err := consent.Approve(ctx, consent.Request{Plan: p, StepIDs: batch, Mode: mode, ForceTTY: o.ForceTTY, Timeout: o.Timeout, Store: a.Store, Home: a.Paths.Home, Action: action})
+		ap, err := consent.Approve(ctx, consent.Request{Plan: p, StepIDs: batch, Mode: mode, ForceTTY: o.ForceTTY, Timeout: o.Timeout, Store: a.Store, Home: a.Paths.Home, Action: action, ViaAgent: o.ViaAgent})
 		if err != nil {
 			out.Decision, out.Error = decisionFor(err), err.Error()
 			outs = append(outs, out)

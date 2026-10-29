@@ -398,6 +398,9 @@ func cmdHistory(g *globals, stdout, stderr io.Writer) *cobra.Command {
 				return err
 			}
 			if g.json {
+				if cs == nil {
+					cs = []model.Change{} // an empty list, never null, for scripts and agents
+				}
 				return printJSON(stdout, cs)
 			}
 			if len(cs) == 0 {

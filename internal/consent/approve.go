@@ -50,7 +50,7 @@ func approve(ctx context.Context, req Request) (*model.Approval, error) {
 	}
 
 	// Every other mode, including unknown ones, means a human decides.
-	pr := buildPlanPrompt(req.Plan, steps, req.Action, req.Home)
+	pr := buildPlanPrompt(req.Plan, steps, req.Action, req.Home, req.ViaAgent)
 	channel, err := askGuarded(ctx, req.Store, req.Plan.ID, pr, req.ForceTTY, req.Timeout)
 	if err != nil {
 		return nil, err

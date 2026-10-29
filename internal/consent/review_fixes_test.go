@@ -23,7 +23,7 @@ func TestPromptShowsTestsAndAllWarnings(t *testing.T) {
 	steps[0].Tests = &model.Command{Argv: []string{"/usr/local/bin/npm", "test"}, Dir: "/p"}
 	p := &model.Plan{ID: "pl_x", Steps: steps}
 	p.Seal()
-	pr := buildPlanPrompt(p, steps, "apply", "/home/u")
+	pr := buildPlanPrompt(p, steps, "apply", "/home/u", false)
 
 	if !strings.Contains(strings.Join(pr.Commands, "\n"), "npm test") {
 		t.Error("the commands view must list the test command")

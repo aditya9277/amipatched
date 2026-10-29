@@ -223,6 +223,19 @@ type stepInput struct {
 func (b *builder) addStep(f model.Finding, si stepInput) {
 	it := f.Item
 	from, to := it.Version, f.FixedVersion
+	regEco := managers.RegistryEcosystem(si.manager)
+	if regEco == "" || (it.Kind != model.KindPackage && it.Kind != model.KindGlobalPackage) {
+		regEco = ""
+	}
+	var swapNote string
+	if regEco != "" && b.in.Registry != nil && registry.ValidName(regEco, si.name) && registry.ValidVersion(to) {
+		// The first fixed release can be one its publisher pulled (lodash
+		// 4.18.0: "Bad release"). Propose the lowest good one at or above it.
+		if usable, ok, err := b.in.Registry.Usable(b.ctx, regEco, si.name, to); err == nil && ok && usable != to {
+			swapNote = fmt.Sprintf("%s %s, the first release with the fix, was withdrawn or deprecated by its publisher, so amipatched proposes %s, the next good release.", si.name, to, usable)
+			to = usable
+		}
+	}
 	skip := func(reason string, manual ...string) {
 		if si.dir != "" {
 			reason = "In " + projectName(b.in.Inv, si.dir) + ": " + reason
@@ -277,6 +290,9 @@ func (b *builder) addStep(f model.Finding, si stepInput) {
 		VerifyAtLeast: spec.VerifyAtLeast,
 		Warnings:      append([]string{}, spec.Warnings...),
 		FindingIDs:    append([]string{}, b.ids...),
+	}
+	if swapNote != "" {
+		st.Warnings = append(st.Warnings, swapNote)
 	}
 	if len(st.FindingIDs) == 0 {
 		st.FindingIDs = []string{f.ID}
@@ -361,8 +377,8 @@ func (b *builder) addStep(f model.Finding, si stepInput) {
 	}
 
 	// Registry checks: the version must exist, be old enough, and not lose provenance.
-	if eco := managers.RegistryEcosystem(si.manager); eco != "" && (it.Kind == model.KindPackage || it.Kind == model.KindGlobalPackage) {
-		b.registryChecks(f, &st, eco, si.name, to)
+	if regEco != "" {
+		b.registryChecks(f, &st, regEco, si.name, to)
 	}
 
 	// Tests, for project steps.

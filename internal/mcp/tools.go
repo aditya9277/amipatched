@@ -385,7 +385,7 @@ func (h *handlers) requestApply(ctx context.Context, req *mcpsdk.CallToolRequest
 	stop := h.heartbeat(ctx, req, "waiting for the user to decide in amipatched's approval window")
 	// ForceTTY stays false: stdin/stdout belong to the MCP protocol here. The
 	// consent package picks the native dialog, or /dev/tty, or refuses.
-	outs, err := h.b.Apply(ctx, in.PlanID, app.ApplyOptions{StepIDs: in.StepIDs, Timeout: h.o.applyTimeout})
+	outs, err := h.b.Apply(ctx, in.PlanID, app.ApplyOptions{StepIDs: in.StepIDs, Timeout: h.o.applyTimeout, ViaAgent: true})
 	stop()
 	if err != nil {
 		return nil, ApprovalOutput{}, safeError(h.o.home, err)
@@ -409,7 +409,7 @@ func (h *handlers) requestUndo(ctx context.Context, req *mcpsdk.CallToolRequest,
 	}
 	defer unlock()
 	stop := h.heartbeat(ctx, req, "waiting for the user to decide in amipatched's approval window")
-	outs, err := h.b.Undo(ctx, in.ChangeID, app.ApplyOptions{Timeout: h.o.applyTimeout})
+	outs, err := h.b.Undo(ctx, in.ChangeID, app.ApplyOptions{Timeout: h.o.applyTimeout, ViaAgent: true})
 	stop()
 	if err != nil {
 		return nil, ApprovalOutput{}, safeError(h.o.home, err)

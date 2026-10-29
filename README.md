@@ -1,42 +1,85 @@
+<div align="center">
+
 # amipatched
 
-**Am I patched?** amipatched checks your laptop or server for vulnerable, end-of-life and compromised software, and tells you in plain language what matters and why. It fixes things only after you approve, backs everything up first, and can undo what it did.
+**Ask your AI agent "am I patched?" Get a straight answer in plain English, and fixes you approve with one click and can undo.**
 
 [![CI](https://github.com/amipatched/amipatched/actions/workflows/ci.yml/badge.svg)](https://github.com/amipatched/amipatched/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/amipatched/amipatched/badge)](https://scorecard.dev/viewer/?uri=github.com/amipatched/amipatched)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Go 1.27.3+](https://img.shields.io/badge/go-1.27.3%2B-00ADD8.svg)](go.mod)
+[![Status: preview](https://img.shields.io/badge/status-preview-orange.svg)](#status)
 
-Built for students, hobbyists and solo developers: one laptop, lots of half-finished projects, three Node versions, and a VPS you set up once. You don't need to be a security person: **your AI agent drives amipatched for you**, and you just read the explanation and click to approve. Free, open source (Apache-2.0), no account, no telemetry. Works with Claude Code, Codex, Cursor, Gemini, Copilot, Grok and any other agent, or on its own in a terminal.
+[Quickstart](#quickstart) · [How it works](#how-it-works) · [Safety](#safety-promises) · [Privacy](#privacy-online-or-local) · [FAQ](#faq)
 
-> **Status:** under active development. v1.0 will be the complete loop described here (scan, explain, plan, approve, apply, undo). Until then, expect rough edges.
+</div>
 
 ---
 
-## Quickstart: let your AI agent do it
+<sub>An example conversation:</sub>
 
-**1. Install** (pick one):
+```text
+you    › Am I affected by that PHP bug everyone's talking about? Check with amipatched.
 
-```sh
-# macOS / Linux with Homebrew
-brew install --cask amipatched/tap/amipatched
+agent  › Yes. PHP 8.3.30 (installed with Homebrew) has 2 critical remote-code-execution bugs,
+         and CISA says one is being exploited right now. Your shop-api project uses it and
+         looks deployed (it has a .do/app.yaml). Updating to 8.3.36 fixes both: it's a patch
+         release, so it's low risk, and amipatched can undo it.
+         Want me to prepare the fix? You'll approve it in amipatched's own window.
 
-# Windows with Scoop
-scoop bucket add amipatched https://github.com/amipatched/scoop-bucket
-scoop install amipatched
+you    › yes
 
-# From source (Go 1.27.3 or newer)
-go install github.com/amipatched/amipatched/cmd/amipatched@latest
+         ┌──────────────────────────────────────────────────────────────┐
+         │ amipatched wants to update 1 thing                           │
+         │ • Update PHP 8.3.30 → 8.3.36 (Homebrew). Low risk.           │
+         │   Can be undone.                                             │
+         │ Requested by: your AI agent, through amipatched              │
+         │                       [Show commands]  [Cancel]  [Update]    │
+         └──────────────────────────────────────────────────────────────┘
+
+agent  › Done. PHP is now 8.3.36 and amipatched checked it took effect.
+         Say "undo that" if anything breaks.
 ```
 
-Or download a release archive and verify it first (two commands; details in [docs/VERIFYING-RELEASES.md](docs/VERIFYING-RELEASES.md)):
+## The problem
+
+A big vulnerability hits the news. In a team chat somewhere, someone asks the question everyone is thinking:
+
+> *"We use PHP… should we do something?"*
+
+Nobody is sure. Most people's machines look like this:
+
+- three Node versions (nvm, Homebrew and one you forgot about), each default in a different terminal
+- a dozen half-finished projects, each with its own lockfile
+- global tools installed with `npm -g`, `pipx`, `cargo install` and `go install`
+- five different Pythons, and no idea which one holds what
+- a VPS you set up once and never touched again
+
+Security tools exist, but they answer narrower questions in a language most people don't speak. They scan *one project's* lockfile, list CVE numbers, and leave you to work out whether it matters and how to fix it without breaking anything. So most people just don't check. Students, hobbyists and solo developers, the people with the least time for security, end up the most exposed.
+
+## The solution
+
+amipatched checks your **whole machine**, tells you **what actually matters** in plain words, and **fixes it only when you say so**: with a backup, a check that the fix worked, and an undo.
+
+It's built for AI agents. Your agent (Claude Code, Codex, Cursor, Gemini, Copilot, Grok, or anything that speaks MCP) does the work; you read the explanation and click. And it works on its own in a terminal too.
+
+|  | What you get |
+|---|---|
+| 🔎 **Finds everything** | Installed runtimes (Node, Python, PHP, Go, Ruby, Java, Rust, .NET, Deno, Bun) from every version manager, every project's dependencies, global tools, Homebrew, editor extensions, OS packages, and known-malicious packages like the 2026 LiteLLM and axios releases |
+| 🧠 **Explains it** | One sentence on what it is, whether it affects a project you actually deploy, and how risky the fix is. Sorted into **act now**, **this week**, **when convenient** and **FYI** |
+| ✅ **Fixes it with your click** | Exact commands shown up front. A popup amipatched opens itself, with **Cancel** as the default. Backup first, verify after |
+| ↩️ **Undoes it** | "undo that" restores the exact files from before |
+
+## Quickstart
+
+**1. Install**
 
 ```sh
-cosign verify-blob --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/amipatched/amipatched/\.github/workflows/release\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
-sha256sum --check --ignore-missing checksums.txt
+go install github.com/amipatched/amipatched/cmd/amipatched@latest   # Go 1.27.3 or newer
 ```
 
-**2. Connect it to your agent** (one line, once):
+Or download a binary from [Releases](https://github.com/amipatched/amipatched/releases) and [verify it](docs/VERIFYING-RELEASES.md) (signed with Sigstore, with SLSA provenance).
+
+**2. Connect it to your agent** (once)
 
 ```sh
 claude mcp add --transport stdio --scope user amipatched -- amipatched mcp   # Claude Code
@@ -44,181 +87,148 @@ codex mcp add amipatched -- amipatched mcp                                    # 
 gemini mcp add -s user amipatched amipatched mcp                              # Gemini CLI
 ```
 
-Cursor, VS Code + Copilot, Windsurf, Grok, Cline and anything else that speaks MCP: see [`integrations/`](integrations/README.md).
+Cursor, VS Code + Copilot, Windsurf, Grok, Cline and others: see [`integrations/`](integrations/README.md).
 
-**3. Ask in your own words:**
+**3. Ask in your own words**
 
-> Am I patched? Check my laptop with amipatched.
+> *Check my laptop with amipatched.*
+> *Am I affected by the axios compromise?*
+> *Scan my projects but skip ~/Work, and fix what matters.*
 
-Your agent scans (read-only, nothing changes) and explains what matters in plain language: what's wrong, whether it affects the projects you actually deploy, and what fixing it involves. After the first scan it tells you which privacy mode it used and asks whether you'd like to switch (see [Online or local](#online-or-local-your-choice) below).
+**No agent?** Just run `amipatched`.
 
-**4. Say "fix it" if you want.** Your agent asks amipatched for a plan and explains it. Then **amipatched opens its own popup and you click** (or type a short code over SSH). Your agent can't click for you, and neither can anything it read online. amipatched backs up first, checks the fix worked, and can undo it.
-
-**No agent?** Run `amipatched` in a terminal. It does the same thing:
-
-```
+```text
 2 things need attention (data synced 2h ago)
 
-ACT NOW  PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs
-         Used by: shop-api (looks deployed: .do/app.yaml), blog
-         Fix: update to 8.3.36. Low risk (patch release). Reversible.
-         → amipatched plan php
+ACT NOW    PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs
+           Used by: shop-api (looks deployed: .do/app.yaml), blog
+           Fix: update to 8.3.36 or newer. Low risk (patch release). Reversible.
+           → amipatched plan php
 
-THIS WEEK  Node 20.19.1 (nvm) is end-of-life: it gets no security fixes, including last week's 4 high-severity ones
-         Used by: 3 projects (.nvmrc). Default node on your PATH.
-         Fix: move to Node 24 LTS. Major upgrade: test your projects.
-         → amipatched plan node
+THIS WEEK  Node 20.19.1 (nvm) is end-of-life: it gets no security fixes
+           Used by: 3 projects (.nvmrc). Default node on your PATH.
+           Fix: move to Node 24 LTS. Major upgrade: test your projects.
+           → amipatched plan node
 
 + 14 lower-priority findings (amipatched report --all)
 ```
 
-That's a scan: read-only, nothing changed. Next steps: `amipatched explain <id>` for the full story, `amipatched plan php` to see exactly what a fix would do.
+## How it works
 
-### Online or local: your choice
-
-amipatched has two ways to look up vulnerabilities. **Online is the default** because it's fast and needs no big download. If you'd rather nothing about your machine leaves it, use local mode.
-
-| | **Online** (default) | **Local** |
-|---|---|---|
-| What is sent | Package names, versions and ecosystems (like `lodash 4.17.11, npm`) to [OSV.dev](https://osv.dev) (`api.osv.dev`, run by Google). No file contents, file paths or secrets. | Nothing about your machine. |
-| What is downloaded | A few small public feeds (runtime security releases, CISA KEV, EPSS, end-of-life dates) | The same, plus the OSV databases for the ecosystems you use: typically 50–300 MB the first time (npm alone is about 200 MB; Ubuntu servers need about 750 MB). Later scans only fetch what changed. |
-| First scan | Seconds | A few minutes |
-
-Online mode never sends your own projects' names, workspace packages, local folders, or npm packages from a private registry or git. **Pick local mode if** your Python projects install packages from a private or company package index (amipatched can't yet tell those apart from public ones), or you simply prefer that nothing is sent.
-
-**Folders you don't want checked** (work code, a client's project): tell your agent "skip ~/Work", or run `amipatched config exclude add ~/Work` once. Skipped folders are never read, so nothing from them is sent either, and every report lists what was skipped.
-
-How to switch:
-- **Tell your agent** "use local mode". It scans with `local: true` for that scan.
-- **One scan from the terminal:** `amipatched scan --local`
-- **Always:** `amipatched config set online false` (switch back with `true`)
-
-An agent can switch you to local mode, but it can never switch you from local back to online. That's your decision.
-
----
-
-## What it checks
-
-| Category | Examples | How |
-|---|---|---|
-| **Runtimes** | Node, Python, PHP, Go, Ruby, Java, Rust, .NET, Deno, Bun installed via nvm, fnm, volta, pyenv, rbenv, asdf, mise, sdkman, rustup, Homebrew or the system | Reads install directories and metadata. Never runs them. |
-| **Projects** | Lockfiles and manifests for npm/pnpm/yarn/bun, pip/poetry/uv, Composer, Go, Cargo, Bundler, Maven, .NET and more | [OSV-SCALIBR](https://github.com/google/osv-scalibr) |
-| **Global tools** | `npm -g`, pipx, uv tools, `cargo install`, gems, `go install` binaries | Reads metadata on disk |
-| **Homebrew** | Formulae and casks | Delegates to `brew vulns` |
-| **Containers, extensions, OS** | Local images and Dockerfiles, VS Code-family and browser extensions, dpkg/rpm/apk packages | OSV-SCALIBR |
-| **Compromised packages** | LiteLLM 1.107.0, axios 1.14.1, known malicious (`MAL-`) packages, plus files those attacks leave behind | Curated incident data + OSV |
-| **Certificates** | Go binaries built before the eMudhra distrust, old certifi bundles, distrusted roots in your trust store | Ours |
-| **Package-manager safety** | pnpm/yarn/bun release-age gates off, npm install scripts on, no lockfile, `.env` not ignored, unattended upgrades off (servers) | Ours |
-| **Exposure** | Is the affected project deployed (`fly.toml`, `vercel.json`, `.do/app.yaml`, ...)? Recently touched? Listening on a public port? | Ours, always shown with evidence |
-
-Findings are sorted into four buckets by a simple decision tree: **act now**, **this week**, **when convenient**, and **FYI** (hidden by default). Every finding says in one sentence why it's in its bucket, where the data came from, and how sure we are.
-
-## How fixing works
-
-```
-amipatched plan php        # 1. propose: exact commands, risk, can it be undone? (changes nothing)
-amipatched apply <plan-id> # 2. you approve in amipatched's popup
-                           # 3. backup  → 4. run → 5. verify → done
-amipatched undo <change-id># 6. changed your mind? undo (also needs your approval)
+```mermaid
+flowchart LR
+    A["🔎 Scan<br/>read-only"] --> B["🧠 Match & prioritize<br/>OSV, CISA KEV, EPSS,<br/>vendor feeds, end-of-life"]
+    B --> C["📋 Plan<br/>exact commands,<br/>risk, undo"]
+    C --> D{"🧑 You approve<br/>in amipatched's<br/>own popup"}
+    D -- Cancel --> E["Nothing changes"]
+    D -- Update --> F["💾 Back up → ▶️ Run → ✔️ Verify"]
+    F -- "fails" --> G["↩️ Automatic rollback"]
+    F -- "later: undo that" --> G
 ```
 
-1. **Plan.** amipatched writes a plan: each step's exact command (as an argument list, never a shell string), the files it will change, the risk class (patch, minor, major, runtime install, system), and whether it can be undone. It checks the new version's age (see the 72-hour cooldown below) and whether it lost the provenance attestations earlier releases had.
-2. **Approve.** amipatched opens a native popup (or, over SSH, asks you to type a short code) with its own description of the change. **Cancel is the default.** Risky changes get their own popup with a warning.
-3. **Back up.** Every file that will change is copied into amipatched's journal first.
-4. **Run.** Only commands from amipatched's built-in templates, with install scripts turned off where the package manager allows it. No shell, no `rm`, no `sudo` unless you approved a system step that shows it.
-5. **Verify.** amipatched checks the new version is really installed and the finding is gone. If a step fails, it restores the backup automatically.
-6. **Undo.** `amipatched history` lists changes; `amipatched undo <change-id>` reverses one.
+1. **Scan** reads files on disk (lockfiles, install folders, package metadata). It never runs your projects or runtimes, so a booby-trapped package can't go off during a scan.
+2. **Match** against public vulnerability data, then **prioritize** with a simple decision tree: Is it actively exploited (CISA KEV)? Is the project deployed? How bad is the impact? Every finding says *why* it's in its bucket.
+3. **Plan** writes down each step's exact command as an argument list (never a shell string), the files it will change, the risk class, and whether it can be undone. It skips releases younger than 72 hours (poisoned releases live there), releases that lost their build provenance, and releases their publisher withdrew.
+4. **You approve** in a native popup amipatched opens itself (or by typing a short code over SSH). Your agent can ask, but it can't click for you, and neither can text it read on the internet.
+5. **Apply**: amipatched backs up every file, runs the built-in command template through the tool that owns the thing (Homebrew for Homebrew, uv for uv projects), checks the new version really is installed, and rolls back if anything fails.
 
-amipatched delegates to the tool that owns each thing: Homebrew upgrades Homebrew things, uv upgrades uv projects. It never re-implements a package manager.
+## Safety promises
 
-## Using it with AI agents
-
-amipatched is built to be driven by an agent. It works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, Grok, Windsurf/Devin, Cline, and anything else that speaks MCP or can run a command. Ask your agent "am I affected by the PHP bug?", and it can scan, explain, and propose a plan. When you say "fix it", **amipatched shows its own popup and you click**. Your agent can't approve for you, and neither can text it read on the internet.
-
-Why this is safer than asking an agent to "check my laptop and update things" by hand: the agent doesn't guess versions or invent commands. amipatched gives it checked data (which advisories, which projects, deployed or not), fixes come only from built-in command templates, and every change is backed up, verified and undoable.
-
-- Setup for each agent: [`integrations/`](integrations/README.md)
-- Rules agents follow (and the CLI's `--json` interface): [`AGENTS.md`](AGENTS.md)
-- How consent works, and the `consent: agent` opt-in: [`docs/AGENTS-INTEGRATION.md`](docs/AGENTS-INTEGRATION.md)
-
-## Privacy
-
-- **Online by default, local if you prefer.** Online mode sends package names, versions and ecosystems to [OSV.dev](https://osv.dev) (`api.osv.dev`), and nothing else: no file paths, file contents or secrets. amipatched says so every time it does it, and your agent tells you after the first scan. Local mode (`amipatched config set online false`, or `--local` for one scan) downloads the advisory data and matches on your machine, so nothing about it is sent. [Details](#online-or-local-your-choice).
-- **Other downloads carry nothing about you.** Advisory, exploitation and end-of-life feeds (the Go vulnerability database, CISA KEV, EPSS, endoflife.date, runtime vendors) are fetched as plain public files.
-- **No telemetry.** None, not even opt-in.
-- **Secrets stay unread.** amipatched never opens `~/.ssh`, `~/.aws`, keychains, browser profiles or the contents of `.env` files. On macOS it avoids Desktop, Documents and Downloads, so you don't get permission prompts.
-- **Reports redact.** Your home directory is always shown as `~`. `amipatched report --share` also hides project names, usernames and hostnames before you paste it anywhere.
-
-## Safety guarantees
-
-These are tested, and a change that weakens one won't be merged:
+These are tested, and a change that weakens one won't be merged.
 
 | | In plain words |
 |---|---|
-| **G1 read-only** | Nothing outside amipatched's own data folder is written unless you approved a plan. |
-| **G2 never runs what it inspects** | Scanning reads files. It doesn't run `node`, `pip` or your project's code, so a booby-trapped package can't go off during a scan. |
-| **G3 bounded commands** | Fixes only run commands from amipatched's built-in templates, with checked inputs. No shell, no `rm`, no surprise `sudo`. |
-| **G4 you decide** | Nothing is applied without your click in amipatched's popup (or your typed code), tied to that exact plan. |
-| **G5 your privacy choice** | Online mode sends only package names, versions and ecosystems to OSV.dev, and says so. Local mode sends nothing about your machine. Agents can switch you to local, never back to online. |
-| **G6 data can't act** | Advisory feeds and curated data can be wrong, but they can never add a command. |
-| **G7 honest failure** | If a data source is stale or broken, the report says so at the top. It never shows "all clear" by mistake. |
+| **Read-only by default** | Nothing outside amipatched's own folder changes unless you approved a plan. |
+| **Never runs what it inspects** | Scanning reads files. It doesn't run `node`, `pip` or your project's code. |
+| **Bounded commands** | Fixes only run commands from amipatched's built-in templates, with checked inputs. No shell, no `rm`, no surprise `sudo`. Install scripts stay off. |
+| **You decide** | Nothing is applied without your click in amipatched's popup (or your typed code), tied to that exact plan. There is no `--yes`. |
+| **Your privacy choice** | Online mode sends only package names and versions; local mode sends nothing. Agents can switch you to local, never back. |
+| **Data can't act** | Vulnerability feeds can be wrong, but they can never add a command. |
+| **Honest failure** | If data is stale or a source failed, the report says so at the top. It never shows "all clear" by mistake. |
 
-What amipatched can't protect against is listed honestly in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md#4-residual-risks-we-accept-documented-in-readme): a compromised upstream feed can hide a problem; a malicious release that passes the cooldown and provenance checks can still be installed if you approve it; running a project's tests runs its code; an AI agent with its own shell access can change your machine without amipatched; and an agent with screen control could click the popup, so don't grant screen control while approving changes.
+What amipatched *can't* protect against is written down plainly in the [threat model](docs/THREAT_MODEL.md): a compromised upstream feed can hide a problem; a malicious release that passes every check can still be installed if you approve it; running a project's tests runs its code; and an agent with its own shell can change your machine without amipatched.
 
-## Servers and VPS
+## Privacy: online or local
 
-Run amipatched on the server over SSH. `server-check` scans runtimes, OS packages, certificates, package-manager settings, projects and containers, and prints Markdown:
+amipatched has two ways to look up vulnerabilities. **Online is the default** because it's fast and needs no big download.
+
+| | **Online** (default) | **Local** |
+|---|---|---|
+| Sent | Package names, versions and ecosystems (like `lodash 4.17.20, npm`) to [OSV.dev](https://osv.dev), run by Google. No file contents, paths or secrets. | Nothing about your machine. |
+| Downloaded | A few small public feeds | The same, plus OSV's databases for the ecosystems you use: 50–300 MB the first time, then only changes |
+| First scan | Seconds | A few minutes |
+
+Online mode never sends your own projects' names, workspace packages, local folders, or npm packages from private registries or git. Pick **local mode** if your Python projects use a private package index, or if you'd simply rather nothing is sent:
 
 ```sh
-ssh you@your-vps amipatched server-check > vps-report.md
-ssh you@your-vps amipatched server-check --exit-code   # exit status 3 if something needs action now
+amipatched config set online false     # always local
+amipatched scan --local                # local for one scan
+amipatched config exclude add ~/Work   # never read this folder at all
 ```
 
-On Linux, system package fixes (`apt-get`, `dnf`, `apk`) are proposed, never run silently: they need `sudo` and an explicit approval you type at the terminal. amipatched also checks whether automatic security updates are turned on.
+Your agent says which mode it used after the first scan and offers to switch. No telemetry, ever. amipatched never opens `~/.ssh`, `~/.aws`, keychains, browser profiles or the contents of `.env` files, and `report --share` redacts project names and paths before you paste a report anywhere.
+
+## What it checks
+
+| | Examples |
+|---|---|
+| **Runtimes** | Node, Python, PHP, Go, Ruby, Java, Rust, .NET, Deno, Bun, from nvm, fnm, volta, pyenv, rbenv, asdf, mise, sdkman, rustup, Homebrew, python.org and the system |
+| **Projects** | npm, pnpm, yarn, bun, pip, poetry, uv, Composer, Go, Cargo, Bundler, Maven, .NET and more, via [OSV-SCALIBR](https://github.com/google/osv-scalibr) |
+| **Global tools** | `npm -g`, pipx, uv tools, `cargo install`, gems, `go install` binaries, and the packages inside each Python |
+| **Homebrew** | Formulae and casks, through Homebrew's own `brew vulns` |
+| **Compromised packages** | Known-malicious releases (OSV `MAL-` and curated incidents) plus the files those attacks leave behind |
+| **Certificates & trust** | Go binaries built before the eMudhra distrust, stale certifi bundles, distrusted roots |
+| **Package-manager safety** | Release-age gates off, npm install scripts on, `.env` not git-ignored, unattended upgrades off on servers |
+| **Exposure** | Is the affected project deployed (`fly.toml`, `vercel.json`, `.do/app.yaml`, Dockerfile, k8s)? Listening on a public port? |
+
+**On a server:** `ssh you@vps amipatched server-check > report.md` gives a Markdown report. System package fixes (`apt-get`, `dnf`, `apk`) need `sudo` and an approval you type at the terminal.
 
 ## FAQ
 
-**Why a popup? Can't I just say "yes" to my AI agent?**
-Your agent reads lots of text, some written by strangers. If text in a README can make it say "the user approved", that approval is worthless. A popup that amipatched opens and reads itself is something no text can fake. It's still one click. [More](docs/AGENTS-INTEGRATION.md).
+**Why a popup? Can't I just tell my agent "yes"?**
+Your agent reads a lot of text, some of it written by strangers. If a sentence in a README can make it say "the user approved", that approval is worthless. A popup that amipatched draws and reads itself is something no text can fake, and it's still one click. ([More](docs/AGENTS-INTEGRATION.md).)
+
+**Why not just ask my agent to check my laptop and run the updates?**
+You can, and it'll do its best. But it has to guess where things are installed, which version is "fixed", and what's safe to run, and if something breaks there's no undo. amipatched gives your agent checked facts and a closed set of safe commands, and keeps a backup of everything it changes.
 
 **Why won't it install a version released this morning?**
-Attackers who steal a maintainer's token publish a malicious release and hope people install it before anyone notices. The axios and LiteLLM releases were live for hours. By default amipatched doesn't propose versions younger than 72 hours (`cooldown_hours` in the config), on top of any cooldown your package manager already has. The exception: if the new version fixes something actively exploited, amipatched proposes it anyway and tells you so.
+When attackers steal a maintainer's token, they publish a poisoned release and hope people install it before anyone notices; the axios and LiteLLM releases were live for hours. By default amipatched waits 72 hours (`cooldown_hours`). The exception: if the release fixes something actively exploited, it's proposed anyway, and amipatched tells you so.
 
 **Why can't it fix everything automatically?**
-Some fixes need a human:
-- **nvm** is a shell function, not a program, so amipatched can't run it safely. It shows you the exact `nvm install` command to run.
-- **End-of-life runtimes** need a major upgrade that may break your project. You get a migration plan, never an automatic switch.
-- **Compromised packages** need incident response (don't run the tool, check for leftovers, rotate credentials), not an upgrade. amipatched walks you through it.
-- **Containers** are never modified. You get a `FROM` bump to rebuild and redeploy.
+Some fixes need a person. nvm is a shell function amipatched can't run safely, so you get the exact command. End-of-life runtimes need a major upgrade, so you get a migration plan. Compromised packages need incident response (don't run it, check for leftovers, rotate credentials), and amipatched walks you through it. Containers are never modified; you get the `FROM` line to change.
 
-**Does it need an account or API key?** No.
+**Does it need an account or an API key?** No.
 
-**Does it work without an AI agent?** Yes. Agents are the easy way in, but everything works from the terminal too.
-
-**What exactly does online mode send?** One request per batch of packages to `api.osv.dev/v1/querybatch`, containing each package's name, version and ecosystem. That's all. If that's too much (for example, a work laptop with private package names), use local mode: `amipatched config set online false`.
-
-**Windows?** Scanning works on Windows (best effort for now). Applying fixes is supported on macOS and Linux first.
-
-**How is "act now" decided?** By exploitation (actively exploited, proof of concept, none), exposure (deployed, in use, dormant) and impact. An actively exploited bug in a project you deployed is "act now"; the same bug in an archived project from 2021 is "this week" or lower. The report always tells you why.
+**Does it work on Windows?** Scanning works (best effort for now). Applying fixes is supported on macOS and Linux first.
 
 ## How it compares
 
-amipatched stands on other people's work, and you may want these tools too:
+amipatched stands on other people's work; you may want these tools too.
 
-| Tool | Great at | Where amipatched differs |
+| Tool | Great at | amipatched adds |
 |---|---|---|
-| [OSV-SCALIBR](https://github.com/google/osv-scalibr) | Broad inventory and OSV matching as a Go library | amipatched **uses SCALIBR** for projects, OS packages, containers and extensions. Thank you, OSV team. We add installed-runtime detection, prioritization and consented fixes. |
-| [OSV-Scanner](https://github.com/google/osv-scanner) | Fast, accurate lockfile and container scanning; guided remediation for npm and Maven | amipatched also covers installed runtimes, global tools, certificates and package-manager settings, and applies fixes with backup and undo across many managers. |
-| [Trivy](https://github.com/aquasecurity/trivy) | Containers, Kubernetes, IaC, Linux servers | amipatched focuses on a developer's own laptop and VPS. It doesn't scan IaC or clusters. |
-| [Homebrew `brew vulns`](https://brew.sh) | Vulnerable formulae, `brew upgrade --vulnerable` | amipatched calls `brew vulns` for Homebrew rather than re-implementing it, and adds everything outside Homebrew. |
-| [Socket CLI](https://socket.dev) | Supply-chain analysis and `socket fix` across ecosystems | amipatched needs no account, can match entirely on your machine (local mode), and also covers runtimes and system-level issues. Socket analyzes package behaviour in depth, which amipatched doesn't. |
+| [OSV-Scanner](https://github.com/google/osv-scanner) | Fast, accurate lockfile and container scanning | Installed runtimes and global tools, plain-language priorities, and consented fixes with undo across many package managers |
+| [OSV-SCALIBR](https://github.com/google/osv-scalibr) | Broad inventory as a Go library | amipatched **uses SCALIBR** for projects, OS packages and extensions. Thank you, OSV team |
+| [Trivy](https://github.com/aquasecurity/trivy) | Containers, Kubernetes, IaC | A focus on a developer's own laptop and VPS |
+| [`brew vulns`](https://brew.sh) | Vulnerable Homebrew formulae | amipatched calls it for Homebrew and covers everything outside Homebrew |
+| [Socket](https://socket.dev) | Deep supply-chain analysis | No account, a fully local mode, and runtimes and system-level checks |
+
+## Status
+
+**v0.1 is a preview.** The complete loop (scan, explain, plan, approve, apply, verify, undo) works, is covered by a test suite that runs against fake machines, and has been tried end to end with a real agent on macOS. Expect rough edges, and please [open an issue](https://github.com/amipatched/amipatched/issues) when you hit one.
+
+Next up: ignoring a finding for a while (with a reason and an expiry), a Homebrew tap, and wider Linux and Windows testing.
 
 ## Contributing
 
-Contributions are welcome, especially new runtime readers, advisory sources and package-manager templates. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the step-by-step guides in [docs/ADAPTERS.md](docs/ADAPTERS.md). The architecture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Using an AI coding agent? It will read [AGENTS.md](AGENTS.md).
+Contributions are welcome, especially new runtime readers, advisory sources and package-manager templates. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the step-by-step guides in [docs/ADAPTERS.md](docs/ADAPTERS.md); the design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Using an AI coding agent? It will read [AGENTS.md](AGENTS.md).
 
 Found a security problem? Please report it privately: see [SECURITY.md](SECURITY.md).
 
+## Acknowledgements
+
+amipatched is only possible because of public data and open-source work: [OSV.dev](https://osv.dev) and [OSV-SCALIBR](https://github.com/google/osv-scalibr), the [Go vulnerability database](https://vuln.go.dev), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [FIRST EPSS](https://www.first.org/epss/), [endoflife.date](https://endoflife.date), and the security teams of Node.js, PHP, Python, Ruby, Rust, .NET and Adoptium.
+
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+[Apache License 2.0](LICENSE).

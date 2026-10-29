@@ -498,7 +498,7 @@ func nextForOutcomes(outs []BatchOutcome, terminalCmd string) string {
 	case has["approved"]:
 		return "Tell the user what changed and whether verification passed. If they want to reverse it, call request_undo with the change id."
 	case has["declined"]:
-		return "The user declined. Accept that. Do not retry, and do not make the change another way. Ask whether they want something else."
+		return "The user declined. Accept that. Do not retry, and do not make the change another way. This plan is now closed and can't be applied later; if the user changes their mind, call plan again for a fresh one. Ask whether they want something else."
 	case has["timed_out"]:
 		return "Nobody decided within the time limit. Ask the user whether they saw amipatched's approval window; call request_apply again only if they ask for it."
 	case has["error"]:

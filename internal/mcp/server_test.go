@@ -545,6 +545,14 @@ func TestRequestApplyDecisions(t *testing.T) {
 			if fb.applyOpts.Timeout <= 0 {
 				t.Error("no approval timeout passed")
 			}
+			if !fb.applyOpts.ViaAgent {
+				t.Error("MCP requests must be marked as coming from an agent (popup wording)")
+			}
+			// Seen in the first real test: after a decline the agent told the
+			// user the plan was "still available". A declined plan is closed.
+			if tc.name == "declined" && !strings.Contains(out.Next, "closed") {
+				t.Errorf("next must say the plan is closed: %q", out.Next)
+			}
 			if len(out.Outcomes) != 1 || out.Outcomes[0].Decision != tc.wantDecis {
 				t.Fatalf("outcomes = %+v", out.Outcomes)
 			}

@@ -409,11 +409,11 @@ func cmdHistory(g *globals, stdout, stderr io.Writer) *cobra.Command {
 			}
 			undone := app.UndoneBy(cs)
 			for _, c := range cs {
-				status := string(c.Status)
+				note := ""
 				if by := undone[c.ID]; by != "" {
-					status += " (undone by " + by + ")"
+					note = " (undone by " + by + ")"
 				}
-				fmt.Fprintf(stdout, "%s  %s  %-12s %s\n", c.ID, c.StartedAt.Local().Format("2006-01-02 15:04"), status, c.Summary)
+				fmt.Fprintf(stdout, "%s  %s  %-12s %s%s\n", c.ID, c.StartedAt.Local().Format("2006-01-02 15:04"), c.Status, c.Summary, note)
 			}
 			fmt.Fprintln(stdout, "\nUndo a change: amipatched undo <change-id>")
 			return nil

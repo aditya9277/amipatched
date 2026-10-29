@@ -246,7 +246,9 @@ func fixLine(f *model.Finding) string {
 		}
 		return ""
 	}
-	return strings.TrimSpace(fmt.Sprintf("update to %s. %s %s", clean(f.FixedVersion), riskWords(f), reversibilityHint(f)))
+	// FixedVersion is the first fixed release; the plan picks the exact one
+	// (it skips releases their publisher withdrew), hence "or newer".
+	return strings.TrimSpace(fmt.Sprintf("update to %s or newer. %s %s", clean(f.FixedVersion), riskWords(f), reversibilityHint(f)))
 }
 
 // usedBy summarizes projects for one line: "shop-api (looks deployed: fly.toml), blog".

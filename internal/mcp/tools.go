@@ -542,8 +542,11 @@ func (h *handlers) history(ctx context.Context, _ *mcpsdk.CallToolRequest, in Hi
 		return nil, HistoryOutput{}, safeError(h.o.home, err)
 	}
 	out := HistoryOutput{Changes: []ChangeView{}}
+	undone := app.UndoneBy(cs)
 	for _, c := range cs {
-		out.Changes = append(out.Changes, changeView(c, false))
+		v := changeView(c, false)
+		v.UndoneBy = undone[c.ID]
+		out.Changes = append(out.Changes, v)
 	}
 	out, _, err = sanitized(h.o.home, out)
 	if err != nil {

@@ -9,13 +9,14 @@ ACT NOW          litellm 1.107.0 is malware (published by attackers on 21 Oct 20
 ACT NOW          PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs (used in 2
                  projects)
                  Used by: shop-api (looks deployed: fly.toml), blog. Default php on your PATH.
-                 Fix: update to 8.3.36. Low risk (patch release). Installs side by side, so you can
-                 switch back.
+                 Fix: update to 8.3.36 or newer. Low risk (patch release). Installs side by side, so
+                 you can switch back.
                  → amipatched plan php
 
 THIS WEEK        lodash 4.17.20 has a high-severity remote-code-execution bug (used in 6 projects)
                  Used by: shop-api (looks deployed: fly.toml), chat-app, game-jam, and 3 more
-                 Fix: update to 4.17.21. Low risk (patch release). Lockfile change: can be undone.
+                 Fix: update to 4.17.21 or newer. Low risk (patch release). Lockfile change: can be
+                 undone.
                  → amipatched plan lodash
 
 + 8 more that need attention, + 2 lower-priority (amipatched report --all)

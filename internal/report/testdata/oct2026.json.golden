@@ -101,7 +101,7 @@
       "id": "f_4d2dcc2fb5",
       "kind": "vulnerable",
       "title": "PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs (used in 2 projects)",
-      "explanation": "PHP 8.3.30 (Homebrew) is affected by CVE-2026-109618 and CVE-2026-109619. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. CISA lists 2 of them as actively exploited: attackers are using them right now. It is used by shop-api (looks deployed: fly.toml) and blog. Updating to 8.3.36 fixes it. That's a patch release in the same line, so the risk of breaking something is low. Homebrew's own check (`brew vulns`) covers this install too, as formula php@8.3.",
+      "explanation": "PHP 8.3.30 (Homebrew) is affected by CVE-2026-109618 and CVE-2026-109619. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. CISA lists 2 of them as actively exploited: attackers are using them right now. It is used by shop-api (looks deployed: fly.toml) and blog. Updating to 8.3.36 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. Homebrew's own check (`brew vulns`) covers this install too, as formula php@8.3.",
       "advice": [
         "Run `amipatched plan php` to see the exact update steps; nothing changes until you approve them.",
         "Update PHP to 8.3.36 using Homebrew, which installed it.",
@@ -230,7 +230,7 @@
       "id": "f_a662cdd582",
       "kind": "vulnerable",
       "title": "lodash 4.17.20 has a high-severity remote-code-execution bug (used in 6 projects)",
-      "explanation": "lodash 4.17.20 is affected by CVE-2021-23337. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. It is used by shop-api (looks deployed: fly.toml), chat-app, game-jam and 3 more. Updating to 4.17.21 fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
+      "explanation": "lodash 4.17.20 is affected by CVE-2021-23337. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. It is used by shop-api (looks deployed: fly.toml), chat-app, game-jam and 3 more. Updating to 4.17.21 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
       "advice": [
         "Run `amipatched plan lodash` to see the exact update steps; nothing changes until you approve them.",
         "Update lodash to 4.17.21 in each affected project, so the lockfile pins the fixed version.",
@@ -384,7 +384,7 @@
       "id": "f_90cfc1a70f",
       "kind": "vulnerable",
       "title": "Go 1.27.2 (system install) has a security bug",
-      "explanation": "Go 1.27.2 (system install) is affected by CVE-2026-111943. It is the default go on your PATH. Updating to 1.27.3 fixes it. That's a patch release in the same line, so the risk of breaking something is low. Go 1.26.10 and 1.27.3 added the compromised eMudhra intermediates to crypto/x509's denylist (CVE-2026-111943). Anything built with an older Go toolchain keeps trusting certificates an attacker could have issued. Update Go, then rebuild your Go programs.",
+      "explanation": "Go 1.27.2 (system install) is affected by CVE-2026-111943. It is the default go on your PATH. Updating to 1.27.3 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. Go 1.26.10 and 1.27.3 added the compromised eMudhra intermediates to crypto/x509's denylist (CVE-2026-111943). Anything built with an older Go toolchain keeps trusting certificates an attacker could have issued. Update Go, then rebuild your Go programs.",
       "advice": [
         "Update Go to 1.27.3 the same way you installed it.",
         "Then rebuild the Go programs you built with it, so they include the fixed standard library."
@@ -560,7 +560,7 @@
       "id": "f_6270d672cf",
       "kind": "vulnerable",
       "title": "Python 3.12.3 (pyenv) has a medium-severity security bug",
-      "explanation": "Python 3.12.3 (pyenv) is affected by CVE-2026-130001. It is used by ml-agent. Updating to 3.12.8 fixes it. That's a patch release in the same line, so the risk of breaking something is low. This is based on Bitnami data, which can lag 1–3 weeks behind the vendor, so treat it as \"possibly affected\" until the vendor confirms.",
+      "explanation": "Python 3.12.3 (pyenv) is affected by CVE-2026-130001. It is used by ml-agent. Updating to 3.12.8 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. This is based on Bitnami data, which can lag 1–3 weeks behind the vendor, so treat it as \"possibly affected\" until the vendor confirms.",
       "advice": [
         "Run `amipatched plan python` to see the exact update steps; nothing changes until you approve them.",
         "Update Python to 3.12.8 using pyenv, which installed it.",
@@ -639,7 +639,7 @@
       "id": "f_53afb42c11",
       "kind": "vulnerable",
       "title": "colorz 2.0.0 has a medium-severity security bug",
-      "explanation": "colorz 2.0.0 is affected by GHSA-fake-inj0-0001. It is used by shop-api (looks deployed: fly.toml). Updating to 2.0.1 fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
+      "explanation": "colorz 2.0.0 is affected by GHSA-fake-inj0-0001. It is used by shop-api (looks deployed: fly.toml). Updating to 2.0.1 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
       "advice": [
         "Run `amipatched plan colorz` to see the exact update steps; nothing changes until you approve them.",
         "Update colorz to 2.0.1 in the affected project, so the lockfile pins the fixed version.",
@@ -814,7 +814,7 @@
       "id": "f_be2d8abc54",
       "kind": "trust",
       "title": "uv 0.13.1 (Homebrew): uv's built-in CA list predates the eMudhra distrust",
-      "explanation": "uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMudhra compromise. Updating to 0.13.4 fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
+      "explanation": "uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMudhra compromise. Updating to 0.13.4 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
       "advice": [
         "Update uv to 0.13.4 or newer."
       ],
@@ -919,7 +919,7 @@
       "id": "f_c6441fda3e",
       "kind": "vulnerable",
       "title": "minimist 1.2.5 has a critical security bug",
-      "explanation": "minimist 1.2.5 is affected by CVE-2021-44906. It is only used by old-blog, which hasn't been touched in months. Updating to 1.2.6 fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
+      "explanation": "minimist 1.2.5 is affected by CVE-2021-44906. It is only used by old-blog, which hasn't been touched in months. Updating to 1.2.6 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.",
       "advice": [
         "Run `amipatched plan minimist` to see the exact update steps; nothing changes until you approve them.",
         "Update minimist to 1.2.6 in the affected project, so the lockfile pins the fixed version."

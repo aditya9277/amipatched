@@ -11,23 +11,24 @@ ACT NOW          litellm 1.107.0 is malware (published by attackers on 21 Oct 20
 ACT NOW          PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs (used in 2
                  projects)
                  Used by: shop-api (looks deployed: fly.toml), blog. Default php on your PATH.
-                 Fix: update to 8.3.36. Low risk (patch release). Installs side by side, so you can
-                 switch back.
+                 Fix: update to 8.3.36 or newer. Low risk (patch release). Installs side by side, so
+                 you can switch back.
                  → amipatched plan php
 
 ── This week (1) ──
 
 THIS WEEK        lodash 4.17.20 has a high-severity remote-code-execution bug (used in 6 projects)
                  Used by: shop-api (looks deployed: fly.toml), chat-app, game-jam, and 3 more
-                 Fix: update to 4.17.21. Low risk (patch release). Lockfile change: can be undone.
+                 Fix: update to 4.17.21 or newer. Low risk (patch release). Lockfile change: can be
+                 undone.
                  → amipatched plan lodash
 
 ── When convenient (8) ──
 
 WHEN CONVENIENT  Go 1.27.2 (system install) has a security bug
                  Used by: Default go on your PATH.
-                 Fix: update to 1.27.3. Low risk (patch release). Installs side by side, so you can
-                 switch back.
+                 Fix: update to 1.27.3 or newer. Low risk (patch release). Installs side by side, so
+                 you can switch back.
                  → amipatched explain f_90cfc1a70f
 
 WHEN CONVENIENT  Node.js 20.19.1 (nvm) is end-of-life: it gets no security fixes, including 1 known
@@ -38,17 +39,18 @@ WHEN CONVENIENT  Node.js 20.19.1 (nvm) is end-of-life: it gets no security fixes
 
 WHEN CONVENIENT  Python 3.12.3 (pyenv) has a medium-severity security bug
                  Used by: ml-agent
-                 Fix: update to 3.12.8. Low risk (patch release). Installs side by side, so you can
-                 switch back.
+                 Fix: update to 3.12.8 or newer. Low risk (patch release). Installs side by side, so
+                 you can switch back.
                  → amipatched plan python
 
 WHEN CONVENIENT  colorz 2.0.0 has a medium-severity security bug
                  Used by: shop-api (looks deployed: fly.toml)
-                 Fix: update to 2.0.1. Low risk (patch release). Lockfile change: can be undone.
+                 Fix: update to 2.0.1 or newer. Low risk (patch release). Lockfile change: can be
+                 undone.
                  → amipatched plan colorz
 
 WHEN CONVENIENT  gotask was built with Go 1.26.4, which has a security bug
-                 Fix: update to 1.26.10. Rebuild with a newer Go; low risk.
+                 Fix: update to 1.26.10 or newer. Rebuild with a newer Go; low risk.
                  → amipatched explain f_e97220b74d
 
 WHEN CONVENIENT  pnpm installs brand-new releases immediately
@@ -57,8 +59,8 @@ WHEN CONVENIENT  pnpm installs brand-new releases immediately
                  → amipatched explain f_7ddfeafcc7
 
 WHEN CONVENIENT  uv 0.13.1 (Homebrew): uv's built-in CA list predates the eMudhra distrust
-                 Fix: update to 0.13.4. Low risk (patch release). Homebrew upgrades may not be
-                 reversible.
+                 Fix: update to 0.13.4 or newer. Low risk (patch release). Homebrew upgrades may not
+                 be reversible.
                  → amipatched explain f_be2d8abc54
 
 WHEN CONVENIENT  A Ruby security release was announced
@@ -69,7 +71,8 @@ WHEN CONVENIENT  A Ruby security release was announced
 
 FYI              minimist 1.2.5 has a critical security bug
                  Used by: old-blog
-                 Fix: update to 1.2.6. Low risk (patch release). Lockfile change: can be undone.
+                 Fix: update to 1.2.6 or newer. Low risk (patch release). Lockfile change: can be
+                 undone.
                  → amipatched plan minimist
 
 FYI              npm 11 runs dependency install scripts

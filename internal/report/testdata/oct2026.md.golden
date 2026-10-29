@@ -48,7 +48,7 @@ LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR. Drops c
 
 _Act now: CISA lists CVE-2026-109618 as actively exploited and shop-api looks deployed (fly.toml)._
 
-PHP 8.3.30 (Homebrew) is affected by CVE-2026-109618 and CVE-2026-109619. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. CISA lists 2 of them as actively exploited: attackers are using them right now. It is used by shop-api (looks deployed: fly.toml) and blog. Updating to 8.3.36 fixes it. That's a patch release in the same line, so the risk of breaking something is low. Homebrew's own check (`brew vulns`) covers this install too, as formula php@8.3.
+PHP 8.3.30 (Homebrew) is affected by CVE-2026-109618 and CVE-2026-109619. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. CISA lists 2 of them as actively exploited: attackers are using them right now. It is used by shop-api (looks deployed: fly.toml) and blog. Updating to 8.3.36 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. Homebrew's own check (`brew vulns`) covers this install too, as formula php@8.3.
 
 - **Affected:** php 8.3.30 (brew), `/opt/homebrew/Cellar/php@8.3/8.3.30`
 - **Also found:** 1 more copy of the same version
@@ -85,7 +85,7 @@ PHP 8.3.30 (Homebrew) is affected by CVE-2026-109618 and CVE-2026-109619. Remote
 
 _This week: high-impact bug and shop-api looks deployed (fly.toml)._
 
-lodash 4.17.20 is affected by CVE-2021-23337. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. It is used by shop-api (looks deployed: fly.toml), chat-app, game-jam and 3 more. Updating to 4.17.21 fixes it. That's a patch release in the same line, so the risk of breaking something is low.
+lodash 4.17.20 is affected by CVE-2021-23337. Remote code execution (RCE) means an attacker who can reach it could run their own commands on the machine. It is used by shop-api (looks deployed: fly.toml), chat-app, game-jam and 3 more. Updating to 4.17.21 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.
 
 - **Affected:** lodash 4.17.20, `~/code/todo-app/package-lock.json`
 - **Also found:** 5 more copies of the same version
@@ -124,7 +124,7 @@ lodash 4.17.20 is affected by CVE-2021-23337. Remote code execution (RCE) means 
 
 _When convenient: it's the default go on your PATH, but it's not known to be exploited._
 
-Go 1.27.2 (system install) is affected by CVE-2026-111943. It is the default go on your PATH. Updating to 1.27.3 fixes it. That's a patch release in the same line, so the risk of breaking something is low. Go 1.26.10 and 1.27.3 added the compromised eMudhra intermediates to crypto/x509's denylist (CVE-2026-111943). Anything built with an older Go toolchain keeps trusting certificates an attacker could have issued. Update Go, then rebuild your Go programs.
+Go 1.27.2 (system install) is affected by CVE-2026-111943. It is the default go on your PATH. Updating to 1.27.3 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. Go 1.26.10 and 1.27.3 added the compromised eMudhra intermediates to crypto/x509's denylist (CVE-2026-111943). Anything built with an older Go toolchain keeps trusting certificates an attacker could have issued. Update Go, then rebuild your Go programs.
 
 - **Affected:** go 1.27.2 (system), `/usr/local/go`
 - **Fix:** `1.27.3` Low risk (patch release). Installs side by side, so you can switch back.
@@ -183,7 +183,7 @@ End-of-life (EOL) means the Node.js 20 line stopped getting security fixes on 30
 
 _When convenient: it's used by ml-agent, which you've worked on recently, but it's not known to be exploited._
 
-Python 3.12.3 (pyenv) is affected by CVE-2026-130001. It is used by ml-agent. Updating to 3.12.8 fixes it. That's a patch release in the same line, so the risk of breaking something is low. This is based on Bitnami data, which can lag 1–3 weeks behind the vendor, so treat it as "possibly affected" until the vendor confirms.
+Python 3.12.3 (pyenv) is affected by CVE-2026-130001. It is used by ml-agent. Updating to 3.12.8 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low. This is based on Bitnami data, which can lag 1–3 weeks behind the vendor, so treat it as "possibly affected" until the vendor confirms.
 
 - **Affected:** python 3.12.3 (pyenv), `~/.pyenv/versions/3.12.3`
 - **Projects:** ml-agent (`~/code/ml-agent`)
@@ -214,7 +214,7 @@ Python 3.12.3 (pyenv) is affected by CVE-2026-130001. It is used by ml-agent. Up
 
 _When convenient: shop-api looks deployed (fly.toml), but it's not known to be exploited._
 
-colorz 2.0.0 is affected by GHSA-fake-inj0-0001. It is used by shop-api (looks deployed: fly.toml). Updating to 2.0.1 fixes it. That's a patch release in the same line, so the risk of breaking something is low.
+colorz 2.0.0 is affected by GHSA-fake-inj0-0001. It is used by shop-api (looks deployed: fly.toml). Updating to 2.0.1 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.
 
 - **Affected:** colorz 2.0.0, `~/code/shop-api/package-lock.json`
 - **Projects:** shop-api (`~/code/shop-api`, looks deployed: fly.toml)
@@ -290,7 +290,7 @@ pnpm's minimumReleaseAge is 0, so a release published by attackers minutes ago c
 
 _When convenient: it's installed with Homebrew, but it's not known to be exploited._
 
-uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMudhra compromise. Updating to 0.13.4 fixes it. That's a patch release in the same line, so the risk of breaking something is low.
+uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMudhra compromise. Updating to 0.13.4 or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.
 
 - **Affected:** uv 0.13.1, `/opt/homebrew/Cellar/uv/0.13.1`
 - **Fix:** `0.13.4` Low risk (patch release). Homebrew upgrades may not be reversible.

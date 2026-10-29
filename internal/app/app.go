@@ -620,6 +620,19 @@ func (a *App) History(ctx context.Context, n int) ([]model.Change, error) {
 	return a.Store.Changes(ctx, n)
 }
 
+// UndoneBy maps a change ID to the change that undid it, within cs. An undo
+// is always newer than what it undoes, so a newest-first list that holds the
+// original holds its undo too.
+func UndoneBy(cs []model.Change) map[string]string {
+	out := map[string]string{}
+	for _, c := range cs {
+		if c.UndoOf != "" && c.Status == model.ChangeUndone {
+			out[c.UndoOf] = c.ID
+		}
+	}
+	return out
+}
+
 // Sync updates advisory data for the ecosystems in the latest inventory.
 // In online mode the OSV dumps are skipped (packages are checked live at
 // scan time) unless asked for with --source osv or osv:<ecosystem>.

@@ -417,11 +417,11 @@ func (w textWriter) fixSentence() string {
 	current := f.Item.Version
 	switch version.Bump(current, f.FixedVersion) {
 	case "patch":
-		return fmt.Sprintf("Updating to %s fixes it. That's a patch release in the same line, so the risk of breaking something is low.", f.FixedVersion)
+		return fmt.Sprintf("Updating to %s or newer fixes it. That's a patch release in the same line, so the risk of breaking something is low.", f.FixedVersion)
 	case "minor":
-		return fmt.Sprintf("Updating to %s fixes it. That's a minor release: usually compatible, but run your tests.", f.FixedVersion)
+		return fmt.Sprintf("Updating to %s or newer fixes it. That's a minor release: usually compatible, but run your tests.", f.FixedVersion)
 	}
-	return fmt.Sprintf("Updating to %s fixes it, but that's a major version change, so expect breaking changes and test carefully.", f.FixedVersion)
+	return fmt.Sprintf("Updating to %s or newer fixes it, but that's a major version change, so expect breaking changes and test carefully.", f.FixedVersion)
 }
 
 // --- small helpers ---

@@ -85,3 +85,15 @@ func TestFreshnessForMode(t *testing.T) {
 		t.Error("input slice was modified")
 	}
 }
+
+func TestUndoneByMarksTheOriginalChange(t *testing.T) {
+	cs := []model.Change{
+		{ID: "ch_undo", UndoOf: "ch_orig", Status: model.ChangeUndone},
+		{ID: "ch_orig", Status: model.ChangeApplied},
+		{ID: "ch_failed_undo", UndoOf: "ch_other", Status: model.ChangeFailed},
+	}
+	got := UndoneBy(cs)
+	if got["ch_orig"] != "ch_undo" || got["ch_other"] != "" || len(got) != 1 {
+		t.Fatalf("got %v", got)
+	}
+}

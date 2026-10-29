@@ -34,7 +34,7 @@ func defaultRoots(home string) []string {
 			continue // missing, or ~/projects vs ~/Projects on a case-insensitive disk
 		}
 		infos = append(infos, st)
-		roots = append(roots, p)
+		roots = append(roots, onDiskName(home, p))
 	}
 	for _, dir := range childDirs(home, home) {
 		if st, err := os.Stat(dir); err != nil || sameAsAny(st, infos) {
@@ -82,6 +82,28 @@ func childDirs(home, dir string) []string {
 		}
 	}
 	return out
+}
+
+// onDiskName returns p with its last element spelled as on disk. On a disk
+// that ignores case, "work" finds the folder "Work"; reports and exclusions
+// must then see "Work", the name the user knows.
+func onDiskName(home, p string) string {
+	dir, base := filepath.Split(p)
+	names, err := fsafe.ReadDirNames(home, filepath.Clean(dir))
+	if err != nil {
+		return p
+	}
+	for _, n := range names {
+		if n == base {
+			return p
+		}
+	}
+	for _, n := range names {
+		if strings.EqualFold(n, base) {
+			return filepath.Join(dir, n)
+		}
+	}
+	return p
 }
 
 // looksLikeProject reports whether dir has a .git entry or a manifest.

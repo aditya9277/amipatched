@@ -340,3 +340,16 @@ func TestDefaultRoots(t *testing.T) {
 		t.Errorf("roots = %v, want %v", rel, want)
 	}
 }
+
+// On a case-insensitive disk "work" also finds the folder "Work": the root
+// must carry the on-disk name, so reports and exclusions see ~/Work.
+func TestDefaultRootsUseOnDiskName(t *testing.T) {
+	home := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(home, "Work"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	roots := DefaultRoots(home)
+	if len(roots) != 1 || roots[0] != filepath.Join(home, "Work") {
+		t.Fatalf("roots = %v, want only %s", roots, filepath.Join(home, "Work"))
+	}
+}

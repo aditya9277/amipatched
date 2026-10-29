@@ -306,6 +306,38 @@ func TestDiscoverExclude(t *testing.T) {
 	}
 }
 
+// An exclusion holds however the folder is named: through a symlink, the
+// excluded root itself, or (on macOS/Windows) a different letter case. The
+// first real scan walked ~/work although ~/Work was excluded.
+func TestDiscoverExcludeAliases(t *testing.T) {
+	home, root := fixtureTree(t)
+	link := filepath.Join(home, "svc-link")
+	if err := os.Symlink(filepath.Join(root, "go-svc"), link); err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]Options{
+		"symlinked root":    {Roots: []string{root, link}, Exclude: []string{filepath.Join(root, "go-svc")}},
+		"excluded via link": {Roots: []string{root}, Exclude: []string{link}},
+		"root itself":       {Roots: []string{filepath.Join(root, "go-svc")}, Exclude: []string{filepath.Join(root, "go-svc")}},
+	}
+	for name, opts := range cases {
+		if projectByName(Discover(context.Background(), testEnv(home), opts), "go-svc") != nil {
+			t.Errorf("%s: excluded directory was walked", name)
+		}
+	}
+}
+
+func TestExcluderFoldsCaseOnCaseInsensitiveSystems(t *testing.T) {
+	ex := newExcluder([]string{"/Users/al/Work"})
+	ex.fold = true
+	if !ex.excluded("/Users/al/work/Dev/backend", nil) || !ex.excluded("/Users/al/WORK", nil) {
+		t.Error("case-insensitive match missed")
+	}
+	if ex.excluded("/Users/al/Workshop", nil) {
+		t.Error("prefix match must stop at a path boundary")
+	}
+}
+
 func TestWorkspaceMembersAttach(t *testing.T) {
 	home := t.TempDir()
 	root := filepath.Join(home, "code")

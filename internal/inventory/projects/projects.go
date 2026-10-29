@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -52,11 +53,15 @@ const (
 func Discover(ctx context.Context, env invenv.Env, opts Options) Result {
 	var res Result
 	w := newWalkResult()
+	ex := newExcluder(opts.Exclude)
 	for _, root := range opts.Roots {
 		if err := ctx.Err(); err != nil {
 			break
 		}
-		w.walk(env, root, opts.Exclude)
+		if ex.excluded(root, nil) {
+			continue
+		}
+		w.walk(env, root, ex)
 	}
 	res.Warnings = append(res.Warnings, w.warnings...)
 	cands := w.candidates()
@@ -88,11 +93,11 @@ func newWalkResult() *walkResult {
 
 // walk visits one root with fsafe.Walk (os.Root confinement, denylist, no
 // symlink following, size and depth caps).
-func (w *walkResult) walk(env invenv.Env, root string, exclude []string) {
+func (w *walkResult) walk(env invenv.Env, root string, ex *excluder) {
 	err := fsafe.Walk(env.Home, root, fsafe.DefaultLimits, func(e fsafe.Entry) error {
 		name := e.Info.Name()
 		if e.Info.IsDir() {
-			return w.visitDir(e, exclude)
+			return w.visitDir(e, ex)
 		}
 		if !e.Info.Mode().IsRegular() {
 			return nil // symlinks are reported by fsafe but never followed
@@ -116,8 +121,8 @@ func (w *walkResult) walk(env invenv.Env, root string, exclude []string) {
 	}
 }
 
-func (w *walkResult) visitDir(e fsafe.Entry, exclude []string) error {
-	if isExcluded(e.Path, exclude) {
+func (w *walkResult) visitDir(e fsafe.Entry, ex *excluder) error {
+	if ex.excluded(e.Path, e.Info) {
 		return fs.SkipDir
 	}
 	if fsafe.Exists(filepath.Join(e.Path, "pyvenv.cfg")) {
@@ -141,10 +146,55 @@ func isExtra(path, name string) bool {
 	return strings.HasSuffix(name, ".conf") && filepath.Base(filepath.Dir(path)) == "nginx"
 }
 
-func isExcluded(path string, exclude []string) bool {
-	for _, ex := range exclude {
-		ex = filepath.Clean(ex)
-		if path == ex || strings.HasPrefix(path, ex+string(filepath.Separator)) {
+// excluder decides which directories the user asked us to skip. An
+// exclusion must hold however the path is spelled: macOS and Windows disks
+// ignore case (~/work is ~/Work), and a symlink can name the same folder
+// twice. So paths are compared case-insensitively there, and every visited
+// directory is also compared with the excluded ones by identity (SameFile).
+// Erring towards skipping is the safe side: an exclusion is a privacy choice.
+type excluder struct {
+	paths []string
+	infos []os.FileInfo
+	fold  bool
+}
+
+func newExcluder(exclude []string) *excluder {
+	ex := &excluder{fold: runtime.GOOS == "darwin" || runtime.GOOS == "windows"}
+	for _, p := range exclude {
+		p = filepath.Clean(p)
+		ex.paths = append(ex.paths, p)
+		if st, err := os.Stat(p); err == nil && st.IsDir() {
+			ex.infos = append(ex.infos, st)
+		}
+	}
+	return ex
+}
+
+// excluded reports whether dir is, or is inside, an excluded directory.
+// info is dir's own FileInfo when the caller has it.
+func (ex *excluder) excluded(dir string, info os.FileInfo) bool {
+	if len(ex.paths) == 0 {
+		return false
+	}
+	dir = filepath.Clean(dir)
+	for _, p := range ex.paths {
+		d := dir
+		if ex.fold {
+			d, p = strings.ToLower(d), strings.ToLower(p)
+		}
+		if d == p || strings.HasPrefix(d, p+string(filepath.Separator)) {
+			return true
+		}
+	}
+	if info == nil {
+		st, err := os.Stat(dir)
+		if err != nil {
+			return false
+		}
+		info = st
+	}
+	for _, ei := range ex.infos {
+		if os.SameFile(info, ei) {
 			return true
 		}
 	}

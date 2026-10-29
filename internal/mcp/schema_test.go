@@ -206,7 +206,7 @@ func TestSchemasValidateSamples(t *testing.T) {
 			Freshness: []model.SourceStatus{{Name: "osv", LastSuccess: now, LastAttempt: now, LastError: "x", MaxAge: 48 * time.Hour, Stale: false, Records: 10}},
 			Warnings:  []string{"w"},
 			Diff:      &model.ReportDiff{PreviousAt: now, New: []string{"f_1"}, Resolved: []string{"f_2"}, ResolvedTitles: map[string]string{"f_2": "old"}},
-			Consent:   "human", Stats: model.ReportStats{Items: 1, Projects: 1, Runtimes: 1},
+			Consent:   "human", MatchMode: model.MatchOnline, Stats: model.ReportStats{Items: 1, Projects: 1, Runtimes: 1},
 		},
 		"inventory.v1.schema.json": model.Inventory{
 			Schema: model.InventorySchema, ID: "inv_1", ScannedAt: now, Duration: 3 * time.Second, Host: host,

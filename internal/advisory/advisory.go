@@ -1,8 +1,10 @@
 // Package advisory syncs vulnerability, exploitation and end-of-life data from
-// primary sources into the local store, and optionally queries OSV online.
+// primary sources into the local store, and checks packages with OSV online.
 //
 // Rule D-1: data can be wrong, but never act. Nothing here produces commands.
-// Rule D-3: local-first. Online queries happen only when explicitly enabled.
+// Rule D-3: the user picks the privacy mode. Online (default) sends package
+// names and versions to api.osv.dev; local mode downloads the OSV dumps and
+// sends nothing about the machine. Sync itself never sends inventory data.
 // Rule D-4: archives are hostile input (size/entry caps, no path traversal).
 // Rule D-5: staleness is visible; every source records its freshness.
 package advisory
@@ -54,10 +56,22 @@ func EcosystemsFor(inv *model.Inventory) []string {
 	return ecosystemsFor(inv)
 }
 
-// QueryOnline asks api.osv.dev about the given package items (online mode only).
-// The returned advisories are not stored.
-func QueryOnline(ctx context.Context, fc *fetch.Client, items []model.Item) ([]model.Advisory, error) {
-	return queryOnline(ctx, fc, items)
+// QueryOnline asks api.osv.dev about the given package items (online mode).
+// Records are cached, and the freshness entry OnlineSource is updated. If the
+// query fails, the result holds the last successful one (Cached) and the
+// error says why.
+func QueryOnline(ctx context.Context, st *store.Store, fc *fetch.Client, items []model.Item, now time.Time) (*OnlineResult, error) {
+	return queryOnline(ctx, st, fc, items, now)
+}
+
+// OnlineQueryCount is how many unique package versions QueryOnline would send
+// for items (for the notice shown before sending).
+func OnlineQueryCount(items []model.Item) int { return len(onlineQueries(items)) }
+
+// LastOnline returns the last successful online result from the cache,
+// without using the network.
+func LastOnline(ctx context.Context, st *store.Store) ([]model.Advisory, error) {
+	return lastOnline(ctx, st)
 }
 
 // SourceNames lists every source this package can sync.

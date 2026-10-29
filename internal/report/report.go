@@ -29,6 +29,7 @@ type BuildInput struct {
 	Freshness   []model.SourceStatus
 	Previous    *model.Report // for the diff; may be nil
 	ConsentMode string
+	MatchMode   string // model.MatchOnline, MatchLocal or MatchOffline
 	Now         time.Time
 }
 

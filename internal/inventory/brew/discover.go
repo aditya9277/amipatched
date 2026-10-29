@@ -15,7 +15,7 @@ import (
 
 // Ecosystem is the ecosystem name used for Homebrew items. Homebrew is not an
 // OSV ecosystem; matching is delegated to `brew vulns`.
-const Ecosystem = "Homebrew"
+const Ecosystem = model.HomebrewEcosystem
 
 // Manager is the manager name recorded on Homebrew items.
 const Manager = "brew"

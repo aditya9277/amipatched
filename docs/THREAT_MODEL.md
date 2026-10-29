@@ -89,7 +89,8 @@ The March 2026 Trivy compromise came from a leaked privileged token whose rotati
 
 ### Privacy (A3)
 
-- Default matching is local (**G5**). `--online` sends package names and versions to `api.osv.dev` and says so each time.
+- Default matching is online (**G5**, decision D4): package names, versions and ecosystems go to `api.osv.dev`, nothing else, and every run says so (stderr, the report's `match_mode`, the agent's `privacy_note`). Residual risk: private or internal package names (including workspace packages named after a project) are disclosed to OSV.dev; README tells such users to pick local mode.
+- Local mode (`online: false`, `--local`) sends nothing about the machine. The MCP `scan` tool can request local mode but has no input that enables online, so an injected instruction can't widen what is sent.
 - No telemetry in v1, opt-in or otherwise.
 - Store and reports are 0600. `--share` redacts paths, usernames, hostnames and project names.
 - Feed requests carry a generic User-Agent with no machine identifiers.

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -143,7 +144,7 @@ type ScanOptions struct {
 	Roots    []string
 	Exclude  []string
 	Probe    bool
-	Online   bool // per-run override of config Online
+	Local    bool // local mode for this run, whatever the config says
 	SkipSync bool
 }
 
@@ -153,6 +154,48 @@ type Result struct {
 	Findings  []model.Finding
 	Report    *model.Report
 	Sync      *advisory.SyncReport
+	MatchMode string // model.MatchOnline, MatchLocal or MatchOffline
+}
+
+// MatchMode is how this run looks up package advisories. Online is the
+// default; the user's `online: false` or a per-run local request wins over
+// it, and --offline wins over everything.
+func (a *App) MatchMode(local bool) string {
+	switch {
+	case a.Fetch.Offline:
+		return model.MatchOffline
+	case local || !a.Cfg.Online:
+		return model.MatchLocal
+	}
+	return model.MatchOnline
+}
+
+// onlineData reports whether a run in this mode uses online results: online
+// mode, or offline with online configured (it reuses the last online result).
+func (a *App) onlineData(mode string) bool {
+	return mode == model.MatchOnline || (mode == model.MatchOffline && a.Cfg.Online)
+}
+
+// dumpsSynced reports whether any OSV dump was downloaded before.
+func (a *App) dumpsSynced(ctx context.Context) bool {
+	srcs, err := a.Store.Sources(ctx, a.Now())
+	if err != nil {
+		return true // only decides whether to print a note
+	}
+	for _, s := range srcs {
+		if strings.HasPrefix(s.Name, "osv:") && !s.LastSuccess.IsZero() {
+			return true
+		}
+	}
+	return false
+}
+
+// dumpEcosystems are the OSV dumps to sync: only local mode needs them.
+func dumpEcosystems(mode string, inv *model.Inventory) []string {
+	if mode != model.MatchLocal || inv == nil {
+		return nil
+	}
+	return advisory.EcosystemsFor(inv)
 }
 
 func (a *App) invOptions(o ScanOptions) inventory.Options {
@@ -176,16 +219,19 @@ func (a *App) Run(ctx context.Context, o ScanOptions) (*Result, error) {
 	if err := a.Store.PutInventory(ctx, inv); err != nil {
 		return nil, err
 	}
-	res := &Result{Inventory: inv}
+	res := &Result{Inventory: inv, MatchMode: a.MatchMode(o.Local)}
 	if !o.SkipSync && !a.Fetch.Offline {
+		if res.MatchMode == model.MatchLocal && !a.dumpsSynced(ctx) {
+			fmt.Fprintln(a.Stderr, "Local mode: downloading advisory data once (typically 50–300 MB) so nothing about your machine is sent. Later scans only fetch what changed.")
+		}
 		a.Logf("updating advisory data…")
-		rep, err := advisory.Sync(ctx, a.Store, a.Fetch, advisory.SyncOptions{Ecosystems: advisory.EcosystemsFor(inv), Logf: a.Logf, Now: a.Now})
+		rep, err := advisory.Sync(ctx, a.Store, a.Fetch, advisory.SyncOptions{Ecosystems: dumpEcosystems(res.MatchMode, inv), Logf: a.Logf, Now: a.Now})
 		if err != nil {
 			inv.Warnings = append(inv.Warnings, "advisory sync failed: "+err.Error())
 		}
 		res.Sync = rep
 	}
-	if err := a.matchAndReport(ctx, res, o.Online || a.Cfg.Online); err != nil {
+	if err := a.matchAndReport(ctx, res, true); err != nil {
 		return nil, err
 	}
 	return res, nil
@@ -198,29 +244,70 @@ func (a *App) Rematch(ctx context.Context) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := &Result{Inventory: inv}
-	return res, a.matchAndReport(ctx, res, a.Cfg.Online)
+	res := &Result{Inventory: inv, MatchMode: a.MatchMode(false)}
+	// The watcher calls this every hour: ask OSV again only as often as it
+	// syncs, and reuse the last answer in between.
+	st, err := a.Store.GetSource(ctx, advisory.OnlineSource)
+	if err != nil {
+		return nil, err
+	}
+	refresh := a.Now().Sub(st.LastAttempt) >= a.Cfg.Watch.SyncEvery
+	return res, a.matchAndReport(ctx, res, refresh)
 }
 
-func (a *App) matchAndReport(ctx context.Context, res *Result, online bool) error {
+// onlineAdvisories runs the online check (or reuses the last result when
+// refresh is false or there is no network).
+func (a *App) onlineAdvisories(ctx context.Context, res *Result, refresh bool) ([]model.Advisory, error) {
+	if !refresh || a.Fetch.Offline {
+		return advisory.LastOnline(ctx, a.Store)
+	}
+	items := res.Inventory.Items
+	if n := advisory.OnlineQueryCount(items); n > 0 {
+		fmt.Fprintf(a.Stderr, "Online mode: checking %d package names and versions with OSV.dev (api.osv.dev). Nothing else is sent. Use --local to keep them on this machine.\n", n)
+	}
+	out, err := advisory.QueryOnline(ctx, a.Store, a.Fetch, items, a.Now())
+	if err != nil {
+		msg := "online check with OSV.dev failed: " + err.Error()
+		if out.Cached {
+			msg += " (showing what the last successful check found)"
+		}
+		res.Inventory.Warnings = append(res.Inventory.Warnings, msg)
+	}
+	return out.Advisories, nil
+}
+
+// freshnessFor keeps the freshness entries for the data a run uses, so
+// leftover data from the other mode doesn't raise warnings:
+//   - online: fresh online results, not the OSV dumps (which matching skips
+//     via match.Input.SkipDumps, so hiding them hides nothing in use);
+//   - local: the dumps, not the online cache;
+//   - offline: everything stored that is matched, so its age is shown.
+func (a *App) freshnessFor(mode string, all []model.SourceStatus) []model.SourceStatus {
+	hideDumps := mode == model.MatchOnline
+	hideOnline := !a.onlineData(mode)
+	out := all[:0:0]
+	for _, s := range all {
+		if (hideDumps && strings.HasPrefix(s.Name, "osv:")) || (hideOnline && s.Name == advisory.OnlineSource) {
+			continue
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+func (a *App) matchAndReport(ctx context.Context, res *Result, refreshOnline bool) error {
 	inv := res.Inventory
 	var extra []model.Advisory
-	if online && !a.Fetch.Offline {
-		var pkgs []model.Item
-		for _, it := range inv.Items {
-			if it.Ecosystem != "" && it.Ecosystem != model.RuntimeEcosystem {
-				pkgs = append(pkgs, it)
-			}
-		}
-		fmt.Fprintf(a.Stderr, "online mode: sending %d package names and versions to api.osv.dev\n", len(pkgs))
-		adv, err := advisory.QueryOnline(ctx, a.Fetch, pkgs)
+	online := a.onlineData(res.MatchMode)
+	if online {
+		adv, err := a.onlineAdvisories(ctx, res, refreshOnline && res.MatchMode == model.MatchOnline)
 		if err != nil {
-			inv.Warnings = append(inv.Warnings, "online OSV query failed: "+err.Error())
+			return err
 		}
 		extra = adv
 	}
 	now := a.Now()
-	findings, err := match.Run(ctx, match.Input{Inv: inv, Store: a.Store, Curated: a.Curated, Extra: extra, Now: now, DormantDays: a.Cfg.DormantDays})
+	findings, err := match.Run(ctx, match.Input{Inv: inv, Store: a.Store, Curated: a.Curated, Extra: extra, SkipDumps: res.MatchMode == model.MatchOnline, Now: now, DormantDays: a.Cfg.DormantDays})
 	if err != nil {
 		return fmt.Errorf("match: %w", err)
 	}
@@ -235,6 +322,7 @@ func (a *App) matchAndReport(ctx context.Context, res *Result, online bool) erro
 	if err != nil {
 		return err
 	}
+	fresh = a.freshnessFor(res.MatchMode, fresh)
 	prev, err := a.Store.LatestReport(ctx, 0)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return err
@@ -243,7 +331,7 @@ func (a *App) matchAndReport(ctx context.Context, res *Result, online bool) erro
 		inv.Warnings = append(inv.Warnings, fmt.Sprintf("%d stored advisories couldn't be read and were skipped; run `amipatched sync --refresh` to repair the data", n))
 	}
 	mode, warn := a.ConsentMode(ctx)
-	rep := report.Build(report.BuildInput{Inv: inv, Findings: findings, Freshness: fresh, Previous: prev, ConsentMode: mode, Now: now})
+	rep := report.Build(report.BuildInput{Inv: inv, Findings: findings, Freshness: fresh, Previous: prev, ConsentMode: mode, MatchMode: res.MatchMode, Now: now})
 	if warn != "" {
 		rep.Warnings = append(rep.Warnings, warn)
 	}
@@ -530,10 +618,16 @@ func (a *App) History(ctx context.Context, n int) ([]model.Change, error) {
 }
 
 // Sync updates advisory data for the ecosystems in the latest inventory.
+// In online mode the OSV dumps are skipped (packages are checked live at
+// scan time) unless asked for with --source osv or osv:<ecosystem>.
 func (a *App) Sync(ctx context.Context, force bool, sources []string) (*advisory.SyncReport, error) {
 	var ecos []string
 	if inv, err := a.Store.LatestInventory(ctx); err == nil {
-		ecos = advisory.EcosystemsFor(inv)
+		mode := a.MatchMode(false)
+		if slices.Contains(sources, "osv") {
+			mode = model.MatchLocal // an explicit request for the dumps
+		}
+		ecos = dumpEcosystems(mode, inv)
 	}
 	return advisory.Sync(ctx, a.Store, a.Fetch, advisory.SyncOptions{Ecosystems: ecos, Sources: sources, Force: force, Logf: a.Logf, Now: a.Now})
 }

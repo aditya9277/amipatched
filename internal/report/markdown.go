@@ -262,6 +262,14 @@ func mdPlaybooks(b *strings.Builder, r *model.Report) {
 
 func mdFreshness(b *strings.Builder, r *model.Report) {
 	b.WriteString("## Data freshness\n\n")
+	switch r.MatchMode {
+	case model.MatchOnline:
+		b.WriteString("Packages were checked online with OSV.dev (package names and versions only). Use `--local` to match on this machine instead.\n\n")
+	case model.MatchLocal:
+		b.WriteString("Local mode: advisory data was matched on this machine; nothing about it was sent.\n\n")
+	case model.MatchOffline:
+		b.WriteString("Offline: no network was used; results come from data already on this machine.\n\n")
+	}
 	if len(r.Freshness) == 0 {
 		b.WriteString("No advisory data has been downloaded yet. Run `amipatched sync`.\n\n")
 		return

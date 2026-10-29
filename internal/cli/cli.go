@@ -64,7 +64,7 @@ func Main(args []string, stdout, stderr io.Writer) int {
 }
 
 func newRoot(g *globals, stdout, stderr io.Writer, code *int) *cobra.Command {
-	var exitCode bool
+	var exitCode, local bool
 	var only []string
 	var all bool
 	root := &cobra.Command{
@@ -79,7 +79,7 @@ Running amipatched with no command is the same as "amipatched scan".`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runScan(cmd.Context(), g, stdout, stderr, scanFlags{only: only, all: all, exitCode: exitCode}, code)
+			return runScan(cmd.Context(), g, stdout, stderr, scanFlags{only: only, all: all, exitCode: exitCode, local: local}, code)
 		},
 	}
 	pf := root.PersistentFlags()
@@ -90,6 +90,7 @@ Running amipatched with no command is the same as "amipatched scan".`,
 	root.Flags().StringSliceVar(&only, "only", nil, "limit the scan: "+strings.Join(model.AllCategories, ","))
 	root.Flags().BoolVar(&all, "all", false, "show every finding, including low-priority ones")
 	root.Flags().BoolVar(&exitCode, "exit-code", false, "exit with status 3 when something needs action now")
+	root.Flags().BoolVar(&local, "local", false, localFlagHelp)
 
 	root.AddCommand(
 		cmdScan(g, stdout, stderr, code), cmdReport(g, stdout, stderr), cmdExplain(g, stdout, stderr),
@@ -119,9 +120,11 @@ func printJSON(w io.Writer, v any) error {
 	return enc.Encode(v)
 }
 
+const localFlagHelp = "local mode for this run: download advisory data and match on this machine, so no package names are sent (online is the default; run \"amipatched config set online false\" to make local permanent)"
+
 type scanFlags struct {
 	only, roots, exclude []string
-	probe, online, all   bool
+	probe, local, all    bool
 	exitCode             bool
 	format, out          string
 	share                bool
@@ -136,7 +139,7 @@ func runScan(ctx context.Context, g *globals, stdout, stderr io.Writer, f scanFl
 	if !g.json && !g.verbose {
 		fmt.Fprintln(stderr, "Scanning your machine (read-only)…")
 	}
-	res, err := a.Run(ctx, app.ScanOptions{Only: f.only, Roots: expand(f.roots), Exclude: expand(f.exclude), Probe: f.probe, Online: f.online})
+	res, err := a.Run(ctx, app.ScanOptions{Only: f.only, Roots: expand(f.roots), Exclude: expand(f.exclude), Probe: f.probe, Local: f.local})
 	if err != nil {
 		return err
 	}
@@ -194,7 +197,7 @@ func cmdScan(g *globals, stdout, stderr io.Writer, code *int) *cobra.Command {
 	c.Flags().StringSliceVar(&f.roots, "roots", nil, "project directories to walk (default: auto-detect)")
 	c.Flags().StringSliceVar(&f.exclude, "exclude", nil, "directories to skip")
 	c.Flags().BoolVar(&f.probe, "probe", false, "allow running known runtime binaries to confirm versions")
-	c.Flags().BoolVar(&f.online, "online", false, "send package names/versions to api.osv.dev for this run")
+	c.Flags().BoolVar(&f.local, "local", false, localFlagHelp)
 	c.Flags().BoolVar(&f.all, "all", false, "show every finding")
 	c.Flags().BoolVar(&f.exitCode, "exit-code", false, "exit with status 3 when something needs action now")
 	c.Flags().StringVar(&f.format, "format", "term", "output format: term, md, json")
@@ -441,6 +444,9 @@ func cmdSync(g *globals, stdout, stderr io.Writer) *cobra.Command {
 				}
 				fmt.Fprintf(stdout, "  %-22s %s\n", s.Name, status)
 			}
+			if a.MatchMode(false) == model.MatchOnline {
+				fmt.Fprintln(stdout, "Online mode: packages are checked with OSV.dev when you scan, so the large OSV downloads are skipped (`--source osv` fetches them anyway).")
+			}
 			return nil
 		},
 	}
@@ -562,7 +568,7 @@ func cmdConfig(g *globals, stdout, stderr io.Writer) *cobra.Command {
 		},
 	}, &cobra.Command{
 		Use:   "set <key> <value>",
-		Short: "Set roots, exclude, online, cooldown_hours, dormant_days or consent",
+		Short: "Set roots, exclude, online (true = default; false = local mode), cooldown_hours, dormant_days or consent",
 		Args:  cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a, err := openApp(g, stderr)
@@ -615,7 +621,14 @@ func setConfig(c *config.Config, key, val string) error {
 	case "exclude":
 		c.Exclude = splitList(val)
 	case "online":
-		c.Online = val == "true" || val == "yes" || val == "1"
+		switch strings.ToLower(val) {
+		case "true", "yes", "1":
+			c.Online = true
+		case "false", "no", "0":
+			c.Online = false
+		default:
+			return fmt.Errorf("online must be true (default: check packages with OSV.dev) or false (local mode)")
+		}
 	case "cooldown_hours":
 		var h float64
 		if _, err := fmt.Sscanf(val, "%g", &h); err != nil {
@@ -662,7 +675,7 @@ func cmdMCP(g *globals, stdout, stderr io.Writer) *cobra.Command {
 }
 
 func cmdServerCheck(g *globals, stdout, stderr io.Writer, code *int) *cobra.Command {
-	var exitCode bool
+	var exitCode, local bool
 	c := &cobra.Command{
 		Use:   "server-check",
 		Short: "Headless check for servers/VPS: runtimes, OS packages, trust, posture; Markdown to stdout",
@@ -672,7 +685,7 @@ func cmdServerCheck(g *globals, stdout, stderr io.Writer, code *int) *cobra.Comm
 				return err
 			}
 			defer a.Close()
-			res, err := a.Run(cmd.Context(), app.ScanOptions{Only: []string{model.CatRuntimes, model.CatOS, model.CatTrust, model.CatPosture, model.CatProjects, model.CatContainers}})
+			res, err := a.Run(cmd.Context(), app.ScanOptions{Only: []string{model.CatRuntimes, model.CatOS, model.CatTrust, model.CatPosture, model.CatProjects, model.CatContainers}, Local: local})
 			if err != nil {
 				return err
 			}
@@ -684,6 +697,7 @@ func cmdServerCheck(g *globals, stdout, stderr io.Writer, code *int) *cobra.Comm
 		},
 	}
 	c.Flags().BoolVar(&exitCode, "exit-code", false, "exit with status 3 when something needs action now")
+	c.Flags().BoolVar(&local, "local", false, localFlagHelp)
 	return c
 }
 

@@ -141,6 +141,7 @@ func TestEcosystemsFor(t *testing.T) {
 		{Ecosystem: "npm"}, {Ecosystem: "PyPI"}, {Ecosystem: "npm"},
 		{Ecosystem: model.RuntimeEcosystem, Name: "node"}, {Ecosystem: ""},
 		{Ecosystem: "Ubuntu:22.04:LTS"},
+		{Ecosystem: "Homebrew", Name: "php"}, // no OSV dump: delegated to `brew vulns`
 	}}
 	got := ecosystemsFor(inv)
 	want := []string{"PyPI", "Ubuntu:22.04:LTS", "npm"}

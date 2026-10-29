@@ -177,10 +177,12 @@ func sourceRank(source string) int {
 		return 0
 	case "govulndb", "nodejs", "php", "python-psf", "dotnet", "rubysec", "rust", "rustsec", "java", "runtime-osv":
 		return 1
-	case "osv":
+	case model.SourceOSVOnline: // fetched at scan time, so newer than a stored dump
 		return 2
+	case model.SourceOSVDump:
+		return 3
 	case sourceBitnami:
-		return 4
+		return 5
 	}
-	return 3
+	return 4
 }

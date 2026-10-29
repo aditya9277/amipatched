@@ -39,7 +39,7 @@ func (m *matcher) matchBinary(it model.Item) error {
 // merge them later). Toolchain-only bugs (the go command) don't affect built
 // programs, so the "toolchain" module is not checked here.
 func (m *matcher) goToolchainHits(toolchain string) ([]hit, error) {
-	advs, err := m.in.Store.AdvisoriesFor(m.ctx, model.RuntimeEcosystem, model.RuntimeGo)
+	advs, err := m.stored(model.RuntimeEcosystem, model.RuntimeGo)
 	if err != nil {
 		return nil, err
 	}

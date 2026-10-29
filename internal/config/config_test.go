@@ -8,8 +8,22 @@ import (
 
 func TestDefaultsAreSafe(t *testing.T) {
 	c := Default()
-	if c.Online || c.Consent != ConsentHuman || len(c.Policies) != 0 || c.CooldownHours < 24 || c.Elevated() {
+	if c.Consent != ConsentHuman || len(c.Policies) != 0 || c.CooldownHours < 24 || c.Elevated() {
 		t.Fatalf("unsafe default: %+v", c)
+	}
+	// Online matching is the default (decision D4, revised): it is a privacy
+	// choice, not a safety one, and the user can switch it off.
+	if !c.Online {
+		t.Fatal("online matching should be the default")
+	}
+}
+
+func TestLocalModeIsRespected(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	os.WriteFile(p, []byte("online: false\n"), 0o600)
+	c, err := Load(p)
+	if err != nil || c.Online {
+		t.Fatalf("online: false must stick: %+v %v", c, err)
 	}
 }
 

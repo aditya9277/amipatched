@@ -50,7 +50,7 @@ Existing scanners read lockfiles. Most of that week was about **runtimes, toolch
 3. **Every claim has a source, a date and a confidence level.** "Affected (high confidence: version 8.3.12 < 8.3.36, php.net GHSA-w8hw…)" vs "Possibly affected (Bitnami data, lags 1–3 weeks)".
 4. **Consent can't be forged by software, but it's easy for a human.** Anyone (the user, Claude, a script) can *ask* for a change. Only a human can approve it, with one click in a dialog amipatched owns.
 5. **Delegate to the owning tool.** brew upgrades brew things, uv upgrades uv projects. We plan, journal, verify and undo.
-6. **Useful in 60 seconds, offline after the first sync, no account, no API key, works without Claude.**
+6. **Useful in 60 seconds, no account, no API key. Agent-first, but works without any agent.** Most users will never type a command: their AI agent (any vendor) scans, explains and requests fixes; the human reads and clicks.
 7. **Teach.** Explain what an RCE is, why EOL matters, and why we waited 72 hours before installing a fresh release.
 
 ### Non-goals
@@ -138,7 +138,7 @@ Inventory output: a normalized, versioned schema (`inventory/v1`, JSON Schema in
 
 **Rule D-2: pull from primary sources, not from a project-run server.** v1 runs no infrastructure. Each client fetches from upstream over TLS with system roots, using ETag/If-Modified-Since, and records the fetch time per source.
 
-**Rule D-3: local-first matching.** The package list never leaves the machine by default. We sync OSV per-ecosystem `all.zip` **only for ecosystems present in the inventory**, incrementally via `modified_id.csv`. `--online` uses `api.osv.dev` querybatch for a fast first run, and says so. (Decision D4.)
+**Rule D-3: the user picks the privacy mode; online is the default.** *Online* (default) sends package names, versions and ecosystems, and nothing else, to `api.osv.dev` querybatch, then fetches each advisory by ID (cached by its `modified` time). No OSV dumps are downloaded, so the first scan takes seconds. *Local* (`online: false`, or `--local` / MCP `local: true` for one scan) syncs OSV per-ecosystem `all.zip` **only for ecosystems present in the inventory**, incrementally via `modified_id.csv`, and sends nothing about the machine. Every online check says so (stderr line, `match_mode` in the report, `privacy_note` for agents), and agents are told to mention it after the first scan. Agents can move a user to local mode, never back to online. If an online check fails, the last successful result is reused from the cache and the failure shows in freshness (D-5). (Decision D4, revised 2026-10-30.)
 
 **Rule D-4: archive safety.** Extraction uses size, entry-count and compression-ratio caps, rejects absolute paths, `..` and symlinks, and writes through `os.Root`. Trivy's GHSA-mcj4-mphf-j9ff (June 2026) was path traversal via a crafted vulnerability DB; we treat our own DB downloads as hostile input.
 
@@ -148,7 +148,7 @@ Sources (authority order per runtime; detail in `docs/RESEARCH.md` §3):
 
 | Target | Primary | Fallback / cross-check |
 |---|---|---|
-| Packages (all ecosystems) | OSV dumps (includes GHSA, PyPA, RustSec, Go, `MAL-` malicious) | `api.osv.dev` (opt-in) |
+| Packages (all ecosystems) | Online: `api.osv.dev` querybatch. Local: OSV dumps. Both include GHSA, PyPA, RustSec, Go and `MAL-` malicious. | The other mode |
 | Go toolchain | `vuln.go.dev` modules `stdlib` + `toolchain` | Bitnami `golang` |
 | Node | `nodejs/security-wg` `vuln/core/index.json` (semver ranges) + `dist/index.json` `security` flag | Bitnami `node` |
 | Python (CPython) | PSF advisories via OSV `GIT` + `github.com/python/cpython` tag query | Bitnami `python` |
@@ -341,7 +341,7 @@ Hardening of the dialog path:
 ```
 amipatched                                # = scan + short report
 amipatched scan [--only runtimes,projects,global,brew,containers,extensions,os,trust,posture]
-                [--roots ~/code,~/work] [--exclude ~/old] [--offline|--online] [--probe]
+                [--roots ~/code,~/work] [--exclude ~/old] [--offline|--local] [--probe]
 amipatched report [--format term|md|json] [--all] [--share] [--out FILE]
 amipatched explain <finding-id>           # long plain-language explanation
 amipatched plan [target|finding-id…]      # no changes; writes a plan, prints it
@@ -369,7 +369,7 @@ Guarantees we make and test:
 2. **G2 no-exec-inspect:** scan never executes discovered binaries or project code (except `--probe` under its rules).
 3. **G3 bounded executor:** apply only runs argv from code templates with validated inputs; no shell, no `rm`, no unapproved `sudo`.
 4. **G4 human consent:** no code path applies a plan without a human approval through amipatched's own channel (native dialog or TTY code) bound to that plan's hash, or a policy approved the same way.
-5. **G5 local-first:** without `--online`, nothing about the inventory leaves the machine. Outbound requests are fetches of public data with no identifying payload.
+5. **G5 privacy is the user's choice:** in online mode (default) the only inventory data that leaves the machine is package name, version and ecosystem, sent to `api.osv.dev`, and every run says so. In local mode nothing about the inventory leaves the machine. All other outbound requests are fetches of public data with no identifying payload. No agent-facing input can switch local mode to online.
 6. **G6 data can't act:** no remote or curated data can add commands, paths or hosts to the executor.
 7. **G7 honest failure:** unknown or failed sources show up as visible degradation, never as "all clear".
 

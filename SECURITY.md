@@ -32,7 +32,7 @@ In scope, especially:
 - **Path traversal or archive attacks** (zip bombs, symlink escapes) through advisory downloads or scanned files.
 - **Prompt-injection paths** that get untrusted text to an agent without the `untrusted_*` labelling or the `suspicious_instructions` flag.
 - **Terminal escape injection** in reports, popups or notifications.
-- Leaking the inventory or other private data off the machine without `--online`.
+- Leaking inventory or other private data off the machine beyond what online mode documents (package name, version and ecosystem to `api.osv.dev`), or anything at all in local mode.
 - Weaknesses in our **release pipeline**, signing, provenance or the Homebrew tap and Scoop bucket.
 
 Out of scope:

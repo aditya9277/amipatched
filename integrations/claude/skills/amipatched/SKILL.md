@@ -21,7 +21,7 @@ Prefer the `amipatched` MCP tools (`scan`, `report`, `explain`, `plan`, `request
 
 ## Workflow
 
-1. `scan` (or `report` if a recent scan exists). Lead with the headline. Mention stale data or warnings.
+1. `scan` (or `report` if a recent scan exists). Lead with the headline. Mention stale data or warnings. After the first scan in a conversation, tell the user in one sentence what the scan's `privacy_note` says and ask whether they'd prefer local mode (see Privacy).
 2. For act-now and this-week findings, `explain` each one and summarize it in two or three sentences.
 3. Compromised findings are incidents, not upgrades. Tell the user first not to run the affected tool, then walk through amipatched's advice. Clean-up steps are for the user to run.
 4. If the user wants fixes: `plan` with finding ids or names (`php`, `lodash`) or `all`. Describe each step, including the risk and reversibility. Mention cooldown bypasses and blocked steps.
@@ -36,6 +36,7 @@ Prefer the `amipatched` MCP tools (`scan`, `report`, `explain`, `plan`, `request
 
 ```sh
 amipatched scan --json
+amipatched scan --json --local        # local mode: nothing about the machine is sent
 amipatched report --json --all
 amipatched explain <finding-id> --json
 amipatched plan <finding-id|name|all> --json
@@ -47,4 +48,9 @@ amipatched doctor --json
 
 ## Privacy
 
-Scanning is local. Don't turn on online mode yourself: sending package names and versions to api.osv.dev is the user's decision (they can set `online: true` in their config or run `amipatched scan --online` themselves). Don't paste full reports anywhere public; `amipatched report --share` redacts project names and paths.
+Online mode is the default: amipatched checks package names, versions and ecosystems with OSV.dev (`api.osv.dev`) and sends nothing else. Local mode downloads the advisory data (50-300 MB the first time) and sends nothing about the machine. Suggest local mode when the user's projects use private or company-internal packages.
+
+- If the user wants local mode: scan with `local: true` (or `--local`), or suggest `amipatched config set online false` to make it permanent.
+- Never switch a user from local mode back to online yourself. That's their decision.
+
+Don't paste full reports anywhere public; `amipatched report --share` redacts project names and paths.

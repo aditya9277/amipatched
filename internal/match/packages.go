@@ -17,7 +17,7 @@ func (m *matcher) matchPackageKeyed(it model.Item, key string) error {
 	if it.Ecosystem == "" || it.Ecosystem == model.RuntimeEcosystem || it.Version == "" {
 		return nil // nothing to match on (e.g. a browser extension without an OSV ecosystem)
 	}
-	advs, err := m.in.Store.AdvisoriesFor(m.ctx, it.Ecosystem, it.Name)
+	advs, err := m.stored(it.Ecosystem, it.Name)
 	if err != nil {
 		return err
 	}
@@ -39,7 +39,7 @@ func (m *matcher) matchOSPackage(it model.Item) error {
 	if name == "" {
 		name = it.Name
 	}
-	advs, err := m.in.Store.AdvisoriesFor(m.ctx, it.Ecosystem, name)
+	advs, err := m.stored(it.Ecosystem, name)
 	if err != nil {
 		return err
 	}
@@ -137,15 +137,38 @@ func (m *matcher) addHitsKeyed(it model.Item, hits []hit, key string) {
 	}
 }
 
+// stored returns the stored advisories for a package, without leftover OSV
+// dump records when SkipDumps is set.
+func (m *matcher) stored(eco, name string) ([]model.Advisory, error) {
+	advs, err := m.in.Store.AdvisoriesFor(m.ctx, eco, name)
+	if err != nil || !m.in.SkipDumps {
+		return advs, err
+	}
+	out := advs[:0]
+	for _, a := range advs {
+		if a.Source != model.SourceOSVDump {
+			out = append(out, a)
+		}
+	}
+	return out, nil
+}
+
 // extraFor returns online-mode advisories that mention a package.
 func (m *matcher) extraFor(eco, name string) []model.Advisory {
-	want := packageKey(eco, name)
-	var out []model.Advisory
-	for _, a := range m.in.Extra {
+	return m.extra[packageKey(eco, name)]
+}
+
+// indexByPackage indexes advisories by every package they affect, once per
+// package, so lookups don't rescan the whole list for each item.
+func indexByPackage(advs []model.Advisory) map[string][]model.Advisory {
+	out := map[string][]model.Advisory{}
+	for _, a := range advs {
+		seen := map[string]bool{}
 		for _, af := range a.Affected {
-			if packageKey(af.Ecosystem, af.Package) == want {
-				out = append(out, a)
-				break
+			k := packageKey(af.Ecosystem, af.Package)
+			if !seen[k] {
+				seen[k] = true
+				out[k] = append(out[k], a)
 			}
 		}
 	}

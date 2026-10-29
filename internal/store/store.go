@@ -122,6 +122,12 @@ CREATE INDEX changes_plan ON changes(plan_id);
 CREATE INDEX changes_undo ON changes(undo_of);
 CREATE TABLE consent_events (at INTEGER NOT NULL, plan_id TEXT, outcome TEXT NOT NULL, channel TEXT);
 `,
+	// 2: records fetched in online mode, kept so unchanged ones aren't fetched
+	// again. Kept apart from advisories: online results are only used for the
+	// IDs the latest query returned, never matched on their own.
+	`
+CREATE TABLE online_cache (id TEXT PRIMARY KEY, modified INTEGER, body BLOB NOT NULL);
+`,
 }
 
 func (s *Store) migrate(ctx context.Context) error {
@@ -436,6 +442,53 @@ func decompress(b []byte) ([]byte, error) {
 	}
 	defer zr.Close()
 	return io.ReadAll(io.LimitReader(zr, 16<<20))
+}
+
+// --- online-mode cache ---
+
+// PutOnline caches advisories fetched from api.osv.dev.
+func (s *Store) PutOnline(ctx context.Context, advs []model.Advisory) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for i := range advs {
+		body, err := json.Marshal(&advs[i])
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT OR REPLACE INTO online_cache (id, modified, body) VALUES (?, ?, ?)`,
+			advs[i].ID, unix(advs[i].Modified), compress(body)); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// Online returns the cached advisories among ids. Missing or unreadable
+// records are left out.
+func (s *Store) Online(ctx context.Context, ids []string) (map[string]model.Advisory, error) {
+	out := map[string]model.Advisory{}
+	for _, id := range ids {
+		var raw []byte
+		err := s.db.QueryRowContext(ctx, `SELECT body FROM online_cache WHERE id = ?`, id).Scan(&raw)
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		body, err := decompress(raw)
+		if err != nil {
+			continue
+		}
+		var a model.Advisory
+		if json.Unmarshal(body, &a) == nil {
+			out[id] = a
+		}
+	}
+	return out, nil
 }
 
 // AdvisoryByAlias finds advisories by ID or alias (e.g. a CVE).

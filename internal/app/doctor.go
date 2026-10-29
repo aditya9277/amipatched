@@ -55,6 +55,7 @@ func (a *App) Doctor(ctx context.Context) []Check {
 
 	// Advisory data freshness.
 	fresh, err := a.Store.Sources(ctx, a.Now())
+	fresh = a.freshnessFor(a.MatchMode(false), fresh)
 	switch {
 	case err != nil:
 		add("advisory data", "fail", err.Error(), "")
@@ -96,9 +97,9 @@ func (a *App) Doctor(ctx context.Context) []Check {
 		}
 	}
 	if a.Cfg.Online {
-		add("privacy", "warn", "online mode is on: package names and versions are sent to api.osv.dev", "set `online: false` for local-only matching")
+		add("privacy", "info", "online mode (default): package names and versions are checked with OSV.dev (api.osv.dev); nothing else about this machine is sent", "for local mode, where nothing is sent, run `amipatched config set online false` (or scan with --local once)")
 	} else {
-		add("privacy", "ok", "local-only matching: your inventory never leaves this machine", "")
+		add("privacy", "ok", "local mode: advisory data is downloaded and matched here; nothing about this machine is sent", "")
 	}
 
 	// Roots and the watcher.

@@ -126,7 +126,7 @@ func (s *osvSource) full(ctx context.Context, d *deps) (syncResult, error) {
 	var newest time.Time
 	malformed := 0
 	stats, err := eachZipJSON(f, size, dumpLimits, func(name string, data []byte) error {
-		a, err := parseOSV(data, "osv")
+		a, err := parseOSV(data, model.SourceOSVDump)
 		if err != nil {
 			malformed++
 			return nil
@@ -182,7 +182,7 @@ func (s *osvSource) incremental(ctx context.Context, d *deps) (syncResult, error
 	if err != nil {
 		return syncResult{}, err
 	}
-	if err := writeAndDelete(ctx, d.store, advs, "osv", gone); err != nil {
+	if err := writeAndDelete(ctx, d.store, advs, model.SourceOSVDump, gone); err != nil {
 		return syncResult{}, err
 	}
 	next := d.prev.Cursor
@@ -251,7 +251,7 @@ func (s *osvSource) fetchRecords(ctx context.Context, d *deps, ids []string) ([]
 			mu.Unlock()
 			return
 		}
-		a, err := parseOSV(resp.Body, "osv")
+		a, err := parseOSV(resp.Body, model.SourceOSVDump)
 		if err != nil {
 			mu.Lock()
 			malformed++

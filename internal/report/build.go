@@ -19,6 +19,7 @@ func build(in BuildInput) *model.Report {
 		Findings:    append([]model.Finding{}, in.Findings...),
 		Freshness:   append([]model.SourceStatus{}, in.Freshness...),
 		Consent:     in.ConsentMode,
+		MatchMode:   in.MatchMode,
 	}
 	if r.Consent == "" {
 		r.Consent = "human"

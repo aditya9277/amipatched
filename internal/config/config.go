@@ -28,7 +28,10 @@ type Config struct {
 	Roots []string `yaml:"roots,omitempty"`
 	// Exclude are directories never walked.
 	Exclude []string `yaml:"exclude,omitempty"`
-	// Online allows sending package names/versions to api.osv.dev for matching.
+	// Online (the default) checks packages by sending their names and versions
+	// to api.osv.dev, so there is no large download. false is local mode:
+	// amipatched downloads the advisory data and matches on this machine, and
+	// nothing about the machine is sent anywhere.
 	Online bool `yaml:"online"`
 	// Consent is "human" (default) or "agent". Changing it to "agent" requires a
 	// one-time human approval; see Policies.
@@ -70,7 +73,7 @@ type WatchConfig struct {
 // Default returns the safe defaults.
 func Default() *Config {
 	return &Config{
-		Online:        false,
+		Online:        true,
 		Consent:       ConsentHuman,
 		CooldownHours: 72,
 		DormantDays:   90,

@@ -72,6 +72,15 @@
       ],
       "description": "Effective consent mode."
     },
+    "match_mode": {
+      "type": "string",
+      "enum": [
+        "online",
+        "local",
+        "offline"
+      ],
+      "description": "How package advisories were looked up: online (package names and versions sent to api.osv.dev, the default), local (advisory data downloaded and matched on this machine) or offline (no network; already stored data only)."
+    },
     "stats": {
       "$ref": "#/$defs/ReportStats"
     }
@@ -85,6 +94,7 @@
     "findings",
     "freshness",
     "consent_mode",
+    "match_mode",
     "stats"
   ],
   "additionalProperties": false,

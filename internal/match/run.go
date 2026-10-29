@@ -21,6 +21,8 @@ type matcher struct {
 	sources []model.SourceStatus
 	// curated holds curated compromise entries as advisories, by package key.
 	curated map[string][]model.Advisory
+	// extra holds online-mode advisories by package key.
+	extra map[string][]model.Advisory
 	// cveCache avoids asking the store about the same CVE twice.
 	cveCache map[string]cveFacts
 	// drafts are findings under construction, keyed by their grouping key.
@@ -42,7 +44,7 @@ func run(ctx context.Context, in Input) ([]model.Finding, error) {
 	if in.Now.IsZero() {
 		in.Now = time.Now()
 	}
-	m := &matcher{ctx: ctx, in: in, cveCache: map[string]cveFacts{}, drafts: map[string]*draft{}}
+	m := &matcher{ctx: ctx, in: in, extra: indexByPackage(in.Extra), cveCache: map[string]cveFacts{}, drafts: map[string]*draft{}}
 	if err := m.prepare(); err != nil {
 		return nil, err
 	}

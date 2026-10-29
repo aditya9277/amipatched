@@ -1123,6 +1123,7 @@
     }
   },
   "consent_mode": "human",
+  "match_mode": "local",
   "stats": {
     "items": 19,
     "projects": 8,

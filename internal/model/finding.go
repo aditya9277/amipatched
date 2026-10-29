@@ -198,6 +198,7 @@ type Report struct {
 	Warnings    []string       `json:"warnings,omitempty"`
 	Diff        *ReportDiff    `json:"diff,omitempty"`
 	Consent     string         `json:"consent_mode"` // "human" or "agent"
+	MatchMode   string         `json:"match_mode"`   // MatchOnline, MatchLocal or MatchOffline
 	Stats       ReportStats    `json:"stats"`
 }
 

@@ -33,7 +33,7 @@ amipatched is one CGO-free Go binary. It has no daemon, no server and no account
 
 Two rules shape everything:
 
-- **Scanning never uses the network, and the network never parses your files.** `sync` downloads public data; `scan` reads your disk. Keeping them apart makes "a malicious lockfile exfiltrates data" structurally hard.
+- **Reading the disk never uses the network, and the network never parses your files.** `sync` downloads public data; inventory reads your disk. The one crossing is online matching, which sends only (ecosystem, name, version) tuples built from the parsed inventory to `api.osv.dev`, never file contents or paths. Local mode removes even that. Keeping them apart makes "a malicious lockfile exfiltrates data" structurally hard.
 - **Anyone can ask for a change; only a human can approve it.** The CLI, the MCP server and the watcher all go through `internal/app`, and every apply goes through `internal/consent`.
 
 ## Package map

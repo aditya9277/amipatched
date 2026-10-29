@@ -195,6 +195,7 @@ func sampleReport() *model.Report {
 		GeneratedAt: time.Date(2026, 10, 26, 9, 0, 0, 0, time.UTC),
 		Counts:      map[model.Bucket]int{model.BucketActNow: 1, model.BucketThisWeek: 1, model.BucketFYI: 1},
 		Consent:     "human",
+		MatchMode:   model.MatchOnline,
 		Warnings:    []string{"advisory sync failed: \x1b[31mtimeout\x1b[0m"},
 		Freshness:   []model.SourceStatus{{Name: "osv", LastSuccess: time.Date(2026, 10, 26, 7, 0, 0, 0, time.UTC)}},
 		Findings: []model.Finding{
@@ -336,6 +337,28 @@ func TestApplyRejectsBypassArgument(t *testing.T) {
 	}
 	if fb.applyPlanID != "" {
 		t.Fatal("Apply was called despite invalid arguments")
+	}
+}
+
+func TestScanPrivacyMode(t *testing.T) {
+	fb := &fakeBackend{report: sampleReport()}
+	cs := connect(t, fb, nil)
+	res := call(t, cs, "scan", map[string]any{"local": true})
+	var out ReportOutput
+	structured(t, res, &out)
+	if !fb.scanOpts.Local {
+		t.Error("local: true must reach the scan")
+	}
+	// The agent is told what was sent, and how the user can switch.
+	if out.MatchMode != model.MatchOnline || !strings.Contains(out.PrivacyNote, "api.osv.dev") || !strings.Contains(out.PrivacyNote, "local=true") {
+		t.Errorf("match_mode %q, privacy_note %q", out.MatchMode, out.PrivacyNote)
+	}
+	if !strings.Contains(text(res), "Privacy: ") {
+		t.Error("the text summary should carry the privacy note too")
+	}
+	// There is no argument that turns online mode on.
+	if res := call(t, cs, "scan", map[string]any{"online": true}); !res.IsError {
+		t.Error("an online argument must be rejected")
 	}
 }
 

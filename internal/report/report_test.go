@@ -70,7 +70,7 @@ func fixtureReport(t *testing.T) *model.Report {
 	prev := &model.Report{GeneratedAt: matchtest.Now.Add(-48 * time.Hour), Findings: []model.Finding{
 		php, {ID: "f_resolved01", Title: "axios 1.14.1 is malware (published by attackers on 31 Mar 2026)"},
 	}}
-	return report.Build(report.BuildInput{Inv: fx.Inv, Findings: fs, Freshness: fresh, Previous: prev, ConsentMode: "human", Now: matchtest.Now})
+	return report.Build(report.BuildInput{Inv: fx.Inv, Findings: fs, Freshness: fresh, Previous: prev, ConsentMode: "human", MatchMode: model.MatchLocal, Now: matchtest.Now})
 }
 
 func render(t *testing.T, fn func(*bytes.Buffer) error) []byte {

@@ -58,6 +58,30 @@ const (
 // with Package set to the canonical runtime name (see RuntimeNames).
 const RuntimeEcosystem = "runtime"
 
+// HomebrewEcosystem is the ecosystem of Homebrew items. It is not an OSV
+// ecosystem: matching is delegated to `brew vulns`.
+const HomebrewEcosystem = "Homebrew"
+
+// IsOSVEcosystem reports whether OSV.dev knows an item ecosystem, so it is
+// worth a dump download (local mode) or a query (online mode). Runtimes are
+// matched from vendor feeds and Homebrew is delegated to `brew vulns`.
+func IsOSVEcosystem(eco string) bool {
+	return eco != "" && eco != RuntimeEcosystem && eco != HomebrewEcosystem
+}
+
+// Advisory sources for OSV package data, one per match mode.
+const (
+	SourceOSVDump   = "osv"        // OSV dumps synced in local mode
+	SourceOSVOnline = "osv-online" // records fetched from api.osv.dev in online mode
+)
+
+// Match modes: how package advisories were looked up for a report.
+const (
+	MatchOnline  = "online"  // package names and versions sent to api.osv.dev (default)
+	MatchLocal   = "local"   // OSV dumps downloaded and matched on this machine
+	MatchOffline = "offline" // no network at all: whatever data was already stored
+)
+
 // Canonical runtime names. Inventory and runtime advisory sources must agree on these.
 const (
 	RuntimeNode   = "node"

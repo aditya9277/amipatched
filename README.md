@@ -5,15 +5,15 @@
 [![CI](https://github.com/amipatched/amipatched/actions/workflows/ci.yml/badge.svg)](https://github.com/amipatched/amipatched/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/amipatched/amipatched/badge)](https://scorecard.dev/viewer/?uri=github.com/amipatched/amipatched)
 
-Built for students, hobbyists and solo developers: one laptop, lots of half-finished projects, three Node versions, and a VPS you set up once. Free, open source (Apache-2.0), no account, no telemetry, works offline after the first sync, and works the same with or without an AI agent.
+Built for students, hobbyists and solo developers: one laptop, lots of half-finished projects, three Node versions, and a VPS you set up once. You don't need to be a security person: **your AI agent drives amipatched for you**, and you just read the explanation and click to approve. Free, open source (Apache-2.0), no account, no telemetry. Works with Claude Code, Codex, Cursor, Gemini, Copilot, Grok and any other agent, or on its own in a terminal.
 
 > **Status:** under active development. v1.0 will be the complete loop described here (scan, explain, plan, approve, apply, undo). Until then, expect rough edges.
 
 ---
 
-## Quickstart (60 seconds)
+## Quickstart: let your AI agent do it
 
-**Install** (pick one):
+**1. Install** (pick one):
 
 ```sh
 # macOS / Linux with Homebrew
@@ -36,13 +36,25 @@ cosign verify-blob --bundle checksums.txt.sigstore.json \
 sha256sum --check --ignore-missing checksums.txt
 ```
 
-**Run it:**
+**2. Connect it to your agent** (one line, once):
 
 ```sh
-amipatched
+claude mcp add --transport stdio --scope user amipatched -- amipatched mcp   # Claude Code
+codex mcp add amipatched -- amipatched mcp                                    # OpenAI Codex
+gemini mcp add -s user amipatched amipatched mcp                              # Gemini CLI
 ```
 
-The first run downloads vulnerability data once, so your package list never has to leave your machine. That's typically 50–300 MB, depending on which ecosystems your projects use (npm alone is about 200 MB; Ubuntu servers need about 750 MB). Later runs only fetch what changed. If you'd rather skip the download, `amipatched scan --online` asks OSV.dev directly instead, which sends package names and versions to Google.
+Cursor, VS Code + Copilot, Windsurf, Grok, Cline and anything else that speaks MCP: see [`integrations/`](integrations/README.md).
+
+**3. Ask in your own words:**
+
+> Am I patched? Check my laptop with amipatched.
+
+Your agent scans (read-only, nothing changes) and explains what matters in plain language: what's wrong, whether it affects the projects you actually deploy, and what fixing it involves. After the first scan it tells you which privacy mode it used and asks whether you'd like to switch (see [Online or local](#online-or-local-your-choice) below).
+
+**4. Say "fix it" if you want.** Your agent asks amipatched for a plan and explains it. Then **amipatched opens its own popup and you click** (or type a short code over SSH). Your agent can't click for you, and neither can anything it read online. amipatched backs up first, checks the fix worked, and can undo it.
+
+**No agent?** Run `amipatched` in a terminal. It does the same thing:
 
 ```
 2 things need attention (data synced 2h ago)
@@ -61,6 +73,25 @@ THIS WEEK  Node 20.19.1 (nvm) is end-of-life: it gets no security fixes, includi
 ```
 
 That's a scan: read-only, nothing changed. Next steps: `amipatched explain <id>` for the full story, `amipatched plan php` to see exactly what a fix would do.
+
+### Online or local: your choice
+
+amipatched has two ways to look up vulnerabilities. **Online is the default** because it's fast and needs no big download. If you'd rather nothing about your machine leaves it, use local mode.
+
+| | **Online** (default) | **Local** |
+|---|---|---|
+| What is sent | Package names, versions and ecosystems (like `lodash 4.17.11, npm`) to [OSV.dev](https://osv.dev) (`api.osv.dev`, run by Google). No file contents, file paths or secrets. | Nothing about your machine. |
+| What is downloaded | A few small public feeds (runtime security releases, CISA KEV, EPSS, end-of-life dates) | The same, plus the OSV databases for the ecosystems you use: typically 50–300 MB the first time (npm alone is about 200 MB; Ubuntu servers need about 750 MB). Later scans only fetch what changed. |
+| First scan | Seconds | A few minutes |
+
+**Pick local mode if** your projects depend on private or company-internal packages (their names would be sent in online mode), or you simply prefer that nothing is sent.
+
+How to switch:
+- **Tell your agent** "use local mode". It scans with `local: true` for that scan.
+- **One scan from the terminal:** `amipatched scan --local`
+- **Always:** `amipatched config set online false` (switch back with `true`)
+
+An agent can switch you to local mode, but it can never switch you from local back to online. That's your decision.
 
 ---
 
@@ -100,7 +131,9 @@ amipatched delegates to the tool that owns each thing: Homebrew upgrades Homebre
 
 ## Using it with AI agents
 
-amipatched works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, Grok, Windsurf/Devin, Cline, and anything else that speaks MCP or can run a command. Ask your agent "am I affected by the PHP bug?", and it can scan, explain, and propose a plan. When you say "fix it", **amipatched shows its own popup and you click**. Your agent can't approve for you, and neither can text it read on the internet.
+amipatched is built to be driven by an agent. It works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot, Grok, Windsurf/Devin, Cline, and anything else that speaks MCP or can run a command. Ask your agent "am I affected by the PHP bug?", and it can scan, explain, and propose a plan. When you say "fix it", **amipatched shows its own popup and you click**. Your agent can't approve for you, and neither can text it read on the internet.
+
+Why this is safer than asking an agent to "check my laptop and update things" by hand: the agent doesn't guess versions or invent commands. amipatched gives it checked data (which advisories, which projects, deployed or not), fixes come only from built-in command templates, and every change is backed up, verified and undoable.
 
 - Setup for each agent: [`integrations/`](integrations/README.md)
 - Rules agents follow (and the CLI's `--json` interface): [`AGENTS.md`](AGENTS.md)
@@ -108,8 +141,8 @@ amipatched works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, GitHub Copi
 
 ## Privacy
 
-- **Local first.** Your list of projects and versions stays on your machine. amipatched downloads public advisory data (OSV, the Go vulnerability database, CISA KEV, EPSS, endoflife.date, runtime vendors) and matches locally. Downloads carry no identifying information.
-- **`--online` is opt-in.** It sends package names and versions to [api.osv.dev](https://osv.dev) for a faster first result. amipatched says so every time it does it.
+- **Online by default, local if you prefer.** Online mode sends package names, versions and ecosystems to [OSV.dev](https://osv.dev) (`api.osv.dev`), and nothing else: no file paths, file contents or secrets. amipatched says so every time it does it, and your agent tells you after the first scan. Local mode (`amipatched config set online false`, or `--local` for one scan) downloads the advisory data and matches on your machine, so nothing about it is sent. [Details](#online-or-local-your-choice).
+- **Other downloads carry nothing about you.** Advisory, exploitation and end-of-life feeds (the Go vulnerability database, CISA KEV, EPSS, endoflife.date, runtime vendors) are fetched as plain public files.
 - **No telemetry.** None, not even opt-in.
 - **Secrets stay unread.** amipatched never opens `~/.ssh`, `~/.aws`, keychains, browser profiles or the contents of `.env` files. On macOS it avoids Desktop, Documents and Downloads, so you don't get permission prompts.
 - **Reports redact.** Your home directory is always shown as `~`. `amipatched report --share` also hides project names, usernames and hostnames before you paste it anywhere.
@@ -124,7 +157,7 @@ These are tested, and a change that weakens one won't be merged:
 | **G2 never runs what it inspects** | Scanning reads files. It doesn't run `node`, `pip` or your project's code, so a booby-trapped package can't go off during a scan. |
 | **G3 bounded commands** | Fixes only run commands from amipatched's built-in templates, with checked inputs. No shell, no `rm`, no surprise `sudo`. |
 | **G4 you decide** | Nothing is applied without your click in amipatched's popup (or your typed code), tied to that exact plan. |
-| **G5 local first** | Without `--online`, nothing about your machine leaves it. |
+| **G5 your privacy choice** | Online mode sends only package names, versions and ecosystems to OSV.dev, and says so. Local mode sends nothing about your machine. Agents can switch you to local, never back to online. |
 | **G6 data can't act** | Advisory feeds and curated data can be wrong, but they can never add a command. |
 | **G7 honest failure** | If a data source is stale or broken, the report says so at the top. It never shows "all clear" by mistake. |
 
@@ -158,7 +191,9 @@ Some fixes need a human:
 
 **Does it need an account or API key?** No.
 
-**Does it work without an AI agent?** Yes. The CLI is the main interface; agents are optional.
+**Does it work without an AI agent?** Yes. Agents are the easy way in, but everything works from the terminal too.
+
+**What exactly does online mode send?** One request per batch of packages to `api.osv.dev/v1/querybatch`, containing each package's name, version and ecosystem. That's all. If that's too much (for example, a work laptop with private package names), use local mode: `amipatched config set online false`.
 
 **Windows?** Scanning works on Windows (best effort for now). Applying fixes is supported on macOS and Linux first.
 
@@ -174,7 +209,7 @@ amipatched stands on other people's work, and you may want these tools too:
 | [OSV-Scanner](https://github.com/google/osv-scanner) | Fast, accurate lockfile and container scanning; guided remediation for npm and Maven | amipatched also covers installed runtimes, global tools, certificates and package-manager settings, and applies fixes with backup and undo across many managers. |
 | [Trivy](https://github.com/aquasecurity/trivy) | Containers, Kubernetes, IaC, Linux servers | amipatched focuses on a developer's own laptop and VPS. It doesn't scan IaC or clusters. |
 | [Homebrew `brew vulns`](https://brew.sh) | Vulnerable formulae, `brew upgrade --vulnerable` | amipatched calls `brew vulns` for Homebrew rather than re-implementing it, and adds everything outside Homebrew. |
-| [Socket CLI](https://socket.dev) | Supply-chain analysis and `socket fix` across ecosystems | amipatched needs no account, matches locally, and also covers runtimes and system-level issues. Socket analyzes package behaviour in depth, which amipatched doesn't. |
+| [Socket CLI](https://socket.dev) | Supply-chain analysis and `socket fix` across ecosystems | amipatched needs no account, can match entirely on your machine (local mode), and also covers runtimes and system-level issues. Socket analyzes package behaviour in depth, which amipatched doesn't. |
 
 ## Contributing
 

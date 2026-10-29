@@ -14,10 +14,13 @@ import (
 
 // Input to a match run.
 type Input struct {
-	Inv         *model.Inventory
-	Store       *store.Store
-	Curated     *curated.Data
-	Extra       []model.Advisory // online-mode results, matched like stored advisories
+	Inv     *model.Inventory
+	Store   *store.Store
+	Curated *curated.Data
+	Extra   []model.Advisory // online-mode results, matched like stored advisories
+	// SkipDumps ignores stored OSV dump records (online mode: they are
+	// leftovers from local mode, no longer synced, so possibly stale).
+	SkipDumps   bool
 	Now         time.Time
 	DormantDays int
 }

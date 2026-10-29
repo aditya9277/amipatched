@@ -363,6 +363,8 @@ These are not normal updates. amipatched shows the clean-up steps but never runs
 
 ## Data freshness
 
+Local mode: advisory data was matched on this machine; nothing about it was sent.
+
 | Source | Last synced | Status | Records |
 |---|---|---|---|
 | bitnami | 26 Oct 2026 (5h ago) | ok | 100 |

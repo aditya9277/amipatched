@@ -70,7 +70,7 @@ func (m *matcher) runtimeHits(it model.Item) ([]hit, error) {
 		// (8.0.11) that runtime advisories describe; comparing them would be wrong.
 		return nil, nil
 	}
-	advs, err := m.in.Store.AdvisoriesFor(m.ctx, model.RuntimeEcosystem, it.Name)
+	advs, err := m.stored(model.RuntimeEcosystem, it.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +91,7 @@ func (m *matcher) runtimeHits(it model.Item) ([]hit, error) {
 func (m *matcher) goModuleHits(goVersion string, modules ...string) ([]hit, error) {
 	var hits []hit
 	for _, mod := range modules {
-		advs, err := m.in.Store.AdvisoriesFor(m.ctx, "Go", mod)
+		advs, err := m.stored("Go", mod)
 		if err != nil {
 			return nil, err
 		}

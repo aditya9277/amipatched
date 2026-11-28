@@ -54,11 +54,11 @@ We won't pursue or support legal action against anyone who researches and report
 | Previous minor release | Yes, for 90 days after the next minor release |
 | Older releases and pre-releases (v0.x) | No; please upgrade |
 
-amipatched has no self-update mechanism by design. Update through Homebrew, Scoop, `go install` or a verified release download.
+amipatched has no self-update mechanism by design. Update through `go install` or a verified release download (Homebrew and Scoop are planned).
 
 ## How releases are signed
 
-Every release is built by our GitHub Actions release workflow from a signed tag, only after a second maintainer approves it in a protected environment. Before publishing, an independent rebuild on a different operating system must produce byte-identical binaries. Each release carries:
+Every release is built by our GitHub Actions release workflow from a tag on `main`, only after a maintainer approves the run in a protected environment. Before publishing, an independent rebuild on a different operating system must produce byte-identical binaries. Each release carries:
 
 - **Sigstore signature** (keyless): `checksums.txt.sigstore.json`, a bundle tying `checksums.txt` to our release workflow's identity, `https://github.com/aditya9277/amipatched/.github/workflows/release.yml@refs/tags/<tag>`, issued via `https://token.actions.githubusercontent.com`.
 - **SLSA Build Level 3 provenance**: `amipatched.intoto.jsonl`, from the official SLSA GitHub generator.

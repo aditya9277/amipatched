@@ -1,6 +1,6 @@
 # Verifying a release
 
-amipatched can install software on your machine, so it's worth checking that the copy you downloaded is the one our release workflow built from our source. Each check below is independent; doing any one of them is far better than none. Homebrew and Scoop users get the checksum check automatically; the rest is for release-archive downloads.
+amipatched can install software on your machine, so it's worth checking that the copy you downloaded is the one our release workflow built from our source. Each check below is independent; doing any one of them is far better than none. (When Homebrew and Scoop packages arrive, they will do the checksum check automatically.)
 
 Every release has these files next to the archives:
 
@@ -95,7 +95,7 @@ Compare the result with the binary inside the release archive (`tar -xzf amipatc
 ## Also
 
 - `amipatched doctor` reports the Go toolchain your binary was built with and warns if it predates the eMudhra certificate fix.
-- amipatched has **no self-update**. Updates come only through Homebrew, Scoop, `go install` or a release you download and verify.
+- amipatched has **no self-update**. Updates come only through `go install` or a release you download and verify.
 - If a check fails, don't run the binary. Please tell us through [SECURITY.md](../SECURITY.md).
 
 Sources (checked 2026-10-26): [GoReleaser cosign signing](https://goreleaser.com/customization/sign/sign/#signing-with-cosign), [cosign verify-blob](https://github.com/sigstore/cosign/blob/main/doc/cosign_verify-blob.md), [Fulcio OIDC identities](https://github.com/sigstore/fulcio/blob/main/docs/oidc.md), [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify), [slsa-verifier](https://github.com/slsa-framework/slsa-verifier).

@@ -87,7 +87,7 @@ signs:
 
 release:
   github:
-    owner: amipatched
+    owner: aditya9277
     name: amipatched
   # Created as a draft. The workflow attaches SLSA provenance and only then
   # publishes; with GitHub immutable releases, assets are locked from then on.
@@ -106,8 +106,9 @@ changelog:
 
 # Homebrew: casks are GoReleaser's recommended way to ship prebuilt binaries
 # (`brews` is deprecated since v2.10). The cask is only generated here
-# (skip_upload); the workflow pushes it to the tap after the release is published.
-# Install: brew install --cask amipatched/tap/amipatched
+# (skip_upload); the workflow pushes it to the tap after the release is
+# published, once the tap exists and PUBLISH_TAPS is on (not yet for v0.1).
+# Install (then): brew install --cask aditya9277/tap/amipatched
 # https://goreleaser.com/customization/publish/homebrew_casks/
 homebrew_casks:
   - name: amipatched
@@ -118,7 +119,7 @@ homebrew_casks:
     description: "Am I patched? Find vulnerable, end-of-life and compromised software on your machine and fix it safely, with your approval."
     skip_upload: true
     repository:
-      owner: amipatched
+      owner: aditya9277
       name: homebrew-tap
     hooks:
       post:
@@ -131,8 +132,9 @@ homebrew_casks:
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/amipatched"]
           end
 
-# Scoop (Windows). Generated only; the workflow pushes it to the bucket.
-# Install: scoop bucket add amipatched https://github.com/amipatched/scoop-bucket
+# Scoop (Windows). Generated only; the workflow pushes it to the bucket when
+# PUBLISH_TAPS is on (not yet for v0.1).
+# Install (then): scoop bucket add amipatched https://github.com/aditya9277/scoop-bucket
 #          scoop install amipatched
 # https://goreleaser.com/customization/publish/scoop/
 scoops:
@@ -143,5 +145,5 @@ scoops:
     license: Apache-2.0
     skip_upload: true
     repository:
-      owner: amipatched
+      owner: aditya9277
       name: scoop-bucket

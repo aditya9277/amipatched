@@ -88,22 +88,27 @@ That adds `Signed-off-by: Your Name <you@example.com>` to the message. Commits w
 
 ## Releases (maintainers)
 
-Releases run from [`.github/workflows/release.yml`](.github/workflows/release.yml) when a maintainer pushes a signed tag:
+Releases run from [`.github/workflows/release.yml`](.github/workflows/release.yml) when a maintainer pushes a `v*` tag on a commit that is already on `main`:
 
 ```sh
-git tag -s v1.2.3 -m "amipatched v1.2.3"
+git tag -a v1.2.3 -m "amipatched v1.2.3"   # or -s to sign it
 git push origin v1.2.3
 ```
 
-The workflow builds, has an independent rebuild on another OS confirm the binaries are byte-identical, waits for a second maintainer's approval, signs with Sigstore, attaches SLSA provenance, publishes, and then updates the Homebrew tap and Scoop bucket. Tags with a `-` (like `v1.0.0-rc.1`) become GitHub pre-releases and skip Homebrew and Scoop.
+The workflow checks the commit is on `main`, builds, has an independent rebuild on another OS confirm the binaries are byte-identical, and then **waits for a reviewer to approve the run on GitHub**. Only after that approval does it sign with Sigstore, attach SLSA provenance and publish. Tags with a `-` (like `v1.0.0-rc.1`) become GitHub pre-releases.
 
 One-time repository setup the workflow depends on:
 
-1. **Environment `release`** (Settings, Environments): add **required reviewers** (at least one maintainer other than the person tagging), turn on "Prevent self-review", and restrict deployments to tags matching `v*`. Without required reviewers, the protected-environment gate does nothing.
-2. **Immutable releases**: turn on in Settings, General, Releases.
-3. **Tag protection**: a tag ruleset for `v*` that limits who can create tags and blocks updates and deletions. The workflow itself refuses tags GitHub can't verify as signed.
-4. **Branch protection on `main`**: require pull requests, **two approvals**, review from code owners, passing CI, and signed commits. (GitHub can't require a different number of approvals per path, so two applies to every PR.)
-5. **Tap and bucket token**: a GitHub App installed only on `amipatched/homebrew-tap` and `amipatched/scoop-bucket` with Contents read/write. Put its client id in the `release` environment's variable `TAP_APP_CLIENT_ID` and its private key in the environment secret `TAP_APP_PRIVATE_KEY`. Never as a repository-wide secret.
-6. **Maintainer accounts**: hardware-key 2FA.
+1. **Public repository.** Artifact attestations and Sigstore's public transparency log are for public code; a release from a private repository fails at the attestation step.
+2. **Environment `release`** (Settings, Environments): add **required reviewers**, restrict deployments to tags matching `v*`, and turn off "Allow administrators to bypass". With one maintainer, that maintainer is the reviewer (leave "Prevent self-review" off); with two or more, turn it on so the person tagging can't approve their own release. Without required reviewers, the gate does nothing.
+3. **Immutable releases**: turn on in Settings, General, Releases.
+4. **Tag protection**: a tag ruleset for `v*` that limits who can create tags and blocks updates and deletions.
+5. **Maintainer accounts**: two-factor authentication, ideally with a passkey or hardware key.
+
+Optional, as the project grows:
+
+- **Signed tags only**: set the repository variable `REQUIRE_SIGNED_TAGS` to `true` and register a GPG or SSH *signing* key on GitHub. The workflow then refuses tags GitHub can't verify.
+- **Homebrew and Scoop**: create `homebrew-tap` and `scoop-bucket` repositories under the same owner, install a GitHub App only on those two with Contents read/write, put its client id in the `release` environment's variable `TAP_APP_CLIENT_ID` and its private key in the environment secret `TAP_APP_PRIVATE_KEY` (never repository-wide), and set the repository variable `PUBLISH_TAPS` to `true`.
+- **Branch protection on `main`** once there are other maintainers: require pull requests, approvals, review from code owners and passing CI.
 
 To try the release config locally without publishing anything: `make snapshot` (needs GoReleaser installed).

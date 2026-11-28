@@ -164,10 +164,17 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}" # GoReleaser's {{ .Version }} is the tag without the leading v
+          # Everything goes outside the checkout: with -buildvcs, any untracked
+          # file in it sets vcs.modified=true in the binary and changes its bytes.
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --porcelain
+            echo "::error::The checkout is not clean before the rebuild."
+            exit 1
+          fi
           for target in darwin_amd64 darwin_arm64 linux_amd64 linux_arm64 windows_amd64 windows_arm64; do
             goos="${target%_*}"
             goarch="${target#*_}"
-            out="rebuild/${target}/amipatched"
+            out="${RUNNER_TEMP}/rebuild/${target}/amipatched"
             if [ "$goos" = windows ]; then out="${out}.exe"; fi
             # Keep these flags identical to .goreleaser.yaml.
             CGO_ENABLED=0 GOTOOLCHAIN=local GOOS="$goos" GOARCH="$goarch" \
@@ -175,8 +182,8 @@ jobs:
               -ldflags "-s -w -X github.com/aditya9277/amipatched/internal/app.Version=${version}" \
               -o "$out" ./cmd/amipatched
             printf '%s  %s\n' "$(shasum -a 256 "$out" | cut -d' ' -f1)" "$target"
-          done | sort -k2 > rebuild.sha256
-          cat rebuild.sha256
+          done | sort -k2 > "${RUNNER_TEMP}/rebuild.sha256"
+          cat "${RUNNER_TEMP}/rebuild.sha256"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -185,7 +192,7 @@ jobs:
 
       - name: Compare with the reference build
         run: |
-          if diff -u reference/binaries.sha256 rebuild.sha256; then
+          if diff -u reference/binaries.sha256 "${RUNNER_TEMP}/rebuild.sha256"; then
             echo "Reproducible: every binary matches."
           else
             echo "::error::Rebuild does not match the reference build. Do not publish; investigate."

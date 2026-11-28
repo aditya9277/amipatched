@@ -403,8 +403,10 @@ func TestBuildManagersAndKinds(t *testing.T) {
 			t.Errorf("%+v", s)
 		}
 		// apt-get only exists on Debian/Ubuntu; elsewhere the step is blocked.
-		if s.Blocked == "" && (s.Commands[0].Argv[0] != "/usr/bin/sudo" || !filepath.IsAbs(s.Commands[0].Argv[2])) {
-			t.Errorf("argv %q", s.Commands[0].Argv)
+		// sudo is resolved through symlinks: on Ubuntu 26.04 /usr/bin/sudo
+		// points at sudo-rs in /usr/lib/cargo/bin.
+		if argv := s.Commands[0].Argv; s.Blocked == "" && (!filepath.IsAbs(argv[0]) || filepath.Base(argv[0]) != "sudo" || !filepath.IsAbs(argv[2])) {
+			t.Errorf("argv %q", argv)
 		}
 	})
 	t.Run("not plannable kinds are skipped with advice", func(t *testing.T) {

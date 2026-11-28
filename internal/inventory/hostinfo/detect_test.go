@@ -166,7 +166,7 @@ func TestDetect(t *testing.T) {
 				}
 				return
 			}
-			wantPath := root + tc.wantEvidence
+			wantPath := filepath.Join(root, filepath.FromSlash(tc.wantEvidence))
 			if item.Confidence != model.Confirmed || item.Location != wantPath || item.Evidence[0].Path != wantPath {
 				t.Errorf("evidence = %q %+v, want Confirmed at %q", item.Confidence, item.Evidence, wantPath)
 			}

@@ -172,8 +172,9 @@ func TestBuildNpmDirect(t *testing.T) {
 		t.Fatalf("steps: %+v skipped: %+v", p.Steps, p.Skipped)
 	}
 	s := p.Steps[0]
-	npm := filepath.Join(sb.bin, "npm")
-	npm, _ = filepath.EvalSymlinks(npm)
+	// EvalSymlinks as the planner does (on Windows it also expands 8.3
+	// short names such as RUNNER~1).
+	npm, _ := filepath.EvalSymlinks(filepath.Join(sb.bin, "npm"+exeSuffix))
 	want := []string{npm, "install", "lodash@4.17.21", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"}
 	if strings.Join(s.Commands[0].Argv, " ") != strings.Join(want, " ") || s.Commands[0].Dir != dir {
 		t.Errorf("argv %q dir %s", s.Commands[0].Argv, s.Commands[0].Dir)
@@ -318,7 +319,7 @@ func TestBuildManagersAndKinds(t *testing.T) {
 		f := pkgFinding("f_p", "minimist", "1.2.5", "1.2.8", dir, true, model.ExploitNone)
 		f.Item.Location = filepath.Join(dir, "pnpm-lock.yaml")
 		p := build1(t, reg, nil, f)
-		if s := p.Steps[0]; s.Manager != "pnpm" || filepath.Base(s.Commands[0].Argv[0]) != "pnpm" || s.Commands[0].Argv[2] != "minimist@1.2.8" {
+		if s := p.Steps[0]; s.Manager != "pnpm" || filepath.Base(s.Commands[0].Argv[0]) != "pnpm"+exeSuffix || s.Commands[0].Argv[2] != "minimist@1.2.8" {
 			t.Errorf("%+v", s)
 		}
 	})

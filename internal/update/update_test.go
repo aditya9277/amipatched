@@ -318,12 +318,14 @@ func TestApplySuccess(t *testing.T) {
 	if m.After[filepath.Join(dir, "package-lock.json")] != sum([]byte(lock("4.17.21"))) {
 		t.Errorf("manifest doesn't record the new hash: %+v", m.After)
 	}
+	// Windows has no Unix permission bits (the journal is private because it
+	// lives in the user's profile).
 	for _, p := range []string{ch.JournalDir, jdir} {
-		if st, _ := os.Stat(p); st.Mode().Perm() != 0o700 {
+		if st, _ := os.Stat(p); runtime.GOOS != "windows" && st.Mode().Perm() != 0o700 {
 			t.Errorf("%s mode %v, want 0700", p, st.Mode().Perm())
 		}
 	}
-	if st, _ := os.Stat(filepath.Join(jdir, "files", "package-lock.json")); st.Mode().Perm() != 0o600 {
+	if st, _ := os.Stat(filepath.Join(jdir, "files", "package-lock.json")); runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
 		t.Errorf("journal file mode %v, want 0600", st.Mode().Perm())
 	}
 

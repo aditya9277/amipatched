@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.aditya9277/amipatched",
+  "title": "amipatched",
+  "description": "Find vulnerable, end-of-life and malicious software on your dev machine; fix only with your approval",
+  "repository": {
+    "url": "https://github.com/aditya9277/amipatched",
+    "source": "github"
+  },
+  "version": "0.0.0",
+  "packages": []
+}

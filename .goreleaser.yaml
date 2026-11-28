@@ -36,6 +36,12 @@ builds:
     ldflags:
       - -s -w -X github.com/aditya9277/amipatched/internal/app.Version={{ .Version }}
     mod_timestamp: "{{ .CommitTimestamp }}"
+    hooks:
+      # One MCP bundle per target for the official MCP Registry
+      # (scripts/mcpb.sh). Bundles are listed in checksums.txt, so they are
+      # covered by the Sigstore signature like every archive.
+      post:
+        - cmd: ./scripts/mcpb.sh "{{ .Path }}" "{{ .Os }}" "{{ .Arch }}" "{{ .Version }}"
 
 archives:
   - id: default
@@ -61,6 +67,8 @@ archives:
 checksum:
   name_template: checksums.txt
   algorithm: sha256
+  extra_files:
+    - glob: ./dist/mcpb/*.mcpb
 
 metadata:
   mod_timestamp: "{{ .CommitTimestamp }}"
@@ -93,6 +101,8 @@ release:
   # publishes; with GitHub immutable releases, assets are locked from then on.
   draft: true
   replace_existing_draft: true
+  extra_files:
+    - glob: ./dist/mcpb/*.mcpb
   prerelease: auto
 
 changelog:

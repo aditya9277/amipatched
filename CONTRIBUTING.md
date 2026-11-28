@@ -97,6 +97,8 @@ git push origin v1.2.3
 
 The workflow checks the commit is on `main`, builds, has an independent rebuild on another OS confirm the binaries are byte-identical, and then **waits for a reviewer to approve the run on GitHub**. Only after that approval does it sign with Sigstore, attach SLSA provenance and publish. Tags with a `-` (like `v1.0.0-rc.1`) become GitHub pre-releases.
 
+After publishing, a last job lists the release in the official MCP Registry as `io.github.aditya9277/amipatched`. GoReleaser builds one MCP bundle (`.mcpb`) per target with [`scripts/mcpb.sh`](scripts/mcpb.sh); the bundles are release assets covered by the signed `checksums.txt`. The job fills in the version and bundle hashes in [`server.json`](server.json) (the `version` and `packages` in the repo copy are placeholders) and publishes with GitHub OIDC, so no registry secret exists. Pre-releases are not listed.
+
 One-time repository setup the workflow depends on:
 
 1. **Public repository.** Artifact attestations and Sigstore's public transparency log are for public code; a release from a private repository fails at the attestation step.

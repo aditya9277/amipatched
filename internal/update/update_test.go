@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -34,7 +35,7 @@ func TestMain(m *testing.M) {
 	if err := os.Mkdir(controlDir, 0o700); err != nil {
 		panic(err)
 	}
-	fakeBinary = filepath.Join(dir, "fakepm")
+	fakeBinary = filepath.Join(dir, "fakepm"+exeSuffix)
 	gobin, err := exec.LookPath("go")
 	if err != nil {
 		panic("go toolchain needed to build the fake package manager: " + err.Error())
@@ -48,6 +49,9 @@ func TestMain(m *testing.M) {
 	os.RemoveAll(dir)
 	os.Exit(code)
 }
+
+// exeSuffix is what a program file needs to be runnable: npm.exe on Windows.
+var exeSuffix = map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
 
 // env is one test's sandbox.
 type env struct {
@@ -90,7 +94,7 @@ func (e *env) fake(name string) string {
 	if err != nil {
 		e.t.Fatal(err)
 	}
-	p := filepath.Join(e.bin, name)
+	p := filepath.Join(e.bin, name+exeSuffix)
 	if err := os.WriteFile(p, b, 0o755); err != nil {
 		e.t.Fatal(err)
 	}
@@ -413,7 +417,7 @@ func TestApplyRefusals(t *testing.T) {
 			return p, a
 		}, "is blocked"},
 		{"shell as program", func(e *env, dir string, p *model.Plan, a *model.Approval) (*model.Plan, *model.Approval) {
-			p.Steps[0].Commands[0].Argv = []string{"/bin/sh", "-c", "npm install lodash"}
+			p.Steps[0].Commands[0].Argv = []string{shell(), "-c", "npm install lodash"}
 			p.Seal()
 			a.PlanHash = p.Hash
 			return p, a
@@ -745,6 +749,9 @@ func TestGitDirtyAndBranch(t *testing.T) {
 		cmd := exec.Command(git, append([]string{"-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "init.defaultBranch=main", "-c", "core.hooksPath=/dev/null"}, args...)...)
 		cmd.Dir = dir
 		cmd.Env = []string{"HOME=" + e.home, "PATH=/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM=1"}
+		if runtime.GOOS == "windows" { // Git for Windows needs its own PATH and SystemRoot
+			cmd.Env = append(cmd.Env, "PATH="+os.Getenv("PATH"), "SystemRoot="+os.Getenv("SystemRoot"))
+		}
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v %s", args, err, out)
 		}
@@ -828,4 +835,12 @@ func TestRollbackWithoutJournalIsHonest(t *testing.T) {
 			}
 		})
 	}
+}
+
+// shell is an absolute path to the system shell.
+func shell() string {
+	if runtime.GOOS == "windows" {
+		return filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe")
+	}
+	return "/bin/sh"
 }

@@ -3,6 +3,7 @@ package schedule
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -116,7 +117,7 @@ func cronSchedule(every time.Duration) string {
 func cronLine(j Job) string {
 	out := "> /dev/null 2>&1"
 	if j.LogDir != "" {
-		out = ">> " + cronQuote(filepath.Join(j.LogDir, "watch.log")) + " 2>&1"
+		out = ">> " + cronQuote(path.Join(j.LogDir, "watch.log")) + " 2>&1" // crontabs are Unix-only
 	}
 	return cronSchedule(j.Every) + " " + cronQuote(j.Exe) + " " + strings.Join(tickArgs, " ") + " " + out + " " + cronTag
 }

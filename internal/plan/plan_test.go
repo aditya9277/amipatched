@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -96,8 +97,13 @@ func newSandbox(t *testing.T, programs ...string) *sandbox {
 	return sb
 }
 
+// program puts a fake program on PATH. The plan only resolves and hashes
+// programs (it never runs them), so the content is just bytes to hash. On
+// Windows a program needs an extension to be found, as npm.cmd or fnm.exe.
+var exeSuffix = map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
+
 func (sb *sandbox) program(name, content string) string {
-	p := filepath.Join(sb.bin, name)
+	p := filepath.Join(sb.bin, name+exeSuffix)
 	if err := os.WriteFile(p, []byte(content), 0o755); err != nil {
 		sb.t.Fatal(err)
 	}
@@ -440,7 +446,7 @@ func TestBuildManagersAndKinds(t *testing.T) {
 func TestBuildShimRefused(t *testing.T) {
 	sb := newSandbox(t)
 	mise := sb.program("mise", "#!/bin/sh\n")
-	if err := os.Symlink(mise, filepath.Join(sb.bin, "npm")); err != nil {
+	if err := os.Symlink(mise, filepath.Join(sb.bin, "npm"+exeSuffix)); err != nil {
 		t.Fatal(err)
 	}
 	dir := sb.project("shop", npmProjectFiles(""))

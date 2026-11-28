@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -89,8 +90,9 @@ func TestSaveIsPrivate(t *testing.T) {
 	if err := c.Save(p); err != nil {
 		t.Fatal(err)
 	}
-	st, _ := os.Stat(p)
-	if st.Mode().Perm() != 0o600 {
+	// Windows has no Unix permission bits; the file is private because it
+	// lives in the user's profile, which only that user can read.
+	if st, _ := os.Stat(p); runtime.GOOS != "windows" && st.Mode().Perm() != 0o600 {
 		t.Fatalf("perms %v", st.Mode().Perm())
 	}
 	got, err := Load(p)

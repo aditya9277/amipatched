@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -82,11 +83,13 @@ func testJob() Job {
 }
 
 func TestCheckJob(t *testing.T) {
-	j, err := checkJob(Job{Exe: "/bin/amipatched", Home: "/home/sam"})
+	home := t.TempDir() // absolute on every OS
+	exe := filepath.Join(home, "amipatched")
+	j, err := checkJob(Job{Exe: exe, Home: home})
 	if err != nil || j.Every != time.Hour {
 		t.Errorf("defaults: %+v %v", j, err)
 	}
-	if j, _ := checkJob(Job{Exe: "/bin/a", Home: "/h", Every: time.Second}); j.Every != minEvery {
+	if j, _ := checkJob(Job{Exe: exe, Home: home, Every: time.Second}); j.Every != minEvery {
 		t.Errorf("minimum interval: %v", j.Every)
 	}
 	for _, bad := range []Job{
@@ -146,7 +149,7 @@ func TestLaunchdInstallUninstallQuery(t *testing.T) {
 	if b, err := os.ReadFile(plist); err != nil || !strings.Contains(string(b), "<string>--tick</string>") {
 		t.Errorf("plist not written: %v", err)
 	}
-	if info, _ := os.Stat(plist); info.Mode().Perm() != 0o644 {
+	if info, _ := os.Stat(plist); runtime.GOOS != "windows" && info.Mode().Perm() != 0o644 {
 		t.Errorf("plist mode %v", info.Mode().Perm())
 	}
 	if !f.ran("/sys/launchctl bootstrap gui/501 "+plist) || !f.ran("/sys/launchctl bootout gui/501/dev.amipatched.watch") {

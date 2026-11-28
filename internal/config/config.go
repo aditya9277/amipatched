@@ -189,7 +189,8 @@ func expandAll(in []string) []string {
 }
 
 func expandHome(p string) string {
-	if len(p) >= 2 && p[:2] == "~/" {
+	// ~\ is how Windows users write it.
+	if len(p) >= 2 && p[0] == '~' && (p[1] == '/' || p[1] == filepath.Separator) {
 		if h, err := os.UserHomeDir(); err == nil {
 			return filepath.Join(h, p[2:])
 		}

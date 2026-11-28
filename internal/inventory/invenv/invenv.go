@@ -4,6 +4,7 @@ package invenv
 
 import (
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/aditya9277/amipatched/internal/model"
@@ -28,12 +29,14 @@ func (e Env) Log(format string, args ...any) {
 	}
 }
 
-// Sys returns an absolute system path under Root (for testability).
+// Sys returns an absolute system path under Root (for testability). The
+// path is written with forward slashes; under a Root it gets the host's
+// separators, so a fake root on Windows doesn't produce mixed paths.
 func (e Env) Sys(path string) string {
 	if e.Root == "" {
 		return path
 	}
-	return e.Root + path
+	return filepath.Join(e.Root, filepath.FromSlash(path))
 }
 
 // Time returns the current time.

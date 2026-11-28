@@ -35,7 +35,7 @@ func main() {
 		f.Write(append(rec, '\n'))
 		f.Close()
 	}
-	key := filepath.Base(os.Args[0])
+	key := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") // npm.exe on Windows
 	if len(os.Args) > 1 {
 		key += " " + os.Args[1]
 	}

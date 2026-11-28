@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -341,15 +342,18 @@ func TestApplyRejectsBypassArgument(t *testing.T) {
 }
 
 func TestScanExclude(t *testing.T) {
-	t.Setenv("HOME", "/home/sam")
+	home := t.TempDir()
+	t.Setenv("HOME", home)        // os.UserHomeDir on Unix
+	t.Setenv("USERPROFILE", home) // and on Windows
+	old := filepath.Join(t.TempDir(), "old")
 	rep := sampleReport()
-	rep.Excluded = []string{"/home/sam/Work"}
+	rep.Excluded = []string{filepath.Join(home, "Work")}
 	fb := &fakeBackend{report: rep}
 	cs := connect(t, fb, nil)
-	res := call(t, cs, "scan", map[string]any{"exclude": []string{"~/Work", "/opt/old/"}})
+	res := call(t, cs, "scan", map[string]any{"exclude": []string{"~/Work", old + string(filepath.Separator)}})
 	var out ReportOutput
 	structured(t, res, &out)
-	if !slices.Equal(fb.scanOpts.Exclude, []string{"/home/sam/Work", "/opt/old"}) {
+	if !slices.Equal(fb.scanOpts.Exclude, []string{filepath.Join(home, "Work"), old}) {
 		t.Errorf("exclude passed as %v", fb.scanOpts.Exclude)
 	}
 	// Never silent: the agent sees what was skipped, in data and in text.

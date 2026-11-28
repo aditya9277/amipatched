@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 )
@@ -25,7 +26,8 @@ func launchdLogDir(j Job) string {
 	if j.LogDir != "" {
 		return j.LogDir
 	}
-	return filepath.Join(j.Home, "Library", "Logs", "amipatched")
+	// path, not filepath: the plist is for macOS whatever builds it.
+	return path.Join(j.Home, "Library", "Logs", "amipatched")
 }
 
 // launchdPlist renders the agent: run `<exe> watch --tick` every j.Every,
@@ -45,7 +47,7 @@ func launchdPlist(j Job) []byte {
 	for _, a := range append([]string{j.Exe}, tickArgs...) {
 		fmt.Fprintf(&b, "\t\t<string>%s</string>\n", xmlEscape(a))
 	}
-	logFile := xmlEscape(filepath.Join(launchdLogDir(j), "watch.log"))
+	logFile := xmlEscape(path.Join(launchdLogDir(j), "watch.log"))
 	b.WriteString(`	</array>
 	<key>StartInterval</key>
 	<integer>` + strconv.Itoa(int(j.Every.Seconds())) + `</integer>

@@ -160,7 +160,7 @@ func TestDiscoverFixture(t *testing.T) {
 			if it.Direct != tc.direct || it.Ecosystem != "npm" || it.Manager != "npm" || it.Confidence != model.Confirmed {
 				t.Errorf("%s = direct %v eco %q manager %q conf %q", tc.key, it.Direct, it.Ecosystem, it.Manager, it.Confidence)
 			}
-			if !strings.HasSuffix(it.Location, "node-app/package-lock.json") || !strings.HasPrefix(it.PURL, "pkg:npm/") {
+			if !strings.HasSuffix(it.Location, filepath.FromSlash("node-app/package-lock.json")) || !strings.HasPrefix(it.PURL, "pkg:npm/") {
 				t.Errorf("%s location %q purl %q", tc.key, it.Location, it.PURL)
 			}
 		}

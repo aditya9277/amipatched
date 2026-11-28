@@ -5,8 +5,8 @@ package posture
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Check inspects configuration relevant to the inventory (package manager

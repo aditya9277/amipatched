@@ -8,7 +8,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/amipatched/amipatched/internal/inventory/ioc"
+	"github.com/aditya9277/amipatched/internal/inventory/ioc"
 )
 
 // directNames collects the dependency names a project declares directly, per

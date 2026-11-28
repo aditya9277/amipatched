@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/safeexec"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // TestMain replaces every seam that could touch the real machine with a

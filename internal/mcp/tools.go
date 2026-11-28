@@ -13,9 +13,9 @@ import (
 
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/amipatched/amipatched/internal/app"
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // handlers implements the tools on top of a backend.

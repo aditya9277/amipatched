@@ -12,11 +12,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // ObsDistrustedCA is the observation code for a distrusted CA found in the

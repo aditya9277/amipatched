@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // This file decides whether an installed runtime version satisfies a pin

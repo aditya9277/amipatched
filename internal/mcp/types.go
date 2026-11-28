@@ -3,7 +3,7 @@ package mcp
 import (
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Tool inputs and outputs. The SDK derives each tool's JSON Schema from these

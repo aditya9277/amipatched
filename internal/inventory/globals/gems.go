@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // gems reads installed Ruby gems from the file names in specifications

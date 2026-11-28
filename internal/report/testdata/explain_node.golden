@@ -40,6 +40,6 @@ How sure are we?
   Exploitation: not known to be exploited. Exposure: in-use. Impact: medium.
 
 Sources
-  - amipatched-curated https://github.com/amipatched/amipatched/tree/main/internal/curated/data
+  - amipatched-curated https://github.com/aditya9277/amipatched/tree/main/internal/curated/data
   - bitnami https://github.com/bitnami/vulndb (fetched 26 Oct 2026)
   - nodejs https://nodejs.org/en/blog/vulnerability (fetched 26 Oct 2026)

@@ -34,7 +34,7 @@ builds:
       - -buildvcs=true
     # Keep these identical to the `rebuild` job in release.yml.
     ldflags:
-      - -s -w -X github.com/amipatched/amipatched/internal/app.Version={{ .Version }}
+      - -s -w -X github.com/aditya9277/amipatched/internal/app.Version={{ .Version }}
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
@@ -114,7 +114,7 @@ homebrew_casks:
     ids: [default]
     binaries: [amipatched]
     directory: Casks
-    homepage: "https://github.com/amipatched/amipatched"
+    homepage: "https://github.com/aditya9277/amipatched"
     description: "Am I patched? Find vulnerable, end-of-life and compromised software on your machine and fix it safely, with your approval."
     skip_upload: true
     repository:
@@ -138,7 +138,7 @@ homebrew_casks:
 scoops:
   - name: amipatched
     ids: [default]
-    homepage: "https://github.com/amipatched/amipatched"
+    homepage: "https://github.com/aditya9277/amipatched"
     description: "Am I patched? Find vulnerable, end-of-life and compromised software and fix it safely, with your approval."
     license: Apache-2.0
     skip_upload: true

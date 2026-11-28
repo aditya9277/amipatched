@@ -56,7 +56,7 @@ var AllowedHosts = map[string]bool{
 }
 
 // UserAgent is deliberately generic.
-const UserAgent = "amipatched (+https://github.com/amipatched/amipatched)"
+const UserAgent = "amipatched (+https://github.com/aditya9277/amipatched)"
 
 // ErrNotModified is returned when the server answers 304.
 var ErrNotModified = errors.New("not modified")

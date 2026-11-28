@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // redactor prepares data for display. It always shows $HOME as ~ and, in

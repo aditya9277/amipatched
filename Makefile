@@ -5,7 +5,7 @@
 GO      ?= go
 BIN     ?= bin/amipatched
 VERSION ?= dev
-LDFLAGS := -s -w -X github.com/amipatched/amipatched/internal/app.Version=$(VERSION)
+LDFLAGS := -s -w -X github.com/aditya9277/amipatched/internal/app.Version=$(VERSION)
 
 .PHONY: help build test race vet fmt fmt-check lint snapshot install clean
 

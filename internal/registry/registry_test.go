@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/fetch"
 )
 
 // fixtureServer serves recorded registry responses (testdata/, fetched from

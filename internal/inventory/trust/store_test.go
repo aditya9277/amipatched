@@ -18,9 +18,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // newCertPEM creates a self-signed CA certificate and returns its PEM

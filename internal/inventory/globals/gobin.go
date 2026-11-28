@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // maxGoBinary caps the size of a binary we parse for Go build info.

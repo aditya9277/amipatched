@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 func req(name, ver, from string, direct bool, present ...string) Request {

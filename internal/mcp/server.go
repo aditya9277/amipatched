@@ -10,8 +10,8 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/amipatched/amipatched/internal/app"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Instructions is sent to the agent when it connects (the MCP "initialize"

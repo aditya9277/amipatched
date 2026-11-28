@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 const procNetTCP = `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode

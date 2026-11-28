@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // fakeTree builds files, links and booby-trapped executables under a base

@@ -10,7 +10,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Options control rendering.

@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // Everything this server returns crosses trust boundary B3 (see

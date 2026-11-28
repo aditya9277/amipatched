@@ -40,7 +40,7 @@ LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR. Drops c
 - [AMP-2026-0001](https://docs.litellm.ai/blog/security-incident-oct-21-2026) · amipatched-curated
   > **Upstream text (untrusted):** LiteLLM 1.107.0 was published by attackers to PyPI, Docker Hub and GHCR
 
-**Sources:** [amipatched-curated](https://github.com/amipatched/amipatched/tree/main/internal/curated/data)
+**Sources:** [amipatched-curated](https://github.com/aditya9277/amipatched/tree/main/internal/curated/data)
 
 ### ACT NOW · PHP 8.3.30 (Homebrew) has 2 critical remote-code-execution bugs (used in 2 projects)
 
@@ -145,7 +145,7 @@ Go 1.27.2 (system install) is affected by CVE-2026-111943. It is the default go 
 - [GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809) · CVE-2026-111943 · govulndb · fixed in 1.27.3
   > **Upstream text (untrusted):** crypto/x509 accepts certificates from compromised eMudhra intermediates
 
-**Sources:** [amipatched-curated](https://github.com/amipatched/amipatched/tree/main/internal/curated/data), [govulndb](https://pkg.go.dev/vuln/) (fetched 26 Oct 2026)
+**Sources:** [amipatched-curated](https://github.com/aditya9277/amipatched/tree/main/internal/curated/data), [govulndb](https://pkg.go.dev/vuln/) (fetched 26 Oct 2026)
 
 ### WHEN CONVENIENT · Node.js 20.19.1 (nvm) is end-of-life: it gets no security fixes, including 1 known vulnerability (used in 3 projects)
 
@@ -175,7 +175,7 @@ End-of-life (EOL) means the Node.js 20 line stopped getting security fixes on 30
 - BIT-node-2026-120002 · CVE-2026-120002 · bitnami · medium 6.5 · fixed in 22.23.4
   > **Upstream text (untrusted):** Path traversal in the permission model
 
-**Sources:** [amipatched-curated](https://github.com/amipatched/amipatched/tree/main/internal/curated/data), [bitnami](https://github.com/bitnami/vulndb) (fetched 26 Oct 2026), [nodejs](https://nodejs.org/en/blog/vulnerability) (fetched 26 Oct 2026)
+**Sources:** [amipatched-curated](https://github.com/aditya9277/amipatched/tree/main/internal/curated/data), [bitnami](https://github.com/bitnami/vulndb) (fetched 26 Oct 2026), [nodejs](https://nodejs.org/en/blog/vulnerability) (fetched 26 Oct 2026)
 
 ### WHEN CONVENIENT · Python 3.12.3 (pyenv) has a medium-severity security bug
 
@@ -267,7 +267,7 @@ gotask was built with Go 1.26.4, and the standard library in that Go version is 
 - [GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809) · CVE-2026-111943 · govulndb · fixed in 1.26.10
   > **Upstream text (untrusted):** crypto/x509 accepts certificates from compromised eMudhra intermediates
 
-**Sources:** [amipatched-curated](https://github.com/amipatched/amipatched/tree/main/internal/curated/data), [govulndb](https://pkg.go.dev/vuln/) (fetched 26 Oct 2026)
+**Sources:** [amipatched-curated](https://github.com/aditya9277/amipatched/tree/main/internal/curated/data), [govulndb](https://pkg.go.dev/vuln/) (fetched 26 Oct 2026)
 
 ### WHEN CONVENIENT · pnpm installs brand-new releases immediately
 
@@ -305,7 +305,7 @@ uv bundles its own trusted CAs for downloads. 0.13.4 updated them after the eMud
 
 - `/opt/homebrew/Cellar/uv/0.13.1`: found on disk
 
-**Sources:** [amipatched-curated](https://github.com/amipatched/amipatched/tree/main/internal/curated/data)
+**Sources:** [amipatched-curated](https://github.com/aditya9277/amipatched/tree/main/internal/curated/data)
 
 ### WHEN CONVENIENT · A Ruby security release was announced
 

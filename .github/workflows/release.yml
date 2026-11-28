@@ -147,7 +147,7 @@ jobs:
             # Keep these flags identical to .goreleaser.yaml.
             CGO_ENABLED=0 GOTOOLCHAIN=local GOOS="$goos" GOARCH="$goarch" \
               go build -trimpath -buildvcs=true \
-              -ldflags "-s -w -X github.com/amipatched/amipatched/internal/app.Version=${version}" \
+              -ldflags "-s -w -X github.com/aditya9277/amipatched/internal/app.Version=${version}" \
               -o "$out" ./cmd/amipatched
             printf '%s  %s\n' "$(shasum -a 256 "$out" | cut -d' ' -f1)" "$target"
           done | sort -k2 > rebuild.sha256

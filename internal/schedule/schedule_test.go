@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

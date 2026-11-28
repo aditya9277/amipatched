@@ -8,10 +8,10 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/consent"
-	"github.com/amipatched/amipatched/internal/inventory"
-	"github.com/amipatched/amipatched/internal/schedule"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/consent"
+	"github.com/aditya9277/amipatched/internal/inventory"
+	"github.com/aditya9277/amipatched/internal/schedule"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // Check is one doctor result.

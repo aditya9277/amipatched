@@ -1,7 +1,7 @@
 package match
 
 import (
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // matchBinary handles compiled programs (mostly from `go install`). A Go

@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/paths"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/paths"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // fakeMachine builds a complete fake computer: a home directory, a system root

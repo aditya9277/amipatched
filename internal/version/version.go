@@ -14,7 +14,7 @@ import (
 
 	"github.com/google/osv-scalibr/semantic"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Normalize cleans a version string for a runtime scheme: strips "v"/"go"

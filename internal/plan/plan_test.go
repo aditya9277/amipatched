@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/plan/precond"
-	"github.com/amipatched/amipatched/internal/registry"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/plan/precond"
+	"github.com/aditya9277/amipatched/internal/registry"
 )
 
 // Planner tests never execute anything: the "package managers" on PATH are

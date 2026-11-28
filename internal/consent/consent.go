@@ -17,8 +17,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Errors returned by Approve.

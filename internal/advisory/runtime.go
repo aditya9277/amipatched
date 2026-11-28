@@ -3,8 +3,8 @@ package advisory
 import (
 	"sort"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // Runtime vendors publish "fixed in 8.3.36 and 8.4.27" style data: one fix

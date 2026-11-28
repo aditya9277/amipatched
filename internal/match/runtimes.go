@@ -5,8 +5,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // upcomingEOLWindow: vulnerable findings mention an end-of-life date this close.

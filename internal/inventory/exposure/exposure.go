@@ -5,8 +5,8 @@ package exposure
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Listening returns listening TCP sockets. Linux reads /proc/net; macOS runs

@@ -4,7 +4,7 @@ import (
 	"context"
 	"runtime"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
 )
 
 // discover runs every reader, resolves the PATH defaults and, only in probe

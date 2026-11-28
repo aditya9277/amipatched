@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // nodeLTSCodenames maps Node.js LTS codenames to major versions

@@ -8,7 +8,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/fetch"
 )
 
 // VersionInfo is what we know about one published version.

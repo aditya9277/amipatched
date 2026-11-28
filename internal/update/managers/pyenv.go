@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // pyenv: https://github.com/pyenv/pyenv/blob/master/COMMANDS.md#pyenv-install
 // Compiles Python from source. -s (--skip-existing) is required: without it,

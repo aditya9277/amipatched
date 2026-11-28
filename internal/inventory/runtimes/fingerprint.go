@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Byte-pattern fingerprints identify a runtime's version from strings

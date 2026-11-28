@@ -12,8 +12,8 @@ import (
 	"context"
 	"os"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // Discover returns Kind extension items.

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/fsafe"
 )
 
 func write(t *testing.T, path, content string) {

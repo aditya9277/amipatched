@@ -6,7 +6,7 @@ package runtimes
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
 )
 
 // Discover returns one model.Item (Kind runtime, Ecosystem "runtime") per

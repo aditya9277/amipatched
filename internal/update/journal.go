@@ -11,7 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/amipatched/amipatched/internal/plan/precond"
+	"github.com/aditya9277/amipatched/internal/plan/precond"
 )
 
 // The journal: before a step changes anything, every file it may change is

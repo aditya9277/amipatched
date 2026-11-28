@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // Linux: zenity (GNOME and most desktops) or kdialog (KDE), from fixed

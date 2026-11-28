@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // govulndbSource syncs Go toolchain advisories from the Go vulnerability

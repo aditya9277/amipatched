@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 
 	_ "modernc.org/sqlite" // pure-Go driver: static, CGO-free builds
 )

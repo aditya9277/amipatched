@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // Tests never touch the network: every feed is served from testdata/ by an

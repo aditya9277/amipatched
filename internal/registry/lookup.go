@@ -14,8 +14,8 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // Registry base URLs. They are variables only so tests can point them at an

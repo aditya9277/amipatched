@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // assign runs the decision tree on every finding, then sorts.

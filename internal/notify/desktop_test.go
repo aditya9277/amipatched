@@ -13,7 +13,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // TestMain makes sure no test ever shows a real notification.

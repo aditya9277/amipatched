@@ -4,10 +4,10 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/brew"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/brew"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // inspectAt is inspect for installs whose metadata lives in a subdirectory

@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/fetch"
 )
 
 // Several runtime advisory databases live in GitHub repositories (PSF,

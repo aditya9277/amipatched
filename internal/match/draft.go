@@ -3,8 +3,8 @@ package match
 import (
 	"sort"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // hit is one advisory that affects one item version.

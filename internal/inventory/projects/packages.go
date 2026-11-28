@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // chooseExtractFiles picks, per ecosystem, the lockfiles SCALIBR can read;

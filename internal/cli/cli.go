@@ -18,12 +18,12 @@ import (
 	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
 
-	"github.com/amipatched/amipatched/internal/app"
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/mcp"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/report"
-	"github.com/amipatched/amipatched/internal/schedule"
+	"github.com/aditya9277/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/mcp"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/report"
+	"github.com/aditya9277/amipatched/internal/schedule"
 )
 
 // Exit codes.

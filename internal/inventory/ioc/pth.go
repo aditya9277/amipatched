@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
 )
 
 // maxPth caps how much of a .pth file we read; bigger ones count as unknown.

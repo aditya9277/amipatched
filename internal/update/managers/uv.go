@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // uv: pin the one package in uv.lock, then sync .venv from the lockfile if
 // the project has one. --no-build refuses to build source distributions, so

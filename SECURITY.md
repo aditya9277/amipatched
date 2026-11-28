@@ -6,7 +6,7 @@ amipatched can install software on people's machines, so we take reports serious
 
 Please **don't open a public issue** for security problems.
 
-1. Go to the repository's **Security** tab and click **Report a vulnerability** ([direct link](https://github.com/amipatched/amipatched/security/advisories/new)). This opens a private GitHub Security Advisory that only maintainers can see.
+1. Go to the repository's **Security** tab and click **Report a vulnerability** ([direct link](https://github.com/aditya9277/amipatched/security/advisories/new)). This opens a private GitHub Security Advisory that only maintainers can see.
 2. Tell us what you found, how to reproduce it, which version you used (`amipatched version`), and what an attacker could do with it.
 
 If you can't use GitHub advisories, open a public issue that says only "please contact me about a security issue", with no details, and a maintainer will reach out.
@@ -60,7 +60,7 @@ amipatched has no self-update mechanism by design. Update through Homebrew, Scoo
 
 Every release is built by our GitHub Actions release workflow from a signed tag, only after a second maintainer approves it in a protected environment. Before publishing, an independent rebuild on a different operating system must produce byte-identical binaries. Each release carries:
 
-- **Sigstore signature** (keyless): `checksums.txt.sigstore.json`, a bundle tying `checksums.txt` to our release workflow's identity, `https://github.com/amipatched/amipatched/.github/workflows/release.yml@refs/tags/<tag>`, issued via `https://token.actions.githubusercontent.com`.
+- **Sigstore signature** (keyless): `checksums.txt.sigstore.json`, a bundle tying `checksums.txt` to our release workflow's identity, `https://github.com/aditya9277/amipatched/.github/workflows/release.yml@refs/tags/<tag>`, issued via `https://token.actions.githubusercontent.com`.
 - **SLSA Build Level 3 provenance**: `amipatched.intoto.jsonl`, from the official SLSA GitHub generator.
 - **GitHub artifact attestations**, checkable with `gh attestation verify`.
 - **SBOMs** (SPDX JSON) for every archive.

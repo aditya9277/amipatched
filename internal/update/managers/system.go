@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // System packages (Linux): the only templates that use sudo. They are always
 // Risk "system", so the consent dialog shows each one on its own, with the

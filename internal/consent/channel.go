@@ -4,7 +4,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // Choosing the approval channel.

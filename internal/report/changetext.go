@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // maxTailLines caps command output shown for a failed step.

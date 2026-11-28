@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // getenv reads environment variables. It is a variable so tests can supply a

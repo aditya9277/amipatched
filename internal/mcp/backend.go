@@ -3,8 +3,8 @@ package mcp
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/app"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // backend is the slice of *app.App that the MCP server uses.

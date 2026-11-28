@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Online mode (the default, decision D4) asks api.osv.dev about the

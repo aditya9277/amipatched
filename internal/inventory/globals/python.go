@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // siteDir is one site-packages directory to read.

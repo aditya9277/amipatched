@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // dotnetSource syncs .NET security fixes and support dates from Microsoft's

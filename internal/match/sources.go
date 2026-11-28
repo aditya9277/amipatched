@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // sourceHomepages are where a reader can check a source themselves.
@@ -23,7 +23,7 @@ var sourceHomepages = map[string]string{
 	"epss":           "https://www.first.org/epss/",
 	"endoflife.date": "https://endoflife.date",
 	"brew-vulns":     "https://docs.brew.sh/Manpage",
-	sourceCurated:    "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+	sourceCurated:    "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
 	"vulnrichment":   "https://github.com/cisagov/vulnrichment",
 	"java":           "https://adoptium.net/support/",
 	"rust":           "https://rustsec.org",

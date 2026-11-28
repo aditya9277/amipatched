@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/plan"
-	"github.com/amipatched/amipatched/internal/textsafe"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/plan"
+	"github.com/aditya9277/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // finalize turns a draft into a Finding: kind, fix, confidence, the

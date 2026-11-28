@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/match"
-	"github.com/amipatched/amipatched/internal/match/matchtest"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/prioritize"
-	"github.com/amipatched/amipatched/internal/report"
+	"github.com/aditya9277/amipatched/internal/match"
+	"github.com/aditya9277/amipatched/internal/match/matchtest"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/prioritize"
+	"github.com/aditya9277/amipatched/internal/report"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files in testdata/")

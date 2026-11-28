@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // fakeRunner never touches the real machine.

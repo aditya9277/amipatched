@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // javaSource records the latest update per Java release line.

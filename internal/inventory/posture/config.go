@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
 )
 
 // Config files read here (.npmrc, .yarnrc.yml, bunfig.toml, pnpm rc) can hold

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // toolTimeout bounds lsof and netstat. Both normally answer in well under a second.

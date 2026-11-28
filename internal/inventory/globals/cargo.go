@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/fsafe"
 )
 
 // cargoInstalls reads `cargo install` records. Cargo keeps them in

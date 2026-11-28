@@ -8,9 +8,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Home is the fake home directory used in fixtures.

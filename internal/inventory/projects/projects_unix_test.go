@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/fsafe"
 )
 
 // TestEnvFileNeverOpened makes .env a FIFO: opening a FIFO for reading blocks

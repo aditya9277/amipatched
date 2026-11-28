@@ -1,4 +1,4 @@
-module github.com/amipatched/amipatched
+module github.com/aditya9277/amipatched
 
 go 1.27.3
 

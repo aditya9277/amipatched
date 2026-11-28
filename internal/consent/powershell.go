@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // Windows: Windows PowerShell (from %SystemRoot%\System32\WindowsPowerShell)

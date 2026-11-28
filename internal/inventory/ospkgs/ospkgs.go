@@ -11,9 +11,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Discover returns Kind os-package items. host supplies the OSV ecosystem

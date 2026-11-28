@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // volta: https://docs.volta.sh/reference/install
 // "volta install node@<version>" downloads the version AND makes it your

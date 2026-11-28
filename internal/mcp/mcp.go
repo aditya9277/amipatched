@@ -13,7 +13,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/amipatched/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/app"
 )
 
 // Serve runs the MCP server on the given streams until ctx is done or the

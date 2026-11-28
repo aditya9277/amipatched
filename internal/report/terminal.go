@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Terminal layout limits: the default view should fit on one screen.

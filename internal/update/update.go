@@ -6,8 +6,8 @@ package update
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Verifier re-checks the machine after a step. The app supplies one backed by

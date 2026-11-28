@@ -3,7 +3,7 @@ package match
 import (
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // headsUpWindow is how long a pre-announcement stays relevant.

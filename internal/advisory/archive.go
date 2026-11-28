@@ -10,7 +10,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/fetch"
 )
 
 // Rule D-4: archives are hostile input. Trivy's GHSA-mcj4-mphf-j9ff (June

@@ -89,7 +89,7 @@
       "sources": [
         {
           "name": "amipatched-curated",
-          "url": "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+          "url": "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
           "fetched_at": "0001-01-01T00:00:00Z"
         }
       ],
@@ -439,7 +439,7 @@
       "sources": [
         {
           "name": "amipatched-curated",
-          "url": "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+          "url": "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
           "fetched_at": "0001-01-01T00:00:00Z"
         },
         {
@@ -539,7 +539,7 @@
       "sources": [
         {
           "name": "amipatched-curated",
-          "url": "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+          "url": "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
           "fetched_at": "0001-01-01T00:00:00Z"
         },
         {
@@ -778,7 +778,7 @@
       "sources": [
         {
           "name": "amipatched-curated",
-          "url": "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+          "url": "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
           "fetched_at": "0001-01-01T00:00:00Z"
         },
         {
@@ -850,7 +850,7 @@
       "sources": [
         {
           "name": "amipatched-curated",
-          "url": "https://github.com/amipatched/amipatched/tree/main/internal/curated/data",
+          "url": "https://github.com/aditya9277/amipatched/tree/main/internal/curated/data",
           "fetched_at": "0001-01-01T00:00:00Z"
         }
       ],

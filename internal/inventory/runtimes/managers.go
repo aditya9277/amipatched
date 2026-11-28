@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // versionRoot describes one version manager directory whose children are

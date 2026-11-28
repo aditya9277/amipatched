@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // phpSource syncs PHP advisories, releases and support dates. Verified 2026-10-26:

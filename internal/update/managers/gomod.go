@@ -3,7 +3,7 @@ package managers
 import (
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // go: require the fixed module version, then tidy go.mod/go.sum.

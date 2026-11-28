@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Source is one upstream feed adapter. Each source lives in its own

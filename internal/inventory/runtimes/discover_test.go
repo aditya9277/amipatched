@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // macFixture is the author's kind of Mac: Homebrew php@8.3 8.3.30, Node 20

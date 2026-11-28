@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // rbenv + ruby-build: https://github.com/rbenv/ruby-build#readme
 // Compiles Ruby from source. -s (--skip-existing): without a terminal,

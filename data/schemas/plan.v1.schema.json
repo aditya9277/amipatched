@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/amipatched/amipatched/main/data/schemas/plan.v1.schema.json",
+  "$id": "https://raw.githubusercontent.com/aditya9277/amipatched/main/data/schemas/plan.v1.schema.json",
   "title": "amipatched plan (amipatched.plan/v1)",
   "description": "Output of `amipatched plan --json`. A plan never executes anything; `amipatched apply <id>` runs it only after a human approves.",
   "type": "object",

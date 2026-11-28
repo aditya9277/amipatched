@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // npm: lockfile first, then (only if node_modules exists) a clean install
 // from the new lockfile. Install scripts are off twice over: the

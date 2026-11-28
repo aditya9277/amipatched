@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // asdf (0.16+): https://asdf-vm.com/manage/versions.html
 // "asdf install <plugin> <version>" installs side by side. It doesn't change

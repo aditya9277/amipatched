@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // composer: update one package (pinned to the exact version) and its
 // dependencies, with scripts and plugins off.

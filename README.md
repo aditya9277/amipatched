@@ -4,7 +4,7 @@
 
 **Ask your AI agent "am I patched?" Get a straight answer in plain English, and fixes you approve with one click and can undo.**
 
-[![CI](https://github.com/amipatched/amipatched/actions/workflows/ci.yml/badge.svg)](https://github.com/amipatched/amipatched/actions/workflows/ci.yml)
+[![CI](https://github.com/aditya9277/amipatched/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya9277/amipatched/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Go 1.27.3+](https://img.shields.io/badge/go-1.27.3%2B-00ADD8.svg)](go.mod)
 [![Status: preview](https://img.shields.io/badge/status-preview-orange.svg)](#status)
@@ -74,10 +74,10 @@ It's built for AI agents. Your agent (Claude Code, Codex, Cursor, Gemini, Copilo
 **1. Install**
 
 ```sh
-go install github.com/amipatched/amipatched/cmd/amipatched@latest   # Go 1.27.3 or newer
+go install github.com/aditya9277/amipatched/cmd/amipatched@latest   # Go 1.27.3 or newer
 ```
 
-Or download a binary from [Releases](https://github.com/amipatched/amipatched/releases) and [verify it](docs/VERIFYING-RELEASES.md) (signed with Sigstore, with SLSA provenance).
+Or download a binary from [Releases](https://github.com/aditya9277/amipatched/releases) and [verify it](docs/VERIFYING-RELEASES.md) (signed with Sigstore, with SLSA provenance).
 
 **2. Connect it to your agent** (once)
 
@@ -215,7 +215,7 @@ amipatched stands on other people's work; you may want these tools too.
 
 ## Status
 
-**v0.1 is a preview.** The complete loop (scan, explain, plan, approve, apply, verify, undo) works, is covered by a test suite that runs against fake machines, and has been tried end to end with a real agent on macOS. Expect rough edges, and please [open an issue](https://github.com/amipatched/amipatched/issues) when you hit one.
+**v0.1 is a preview.** The complete loop (scan, explain, plan, approve, apply, verify, undo) works, is covered by a test suite that runs against fake machines, and has been tried end to end with a real agent on macOS. Expect rough edges, and please [open an issue](https://github.com/aditya9277/amipatched/issues) when you hit one.
 
 Next up: ignoring a finding for a while (with a reason and an expiry), a Homebrew tap, and wider Linux and Windows testing.
 

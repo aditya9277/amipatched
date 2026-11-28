@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/inventory/ioc"
-	"github.com/amipatched/amipatched/internal/inventory/projects"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/inventory/ioc"
+	"github.com/aditya9277/amipatched/internal/inventory/projects"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 func writeTree(t *testing.T, dir string, files map[string]string) {

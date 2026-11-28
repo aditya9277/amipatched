@@ -8,11 +8,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/inventory/ioc"
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/inventory/ioc"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // sitePackagesDirs returns the site-packages directories of a virtualenv:

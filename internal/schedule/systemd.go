@@ -33,7 +33,7 @@ func systemdService(j Job) string {
 	}
 	return `[Unit]
 Description=amipatched background check (amipatched watch --tick)
-Documentation=https://github.com/amipatched/amipatched
+Documentation=https://github.com/aditya9277/amipatched
 
 [Service]
 Type=oneshot

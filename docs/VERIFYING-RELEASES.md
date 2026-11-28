@@ -30,7 +30,7 @@ Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) v
 ```sh
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity 'https://github.com/amipatched/amipatched/.github/workflows/release.yml@refs/tags/v1.2.3' \
+  --certificate-identity 'https://github.com/aditya9277/amipatched/.github/workflows/release.yml@refs/tags/v1.2.3' \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   checksums.txt
 ```
@@ -44,7 +44,7 @@ To accept any release tag rather than one specific version:
 ```sh
 cosign verify-blob \
   --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github\.com/amipatched/amipatched/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' \
+  --certificate-identity-regexp '^https://github\.com/aditya9277/amipatched/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   checksums.txt
 ```
@@ -55,8 +55,8 @@ With the [GitHub CLI](https://cli.github.com/) (2.49 or newer):
 
 ```sh
 gh attestation verify amipatched_1.2.3_darwin_arm64.tar.gz \
-  --repo amipatched/amipatched \
-  --signer-workflow amipatched/amipatched/.github/workflows/release.yml
+  --repo aditya9277/amipatched \
+  --signer-workflow aditya9277/amipatched/.github/workflows/release.yml
 ```
 
 This checks GitHub's build-provenance attestation for that exact file. `--signer-workflow` makes sure it was our release workflow, not some other workflow in the repository.
@@ -68,7 +68,7 @@ Install [slsa-verifier](https://github.com/slsa-framework/slsa-verifier) v2.7.1 
 ```sh
 slsa-verifier verify-artifact amipatched_1.2.3_darwin_arm64.tar.gz \
   --provenance-path amipatched.intoto.jsonl \
-  --source-uri github.com/amipatched/amipatched \
+  --source-uri github.com/aditya9277/amipatched \
   --source-tag v1.2.3
 ```
 
@@ -79,13 +79,13 @@ Expected output ends with `PASSED: SLSA verification passed`. This checks the pr
 Releases are reproducible: building the same tag with the same Go version gives byte-identical binaries. Our release workflow already does this on a second operating system and refuses to publish on any mismatch, but you don't have to trust that.
 
 ```sh
-git clone https://github.com/amipatched/amipatched && cd amipatched
+git clone https://github.com/aditya9277/amipatched && cd amipatched
 git checkout v1.2.3
 git verify-tag v1.2.3        # optional: needs the maintainer's public key
 go version                   # must match the "go" line in go.mod exactly
 CGO_ENABLED=0 GOTOOLCHAIN=local GOOS=darwin GOARCH=arm64 \
   go build -trimpath -buildvcs=true \
-  -ldflags "-s -w -X github.com/amipatched/amipatched/internal/app.Version=1.2.3" \
+  -ldflags "-s -w -X github.com/aditya9277/amipatched/internal/app.Version=1.2.3" \
   -o amipatched ./cmd/amipatched
 shasum -a 256 amipatched
 ```

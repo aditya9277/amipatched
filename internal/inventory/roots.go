@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/projects"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/projects"
 )
 
 // commonRoots are conventional development directories under home.

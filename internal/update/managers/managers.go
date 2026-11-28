@@ -31,7 +31,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Request is everything a template may use. The planner validates Name,

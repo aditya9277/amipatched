@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/safeexec"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // Probe mode (--probe) is the only time this package runs anything. Rule I-1

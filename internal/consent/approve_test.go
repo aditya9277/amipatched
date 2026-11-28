@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 func request(t *testing.T, p *model.Plan) Request {

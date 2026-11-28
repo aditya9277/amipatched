@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/plan"
-	"github.com/amipatched/amipatched/internal/update"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/plan"
+	"github.com/aditya9277/amipatched/internal/update"
 )
 
 // applyWithPolicy executes steps under a human-approved auto-apply policy.

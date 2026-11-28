@@ -6,9 +6,9 @@ import (
 
 	"github.com/google/osv-scalibr/semantic"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // target says which Affected entries of an advisory apply to an item and

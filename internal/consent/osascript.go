@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // macOS: /usr/bin/osascript running a fixed AppleScript.

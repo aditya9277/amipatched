@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // build assembles the report. Findings arrive already prioritized and sorted.

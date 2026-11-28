@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/fsafe"
 )
 
 // maxGitLog caps how much of .git/logs/HEAD we read. Larger logs fall back to

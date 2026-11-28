@@ -3,7 +3,7 @@
 // the placement in one sentence.
 package prioritize
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // Assign sets Bucket and BucketReason on every finding and sorts them most
 // urgent first (bucket, then exploitation, impact, EPSS, then title).

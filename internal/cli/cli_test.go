@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/amipatched/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/app"
 )
 
 // TestNoApprovalBypassFlag enforces guarantee G4 at the CLI surface: no command

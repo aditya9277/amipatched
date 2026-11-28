@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/notify"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/notify"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 const (

@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/match"
-	"github.com/amipatched/amipatched/internal/match/matchtest"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/match"
+	"github.com/aditya9277/amipatched/internal/match/matchtest"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // In online mode, OSV dump records left over from local mode are no longer

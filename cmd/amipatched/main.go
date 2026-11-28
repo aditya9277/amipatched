@@ -4,7 +4,7 @@ package main
 import (
 	"os"
 
-	"github.com/amipatched/amipatched/internal/cli"
+	"github.com/aditya9277/amipatched/internal/cli"
 )
 
 func main() {

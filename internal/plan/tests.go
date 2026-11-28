@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/fsafe"
 )
 
 // Test detection. Running tests runs project code, so a detected test command

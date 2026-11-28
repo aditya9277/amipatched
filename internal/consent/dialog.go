@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // Why a dialog counts as a human decision:

@@ -7,7 +7,7 @@ package trust
 import (
 	"context"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
 )
 
 // Check returns ca-bundle items and trust observations.

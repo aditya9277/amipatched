@@ -1,8 +1,8 @@
 package managers
 
 import (
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // poetry: update one package in poetry.lock only.

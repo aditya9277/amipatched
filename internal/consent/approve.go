@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // Timeouts for a decision. The CLI default is 5 minutes (spec §3.8).

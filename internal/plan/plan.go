@@ -7,9 +7,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/registry"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/registry"
 )
 
 // Input to planning.

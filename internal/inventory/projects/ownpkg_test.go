@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
-	"github.com/amipatched/amipatched/internal/model"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // The user's own packages must never become items: they would be matched

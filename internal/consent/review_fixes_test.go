@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // The human must see that approving also runs the project's tests (project

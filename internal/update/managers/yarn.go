@@ -1,6 +1,6 @@
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // yarn comes in two very different versions. A Yarn 2+ ("berry") yarn.lock
 // starts with a __metadata block; a classic (1.x) one starts with

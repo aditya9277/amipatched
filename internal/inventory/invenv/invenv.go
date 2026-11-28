@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // Env is what every inventory reader needs.

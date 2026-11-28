@@ -169,7 +169,7 @@ A template is a pure function from a validated `Request` to a `Spec`. It never r
 ```go
 package managers
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // widget: update one dependency in widget.lock without running build scripts.
 //

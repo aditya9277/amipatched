@@ -7,7 +7,7 @@ Thanks for helping. amipatched is meant to be read, forked and extended by stude
 You need Go 1.27.3 or newer and git. That's it: amipatched is one CGO-free Go binary.
 
 ```sh
-git clone https://github.com/amipatched/amipatched
+git clone https://github.com/aditya9277/amipatched
 cd amipatched
 make test     # go test ./...
 make race     # go test -race ./...

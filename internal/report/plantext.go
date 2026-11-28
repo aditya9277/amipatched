@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // planText writes a plan in plain language with the exact commands. This text

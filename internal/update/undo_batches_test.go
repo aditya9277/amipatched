@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
 )
 
 // An undo plan split into a low-risk and a high-risk batch must be able to run

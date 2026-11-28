@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/match/matchtest"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/match/matchtest"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // A `go install`ed binary with a vulnerable Go toolchain AND a vulnerable

@@ -1,6 +1,6 @@
 package advisory
 
-import "github.com/amipatched/amipatched/internal/model"
+import "github.com/aditya9277/amipatched/internal/model"
 
 // ecosystemsFor returns the sorted, unique OSV ecosystems of the inventory's
 // package items ("npm", "PyPI", "Ubuntu:22.04:LTS", ...). Runtime items are

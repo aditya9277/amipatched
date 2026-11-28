@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/registry"
-	"github.com/amipatched/amipatched/internal/update/managers"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/registry"
+	"github.com/aditya9277/amipatched/internal/update/managers"
 )
 
 // Plain-language text written by amipatched itself. Nothing here copies

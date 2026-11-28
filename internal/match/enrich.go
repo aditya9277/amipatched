@@ -4,8 +4,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/textsafe"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/textsafe"
 )
 
 // maxSummaryRunes caps untrusted upstream summaries stored in findings.

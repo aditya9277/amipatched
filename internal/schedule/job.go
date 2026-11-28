@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/safeexec"
+	"github.com/aditya9277/amipatched/internal/safeexec"
 )
 
 // Why the watcher is a scheduled job and not a daemon (spec §3.9):

@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/match/matchtest"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/match/matchtest"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // An EOL Node 25 must be pointed forward (26), never "back" to the LTS line 24.

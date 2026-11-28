@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 func TestSatisfies(t *testing.T) {

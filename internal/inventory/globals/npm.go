@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // nodeModulesDir is one global node_modules directory to read.

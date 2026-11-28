@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // TestCuratedDataIsDataOnly enforces rule D-1 and the contribution rules:

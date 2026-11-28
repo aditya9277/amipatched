@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // fixture describes a fake machine. File keys starting with "~/" live under

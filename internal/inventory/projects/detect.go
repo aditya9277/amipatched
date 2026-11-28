@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
 )
 
 // fileRule describes a manifest or lockfile: which OSV ecosystem it belongs

@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/amipatched/amipatched/internal/advisory"
-	"github.com/amipatched/amipatched/internal/config"
-	"github.com/amipatched/amipatched/internal/fetch"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/advisory"
+	"github.com/aditya9277/amipatched/internal/config"
+	"github.com/aditya9277/amipatched/internal/fetch"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 func TestNewestVersionOrdersNumerically(t *testing.T) {

@@ -1,10 +1,10 @@
 package match
 
 import (
-	"github.com/amipatched/amipatched/internal/curated"
-	"github.com/amipatched/amipatched/internal/model"
-	"github.com/amipatched/amipatched/internal/store"
-	"github.com/amipatched/amipatched/internal/version"
+	"github.com/aditya9277/amipatched/internal/curated"
+	"github.com/aditya9277/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/store"
+	"github.com/aditya9277/amipatched/internal/version"
 )
 
 // matchTrustFloors checks components that ship their own trusted CA list or

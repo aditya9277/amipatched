@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/projects"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/projects"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 func scanTargets(ctx context.Context, opts Options, paths []string) (*model.Inventory, error) {

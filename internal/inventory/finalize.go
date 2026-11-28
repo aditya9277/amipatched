@@ -5,7 +5,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // finalize makes the inventory deterministic: items get IDs and are merged

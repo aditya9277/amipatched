@@ -10,8 +10,8 @@ import (
 
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/amipatched/amipatched/internal/app"
-	"github.com/amipatched/amipatched/internal/mcp"
+	"github.com/aditya9277/amipatched/internal/app"
+	"github.com/aditya9277/amipatched/internal/mcp"
 )
 
 // TestMCPEndToEndOnFakeMachine drives the real app through the real MCP server

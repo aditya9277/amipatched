@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/amipatched/amipatched/internal/fsafe"
-	"github.com/amipatched/amipatched/internal/inventory/invenv"
-	sa "github.com/amipatched/amipatched/internal/inventory/scalibradapter"
-	"github.com/amipatched/amipatched/internal/model"
+	"github.com/aditya9277/amipatched/internal/fsafe"
+	"github.com/aditya9277/amipatched/internal/inventory/invenv"
+	sa "github.com/aditya9277/amipatched/internal/inventory/scalibradapter"
+	"github.com/aditya9277/amipatched/internal/model"
 )
 
 // vscodeEcosystem is the OSV ecosystem for VS Code extensions
